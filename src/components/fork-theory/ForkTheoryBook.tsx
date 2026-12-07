@@ -1,13 +1,19 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   ChevronLeft,
   ChevronRight,
   BookOpen,
   Maximize2,
   Minimize2,
+  Volume2,
+  VolumeX,
+  ZoomIn,
+  X,
+  Play,
+  Pause,
 } from "lucide-react";
 
 interface BookPageItem {
@@ -34,8 +40,6 @@ const PAGES: BookPageItem[] = [
   { number: 15, label: "Thank You", src: "/images/fork-theory-book/page-15.jpg" },
 ];
 
-// Spread 0: Closed Front Cover (Left = null, Right = Page 1)
-// Spreads 1..7: Open 2-Page Spreads (Pages 2-3, 4-5, 6-7, 8-9, 10-11, 12-13, 14-15)
 interface BookSpread {
   left: BookPageItem | null;
   right: BookPageItem | null;
@@ -59,18 +63,69 @@ type FlipAnim = {
   toSpread: number;
 } | null;
 
-const FLIP_MS = 820;
+const FLIP_MS = 860;
+
+// Soft synthesized paper-turn swoosh via Web Audio API (no external files)
+function playPaperFlipSound() {
+  try {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext })
+        .webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const duration = 0.24;
+    const bufferSize = Math.floor(ctx.sampleRate * duration);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      const env = Math.sin((i / bufferSize) * Math.PI);
+      data[i] = (Math.random() * 2 - 1) * env * 0.12;
+    }
+
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(1100, ctx.currentTime);
+    filter.frequency.exponentialRampToValueAtTime(
+      420,
+      ctx.currentTime + duration
+    );
+    filter.Q.value = 1.2;
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.01, ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(0.28, ctx.currentTime + 0.06);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start();
+    noise.onended = () => {
+      void ctx.close();
+    };
+  } catch {
+    // Ignore audio context restrictions
+  }
+}
 
 export default function ForkTheoryBook() {
   const [spreadIndex, setSpreadIndex] = useState(0);
   const [flip, setFlip] = useState<FlipAnim>(null);
+  const [hoverCorner, setHoverCorner] = useState<"right" | "left" | null>(null);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [autoPlay, setAutoPlay] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [zoomedPage, setZoomedPage] = useState<BookPageItem | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const touchStartX = useRef<number | null>(null);
 
   const totalSpreads = SPREADS.length;
 
-  // Preload all 15 pages smoothly so every 2-sided sheet turn is instant
+  // Preload all 15 HD pages immediately
   useEffect(() => {
     PAGES.forEach((p) => {
       const img = new window.Image();
@@ -83,7 +138,12 @@ export default function ForkTheoryBook() {
       if (flip) return;
       if (target < 0 || target >= totalSpreads || target === spreadIndex) return;
 
+      if (soundEnabled) {
+        playPaperFlipSound();
+      }
+
       const direction = target > spreadIndex ? "next" : "prev";
+      setHoverCorner(null);
       setFlip({
         direction,
         fromSpread: spreadIndex,
@@ -95,7 +155,7 @@ export default function ForkTheoryBook() {
         setFlip(null);
       }, FLIP_MS);
     },
-    [flip, spreadIndex, totalSpreads]
+    [flip, spreadIndex, totalSpreads, soundEnabled]
   );
 
   const handleNext = useCallback(() => {
@@ -106,8 +166,26 @@ export default function ForkTheoryBook() {
     flipToSpread(spreadIndex - 1);
   }, [spreadIndex, flipToSpread]);
 
+  // Auto-Flip Presentation Mode
+  useEffect(() => {
+    if (!autoPlay || zoomedPage) return;
+    const timer = setInterval(() => {
+      if (spreadIndex < totalSpreads - 1) {
+        flipToSpread(spreadIndex + 1);
+      } else {
+        setAutoPlay(false);
+      }
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [autoPlay, spreadIndex, totalSpreads, flipToSpread, zoomedPage]);
+
+  // Keyboard navigation
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (zoomedPage) {
+        if (e.key === "Escape") setZoomedPage(null);
+        return;
+      }
       if (e.key === "ArrowRight" || e.key === " ") {
         e.preventDefault();
         handleNext();
@@ -118,7 +196,7 @@ export default function ForkTheoryBook() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [handleNext, handlePrev]);
+  }, [handleNext, handlePrev, zoomedPage]);
 
   const toggleFullscreen = async () => {
     if (!containerRef.current) return;
@@ -141,20 +219,9 @@ export default function ForkTheoryBook() {
 
   const activeSpreadIdx = flip ? flip.toSpread : spreadIndex;
   const activeSpread = SPREADS[activeSpreadIdx];
+  const isClosedCover = spreadIndex === 0 && !flip;
 
-  // Static left & right pages resting underneath the flipping double-sided sheet:
-  // - Turning NEXT (from -> to):
-  //     Left static = from.left
-  //     Right static = to.right
-  //     Turning sheet (anchored at center spine, rotates 0deg -> -180deg):
-  //       Front face = from.right
-  //       Back face  = to.left
-  // - Turning PREV (from -> to):
-  //     Left static = to.left
-  //     Right static = from.right
-  //     Turning sheet (anchored at center spine, rotates -180deg -> 0deg):
-  //       Front face = to.right
-  //       Back face  = from.left
+  // Static left & right pages resting underneath the flipping double-sided sheet
   const leftStaticPage = flip
     ? flip.direction === "next"
       ? SPREADS[flip.fromSpread].left
@@ -179,9 +246,8 @@ export default function ForkTheoryBook() {
       : SPREADS[flip.fromSpread].left
     : null;
 
-  const isClosedCover = !flip && spreadIndex === 0;
-  const leftEdgeThickness = Math.min(7, activeSpreadIdx);
-  const rightEdgeThickness = Math.min(7, totalSpreads - 1 - activeSpreadIdx);
+  const leftEdgeThickness = Math.min(8, activeSpreadIdx);
+  const rightEdgeThickness = Math.min(8, totalSpreads - 1 - activeSpreadIdx);
 
   return (
     <div
@@ -189,43 +255,83 @@ export default function ForkTheoryBook() {
       className={`w-full flex flex-col items-center justify-center ${
         isFullscreen
           ? "min-h-screen bg-[#06090C] p-4 sm:p-6"
-          : "space-y-7"
+          : "space-y-6"
       }`}
     >
-      {/* Top Status & Fullscreen Bar */}
-      <div className="w-full max-w-[1400px] flex flex-wrap items-center justify-between gap-3 px-1">
+      {/* Luxury Top Toolbar */}
+      <div className="w-full max-w-[1500px] flex flex-wrap items-center justify-between gap-3 px-1">
         <div className="flex items-center gap-2.5 text-xs font-sans uppercase tracking-[0.2em] text-[#DCA54C]">
           <BookOpen className="w-4 h-4" />
-          <span>{activeSpread.title}</span>
-          <span className="text-white/35">•</span>
-          <span className="text-white/75">
-            Spread {activeSpreadIdx + 1} / {totalSpreads} (15 Pages)
+          <span className="font-semibold">{activeSpread.title}</span>
+          <span className="text-white/30">|</span>
+          <span className="text-white/70">
+            Spread {activeSpreadIdx + 1} of {totalSpreads}
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={toggleFullscreen}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-sans text-white/80 hover:text-gold transition-colors cursor-pointer"
-        >
-          {isFullscreen ? (
-            <>
-              <Minimize2 className="w-3.5 h-3.5" />
-              <span>Exit Fullscreen</span>
-            </>
-          ) : (
-            <>
-              <Maximize2 className="w-3.5 h-3.5" />
-              <span>Fullscreen Book</span>
-            </>
-          )}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setAutoPlay((v) => !v)}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border text-xs font-sans transition-colors cursor-pointer ${
+              autoPlay
+                ? "bg-[#DCA54C] border-[#DCA54C] text-[#0B0B0A] font-semibold"
+                : "bg-white/5 hover:bg-white/10 border-white/15 text-white/80 hover:text-gold"
+            }`}
+          >
+            {autoPlay ? (
+              <>
+                <Pause className="w-3.5 h-3.5" />
+                <span>Pause Tour</span>
+              </>
+            ) : (
+              <>
+                <Play className="w-3.5 h-3.5" />
+                <span>Auto Flip</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSoundEnabled((s) => !s)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-sans text-white/80 hover:text-gold transition-colors cursor-pointer"
+            aria-label="Toggle page flip sound"
+          >
+            {soundEnabled ? (
+              <Volume2 className="w-3.5 h-3.5 text-[#DCA54C]" />
+            ) : (
+              <VolumeX className="w-3.5 h-3.5 text-white/45" />
+            )}
+            <span className="hidden sm:inline">
+              {soundEnabled ? "Sound On" : "Muted"}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-sans text-white/80 hover:text-gold transition-colors cursor-pointer"
+          >
+            {isFullscreen ? (
+              <>
+                <Minimize2 className="w-3.5 h-3.5" />
+                <span>Exit</span>
+              </>
+            ) : (
+              <>
+                <Maximize2 className="w-3.5 h-3.5" />
+                <span>Fullscreen</span>
+              </>
+            )}
+          </button>
+        </div>
       </div>
 
-      {/* 3D Open 2-Side Menu Book Stage */}
+      {/* Book Presentation Table & 3D Perspective Stage */}
       <div
-        className="relative w-full max-w-[1400px] select-none flex items-center justify-center"
-        style={{ perspective: "2600px" }}
+        className="relative w-full max-w-[1500px] select-none flex flex-col items-center justify-center py-2 sm:py-4"
+        style={{ perspective: "2800px" }}
         onTouchStart={(e) => {
           touchStartX.current = e.touches[0].clientX;
         }}
@@ -237,201 +343,277 @@ export default function ForkTheoryBook() {
           touchStartX.current = null;
         }}
       >
-        {/* Hardcover Leather Outer Book Cover */}
-        <motion.div
-          animate={{
-            x: isClosedCover ? "-18%" : "0%",
-          }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="relative w-full rounded-[16px] sm:rounded-[22px] p-1.5 sm:p-2.5 bg-gradient-to-br from-[#1C2329] via-[#0E1318] to-[#080B0E] border border-[#DCA54C]/40 shadow-[0_38px_95px_rgba(0,0,0,0.88),0_0_55px_rgba(220,165,76,0.08)]"
-        >
-          {/* Stacked Paper Edges (Far Left) */}
-          {leftEdgeThickness > 0 && (
-            <div
-              className="hidden sm:block absolute left-0.5 top-3 bottom-3 rounded-l-md pointer-events-none z-20"
-              style={{
-                width: `${leftEdgeThickness * 2}px`,
-                backgroundImage:
-                  "repeating-linear-gradient(to right, rgba(220,165,76,0.35) 0px, rgba(16,20,24,0.92) 1.5px, rgba(246,241,232,0.22) 2.5px)",
-              }}
-            />
-          )}
+        {/* Warm Ambient Table Spotlight Underneath Book */}
+        <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 w-[85%] h-14 bg-black/85 blur-2xl rounded-full pointer-events-none" />
 
-          {/* Stacked Paper Edges (Far Right) */}
-          {rightEdgeThickness > 0 && (
-            <div
-              className="hidden sm:block absolute right-0.5 top-3 bottom-3 rounded-r-md pointer-events-none z-20"
-              style={{
-                width: `${rightEdgeThickness * 2}px`,
-                backgroundImage:
-                  "repeating-linear-gradient(to right, rgba(220,165,76,0.35) 0px, rgba(16,20,24,0.92) 1.5px, rgba(246,241,232,0.22) 2.5px)",
-              }}
-            />
-          )}
-
-          {/* Open 2-Side Spread Container (Two 16:9 Sheets Side-by-Side = 32:9, min readable height) */}
-          <div
-            className="relative w-full aspect-[32/10] sm:aspect-[32/9.5] rounded-[10px] sm:rounded-[14px] overflow-visible bg-[#090D11]"
-            style={{ transformStyle: "preserve-3d" }}
+        {isClosedCover ? (
+          /* STATE A: CLOSED HARDCOVER FRONT COVER (Centered Like a Real Menu Book on a Table) */
+          <motion.div
+            key="closed-cover"
+            initial={{ opacity: 0.85, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            onClick={handleNext}
+            className="group relative w-full max-w-[820px] cursor-pointer rounded-r-[20px] rounded-l-[8px] p-2 sm:p-3 bg-gradient-to-br from-[#202930] via-[#10161B] to-[#080B0E] border border-[#DCA54C]/45 shadow-[0_40px_90px_rgba(0,0,0,0.9),0_0_60px_rgba(220,165,76,0.12)]"
           >
-            {/* LEFT SIDE PAGE (Static Base) */}
-            <div className="absolute inset-y-0 left-0 w-1/2 rounded-l-[10px] sm:rounded-l-[14px] overflow-hidden bg-[#0A0E12] z-10 border-r border-black/70">
-              {leftStaticPage ? (
-                <>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={leftStaticPage.src}
-                    alt={`Fork Theory — Page ${leftStaticPage.number}`}
-                    className="w-full h-full object-contain bg-[#0D1318]"
-                  />
-                  {/* Center Spine Gutter Shadow on Right Edge of Left Page */}
-                  <div className="absolute inset-y-0 right-0 w-10 sm:w-16 bg-gradient-to-l from-black/70 via-black/25 to-transparent pointer-events-none" />
-                  {/* Page Number Pill */}
-                  <span className="absolute bottom-2.5 left-3 px-2 py-0.5 rounded bg-black/65 text-[10px] font-sans text-[#DCA54C] tracking-widest">
-                    {String(leftStaticPage.number).padStart(2, "0")}
-                  </span>
-                </>
-              ) : (
-                /* Inside Hardcover Velvet / Leather Left Board When Cover Is Closed */
-                <div className="w-full h-full bg-gradient-to-br from-[#0B0F13] via-[#0F151B] to-[#080B0E] flex flex-col items-center justify-center p-6 text-center border-r border-[#DCA54C]/20">
-                  <span className="font-serif text-lg sm:text-2xl text-[#DCA54C]/80 tracking-[0.25em] uppercase">
-                    FORK THEORY
-                  </span>
-                  <span className="mt-2 font-sans text-[10px] sm:text-xs text-white/40 uppercase tracking-[0.22em]">
-                    Click &ldquo;Open Book&rdquo; or Right Page to Flip
-                  </span>
-                </div>
-              )}
+            {/* Embossed Gold Left Spine Binding */}
+            <div className="absolute left-0 top-0 bottom-0 w-5 sm:w-7 rounded-l-[8px] bg-gradient-to-r from-[#07090B] via-[#2B333B] to-[#12181E] border-r border-[#DCA54C]/35 z-20 pointer-events-none" />
+
+            {/* Stacked Paper-Block Thickness on Right Edge */}
+            <div
+              className="hidden sm:block absolute -right-2 top-3 bottom-3 w-2.5 rounded-r-md pointer-events-none z-10 shadow-md"
+              style={{
+                backgroundImage:
+                  "repeating-linear-gradient(to right, #DCA54C 0px, #1B2025 1.5px, #E9DFCC 3px)",
+              }}
+            />
+
+            {/* Cover Image (Exact 16:9) */}
+            <div className="relative w-full aspect-[16/9] rounded-r-[14px] rounded-l-[4px] overflow-hidden bg-[#0B1014] ml-2 sm:ml-3 w-[calc(100%-0.5rem)] sm:w-[calc(100%-0.75rem)]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={PAGES[0].src}
+                alt="Fork Theory Cover"
+                className="w-full h-full object-cover group-hover:scale-[1.015] transition-transform duration-700 ease-out"
+              />
+
+              {/* Subtle Gold Shimmer Border */}
+              <div className="absolute inset-3 border border-[#DCA54C]/25 rounded-lg pointer-events-none" />
+
+              {/* Bottom-Right Interactive Open Book Prompt */}
+              <div className="absolute bottom-5 right-5 z-20 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-black/75 backdrop-blur-md border border-[#DCA54C]/60 text-[#DCA54C] group-hover:bg-[#DCA54C] group-hover:text-[#0B0B0A] font-sans text-xs font-bold uppercase tracking-[0.2em] shadow-xl transition-all duration-300">
+                <span>Open Book</span>
+                <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+              </div>
             </div>
+          </motion.div>
+        ) : (
+          /* STATE B: OPEN 2-SIDE HARDCOVER BOOK SPREAD (Left Sheet + Center Gold Spine + Right Sheet) */
+          <div className="relative w-full rounded-[16px] sm:rounded-[22px] p-2 sm:p-3 bg-gradient-to-br from-[#1F272E] via-[#10161B] to-[#080B0E] border border-[#DCA54C]/40 shadow-[0_42px_100px_rgba(0,0,0,0.92),0_0_65px_rgba(220,165,76,0.1)]">
+            {/* Inner Gold Foil Decorative Hardcover Trim */}
+            <div className="absolute inset-1 rounded-[14px] sm:rounded-[19px] border border-[#DCA54C]/20 pointer-events-none z-20" />
 
-            {/* RIGHT SIDE PAGE (Static Base) */}
-            <div className="absolute inset-y-0 right-0 w-1/2 rounded-r-[10px] sm:rounded-r-[14px] overflow-hidden bg-[#0A0E12] z-10 border-l border-black/70">
-              {rightStaticPage && (
-                <>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={rightStaticPage.src}
-                    alt={`Fork Theory — Page ${rightStaticPage.number}`}
-                    className="w-full h-full object-contain bg-[#0D1318]"
-                  />
-                  {/* Center Spine Gutter Shadow on Left Edge of Right Page */}
-                  <div className="absolute inset-y-0 left-0 w-10 sm:w-16 bg-gradient-to-r from-black/70 via-black/25 to-transparent pointer-events-none" />
-                  {/* Page Number Pill */}
-                  <span className="absolute bottom-2.5 right-3 px-2 py-0.5 rounded bg-black/65 text-[10px] font-sans text-[#DCA54C] tracking-widest">
-                    {String(rightStaticPage.number).padStart(2, "0")}
-                  </span>
-                </>
-              )}
-            </div>
-
-            {/* Center Gold Book Spine Crease Line */}
-            <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[3px] bg-gradient-to-b from-[#DCA54C]/40 via-black/90 to-[#DCA54C]/40 z-20 pointer-events-none shadow-[0_0_16px_rgba(0,0,0,0.95)]" />
-
-            {/* REAL DOUBLE-SIDED 3D FLIPPING SHEET (Anchored at Center Spine!) */}
-            {flip && sheetFrontPage && sheetBackPage && (
-              <motion.div
-                key={`sheet-${flip.direction}-${flip.fromSpread}-${flip.toSpread}`}
-                initial={{
-                  rotateY: flip.direction === "next" ? 0 : -180,
-                }}
-                animate={{
-                  rotateY: flip.direction === "next" ? -180 : 0,
-                }}
-                transition={{
-                  duration: FLIP_MS / 1000,
-                  ease: [0.42, 0.04, 0.22, 1],
-                }}
+            {/* Stacked Paper-Edge Thickness (Far Left) */}
+            {leftEdgeThickness > 0 && (
+              <div
+                className="hidden sm:block absolute left-1 top-3.5 bottom-3.5 rounded-l-md pointer-events-none z-20"
                 style={{
-                  transformOrigin: "left center",
-                  transformStyle: "preserve-3d",
+                  width: `${leftEdgeThickness * 2}px`,
+                  backgroundImage:
+                    "repeating-linear-gradient(to right, rgba(220,165,76,0.45) 0px, rgba(16,20,24,0.95) 1.5px, rgba(246,241,232,0.28) 2.5px)",
                 }}
-                className="absolute inset-y-0 left-1/2 w-1/2 z-30 will-change-transform"
-              >
-                {/* FRONT SIDE OF SHEET (Visible from 0deg -> -90deg) */}
-                <div
-                  style={{ backfaceVisibility: "hidden" }}
-                  className="absolute inset-0 rounded-r-[10px] sm:rounded-r-[14px] overflow-hidden bg-[#0D1318] shadow-[14px_0_40px_rgba(0,0,0,0.65)]"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={sheetFrontPage.src}
-                    alt={`Sheet Front — Page ${sheetFrontPage.number}`}
-                    className="w-full h-full object-contain bg-[#0D1318]"
-                  />
-                  {/* Spine Shadow + Turning Sheen */}
-                  <div className="absolute inset-y-0 left-0 w-10 sm:w-14 bg-gradient-to-r from-black/65 to-transparent pointer-events-none" />
-                  <motion.div
-                    initial={{ opacity: flip.direction === "next" ? 0 : 0.45 }}
-                    animate={{ opacity: flip.direction === "next" ? 0.45 : 0 }}
-                    transition={{ duration: FLIP_MS / 1000 }}
-                    className="absolute inset-0 bg-gradient-to-l from-black/45 via-white/10 to-black/35 pointer-events-none"
-                  />
-                </div>
+              />
+            )}
 
-                {/* BACK SIDE OF SHEET (Visible from -90deg -> -180deg, lands on Left!) */}
-                <div
-                  style={{
-                    backfaceVisibility: "hidden",
-                    transform: "rotateY(180deg)",
-                  }}
-                  className="absolute inset-0 rounded-l-[10px] sm:rounded-l-[14px] overflow-hidden bg-[#0D1318] shadow-[-14px_0_40px_rgba(0,0,0,0.65)]"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={sheetBackPage.src}
-                    alt={`Sheet Back — Page ${sheetBackPage.number}`}
-                    className="w-full h-full object-contain bg-[#0D1318]"
-                  />
-                  {/* Spine Shadow + Landing Sheen */}
-                  <div className="absolute inset-y-0 right-0 w-10 sm:w-14 bg-gradient-to-l from-black/65 to-transparent pointer-events-none" />
-                  <motion.div
-                    initial={{ opacity: flip.direction === "next" ? 0.45 : 0 }}
-                    animate={{ opacity: flip.direction === "next" ? 0 : 0.45 }}
-                    transition={{ duration: FLIP_MS / 1000 }}
-                    className="absolute inset-0 bg-gradient-to-r from-black/45 via-white/10 to-black/35 pointer-events-none"
-                  />
-                </div>
+            {/* Stacked Paper-Edge Thickness (Far Right) */}
+            {rightEdgeThickness > 0 && (
+              <div
+                className="hidden sm:block absolute right-1 top-3.5 bottom-3.5 rounded-r-md pointer-events-none z-20"
+                style={{
+                  width: `${rightEdgeThickness * 2}px`,
+                  backgroundImage:
+                    "repeating-linear-gradient(to right, rgba(220,165,76,0.45) 0px, rgba(16,20,24,0.95) 1.5px, rgba(246,241,232,0.28) 2.5px)",
+                }}
+              />
+            )}
+
+            {/* Exact 32:9 Two-Page Spread Stage (Two Full 16:9 Pages Side by Side — Zero Cropping!) */}
+            <div
+              className="relative w-full aspect-[32/9] rounded-[10px] sm:rounded-[14px] overflow-visible bg-[#0B1014]"
+              style={{ transformStyle: "preserve-3d" }}
+            >
+              {/* LEFT PAGE (Static Base) */}
+              <div className="absolute inset-y-0 left-0 w-1/2 rounded-l-[10px] sm:rounded-l-[14px] overflow-hidden bg-[#0D1318] z-10 border-r border-black/80">
+                {leftStaticPage ? (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={leftStaticPage.src}
+                      alt={`Fork Theory — Page ${leftStaticPage.number}`}
+                      className="w-full h-full object-cover"
+                    />
+                    {/* Realistic Curved Page Inner Gutter Shadow */}
+                    <div className="absolute inset-y-0 right-0 w-12 sm:w-20 bg-gradient-to-l from-black/75 via-black/25 to-transparent pointer-events-none" />
+                    {/* Subtle Paper Edge Highlight */}
+                    <div className="absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-white/10 to-transparent pointer-events-none" />
+                    {/* Page Number + Zoom Button */}
+                    <div className="absolute bottom-2.5 left-3 z-40 flex items-center gap-1.5">
+                      <span className="px-2 py-0.5 rounded bg-black/70 border border-white/10 text-[10px] font-sans text-[#DCA54C] tracking-widest">
+                        {String(leftStaticPage.number).padStart(2, "0")}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setZoomedPage(leftStaticPage);
+                        }}
+                        className="p-1 rounded bg-black/70 hover:bg-[#DCA54C] text-white/80 hover:text-[#0B0B0A] border border-white/10 transition-colors cursor-pointer"
+                        aria-label={`Zoom page ${leftStaticPage.number}`}
+                        title="Zoom page"
+                      >
+                        <ZoomIn className="w-3 h-3" />
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-[#0B0F13] via-[#11171D] to-[#080B0E]" />
+                )}
+              </div>
+
+              {/* RIGHT PAGE (Static Base with Subtle Hover Corner Peel!) */}
+              <motion.div
+                animate={{
+                  rotateY:
+                    !flip && hoverCorner === "right" && activeSpreadIdx < totalSpreads - 1
+                      ? -9
+                      : 0,
+                }}
+                transition={{ duration: 0.35, ease: "easeOut" }}
+                style={{ transformOrigin: "left center" }}
+                className="absolute inset-y-0 right-0 w-1/2 rounded-r-[10px] sm:rounded-r-[14px] overflow-hidden bg-[#0D1318] z-10 border-l border-black/80"
+              >
+                {rightStaticPage && (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={rightStaticPage.src}
+                      alt={`Fork Theory — Page ${rightStaticPage.number}`}
+                      className="w-full h-full object-cover"
+                    />
+                    {/* Realistic Curved Page Inner Gutter Shadow */}
+                    <div className="absolute inset-y-0 left-0 w-12 sm:w-20 bg-gradient-to-r from-black/75 via-black/25 to-transparent pointer-events-none" />
+                    {/* Subtle Paper Edge Highlight */}
+                    <div className="absolute inset-y-0 right-0 w-3 bg-gradient-to-l from-white/10 to-transparent pointer-events-none" />
+                    {/* Page Number + Zoom Button */}
+                    <div className="absolute bottom-2.5 right-3 z-40 flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setZoomedPage(rightStaticPage);
+                        }}
+                        className="p-1 rounded bg-black/70 hover:bg-[#DCA54C] text-white/80 hover:text-[#0B0B0A] border border-white/10 transition-colors cursor-pointer"
+                        aria-label={`Zoom page ${rightStaticPage.number}`}
+                        title="Zoom page"
+                      >
+                        <ZoomIn className="w-3 h-3" />
+                      </button>
+                      <span className="px-2 py-0.5 rounded bg-black/70 border border-white/10 text-[10px] font-sans text-[#DCA54C] tracking-widest">
+                        {String(rightStaticPage.number).padStart(2, "0")}
+                      </span>
+                    </div>
+                  </>
+                )}
               </motion.div>
-            )}
 
-            {/* Clickable Left Half (Flip Back) */}
-            {activeSpreadIdx > 0 && (
-              <button
-                type="button"
-                onClick={handlePrev}
-                aria-label="Turn to previous spread"
-                className="group absolute inset-y-0 left-0 w-1/2 z-40 flex items-center justify-start pl-3 sm:pl-5 opacity-0 hover:opacity-100 transition-opacity duration-300 cursor-pointer focus:outline-none"
-              >
-                <span className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/75 border border-[#DCA54C]/60 text-[#DCA54C] flex items-center justify-center shadow-xl">
-                  <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
-                </span>
-              </button>
-            )}
+              {/* Center Book Spine Binding Valley & Gold Stitch Accent */}
+              <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[5px] bg-gradient-to-r from-black/80 via-[#DCA54C]/45 to-black/80 z-20 pointer-events-none shadow-[0_0_24px_rgba(0,0,0,0.95)]" />
 
-            {/* Clickable Right Half (Flip Forward) */}
-            {activeSpreadIdx < totalSpreads - 1 && (
-              <button
-                type="button"
-                onClick={handleNext}
-                aria-label="Turn to next spread"
-                className="group absolute inset-y-0 right-0 w-1/2 z-40 flex items-center justify-end pr-3 sm:pr-5 opacity-0 hover:opacity-100 transition-opacity duration-300 cursor-pointer focus:outline-none"
-              >
-                <span className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/75 border border-[#DCA54C]/60 text-[#DCA54C] flex items-center justify-center shadow-xl">
-                  <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
-                </span>
-              </button>
-            )}
+              {/* REAL DOUBLE-SIDED 3D FLIPPING SHEET */}
+              {flip && sheetFrontPage && sheetBackPage && (
+                <motion.div
+                  key={`sheet-${flip.direction}-${flip.fromSpread}-${flip.toSpread}`}
+                  initial={{
+                    rotateY: flip.direction === "next" ? 0 : -180,
+                  }}
+                  animate={{
+                    rotateY: flip.direction === "next" ? -180 : 0,
+                  }}
+                  transition={{
+                    duration: FLIP_MS / 1000,
+                    ease: [0.45, 0.03, 0.22, 1],
+                  }}
+                  style={{
+                    transformOrigin: "left center",
+                    transformStyle: "preserve-3d",
+                  }}
+                  className="absolute inset-y-0 left-1/2 w-1/2 z-30 will-change-transform"
+                >
+                  {/* FRONT SIDE OF SHEET (0deg -> -90deg) */}
+                  <div
+                    style={{ backfaceVisibility: "hidden" }}
+                    className="absolute inset-0 rounded-r-[10px] sm:rounded-r-[14px] overflow-hidden bg-[#0D1318] shadow-[18px_0_45px_rgba(0,0,0,0.72)]"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={sheetFrontPage.src}
+                      alt={`Sheet Front — Page ${sheetFrontPage.number}`}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-y-0 left-0 w-12 sm:w-16 bg-gradient-to-r from-black/70 to-transparent pointer-events-none" />
+                    {/* Dynamic Bending Paper Specular Highlight */}
+                    <motion.div
+                      initial={{ opacity: flip.direction === "next" ? 0 : 0.55 }}
+                      animate={{ opacity: flip.direction === "next" ? 0.55 : 0 }}
+                      transition={{ duration: FLIP_MS / 1000 }}
+                      className="absolute inset-0 bg-gradient-to-l from-black/50 via-white/15 to-black/40 pointer-events-none"
+                    />
+                  </div>
 
-            {/* Subtle Folded Page Corner Cue on Bottom-Right */}
-            {activeSpreadIdx < totalSpreads - 1 && !flip && (
-              <div className="pointer-events-none absolute bottom-0 right-0 z-30 w-10 h-10 sm:w-14 sm:h-14 bg-gradient-to-tl from-[#DCA54C]/35 via-[#DCA54C]/10 to-transparent rounded-tl-2xl" />
-            )}
+                  {/* BACK SIDE OF SHEET (-90deg -> -180deg) */}
+                  <div
+                    style={{
+                      backfaceVisibility: "hidden",
+                      transform: "rotateY(180deg)",
+                    }}
+                    className="absolute inset-0 rounded-l-[10px] sm:rounded-l-[14px] overflow-hidden bg-[#0D1318] shadow-[-18px_0_45px_rgba(0,0,0,0.72)]"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={sheetBackPage.src}
+                      alt={`Sheet Back — Page ${sheetBackPage.number}`}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-y-0 right-0 w-12 sm:w-16 bg-gradient-to-l from-black/70 to-transparent pointer-events-none" />
+                    {/* Dynamic Landing Sheen */}
+                    <motion.div
+                      initial={{ opacity: flip.direction === "next" ? 0.55 : 0 }}
+                      animate={{ opacity: flip.direction === "next" ? 0 : 0.55 }}
+                      transition={{ duration: FLIP_MS / 1000 }}
+                      className="absolute inset-0 bg-gradient-to-r from-black/50 via-white/15 to-black/40 pointer-events-none"
+                    />
+                  </div>
+                </motion.div>
+              )}
+
+              {/* Clickable Left Zone (Flip Back) */}
+              {activeSpreadIdx > 0 && (
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  onMouseEnter={() => setHoverCorner("left")}
+                  onMouseLeave={() => setHoverCorner(null)}
+                  aria-label="Turn to previous sheet"
+                  className="group absolute inset-y-0 left-0 w-[35%] z-30 flex items-center justify-start pl-3 sm:pl-5 opacity-0 hover:opacity-100 transition-opacity duration-300 cursor-pointer focus:outline-none"
+                >
+                  <span className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/80 border border-[#DCA54C]/65 text-[#DCA54C] flex items-center justify-center shadow-2xl">
+                    <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
+                  </span>
+                </button>
+              )}
+
+              {/* Clickable Right Zone (Flip Forward) */}
+              {activeSpreadIdx < totalSpreads - 1 && (
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  onMouseEnter={() => setHoverCorner("right")}
+                  onMouseLeave={() => setHoverCorner(null)}
+                  aria-label="Turn to next sheet"
+                  className="group absolute inset-y-0 right-0 w-[35%] z-30 flex items-center justify-end pr-3 sm:pr-5 opacity-0 hover:opacity-100 transition-opacity duration-300 cursor-pointer focus:outline-none"
+                >
+                  <span className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/80 border border-[#DCA54C]/65 text-[#DCA54C] flex items-center justify-center shadow-2xl">
+                    <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
+                  </span>
+                </button>
+              )}
+            </div>
           </div>
-        </motion.div>
+        )}
       </div>
 
-      {/* Previous / Next Controls */}
-      <div className="w-full max-w-[1400px] flex flex-wrap items-center justify-between gap-4">
+      {/* Bottom Controls Bar */}
+      <div className="w-full max-w-[1500px] flex flex-wrap items-center justify-between gap-4">
         <button
           type="button"
           onClick={handlePrev}
@@ -439,12 +621,23 @@ export default function ForkTheoryBook() {
           className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-[#DCA54C]/50 bg-[#141413] hover:bg-[#DCA54C] text-white hover:text-[#0B0B0A] font-sans text-xs font-bold uppercase tracking-[0.2em] transition-all cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
         >
           <ChevronLeft className="w-4 h-4" />
-          <span>Previous Sheet</span>
+          <span>{activeSpreadIdx === 1 ? "Close Cover" : "Previous Sheet"}</span>
         </button>
 
-        <p className="font-sans text-[11px] uppercase tracking-[0.22em] text-ivory/50 hidden sm:block">
-          Click Left / Right Page or Use Arrow Keys to Flip Sheets
-        </p>
+        {/* Progress Bar + Hint */}
+        <div className="hidden md:flex flex-col items-center gap-1.5 flex-1 max-w-md mx-4">
+          <div className="w-full h-1 rounded-full bg-white/10 overflow-hidden">
+            <div
+              className="h-full bg-[#DCA54C] rounded-full transition-all duration-500"
+              style={{
+                width: `${((activeSpreadIdx + 1) / totalSpreads) * 100}%`,
+              }}
+            />
+          </div>
+          <p className="font-sans text-[10px] uppercase tracking-[0.22em] text-ivory/45">
+            Click Page Edges, Swipe, Use Arrow Keys, or Tap Zoom Icon
+          </p>
+        </div>
 
         <button
           type="button"
@@ -457,8 +650,8 @@ export default function ForkTheoryBook() {
         </button>
       </div>
 
-      {/* Quick-Jump Spread Pills */}
-      <div className="w-full max-w-[1400px] flex flex-wrap items-center justify-center gap-2 pt-1">
+      {/* Chapter / Spread Quick-Jump Strip */}
+      <div className="w-full max-w-[1500px] flex flex-wrap items-center justify-center gap-2 pt-1">
         {SPREADS.map((spread, idx) => {
           const isActive = idx === activeSpreadIdx;
           return (
@@ -477,6 +670,49 @@ export default function ForkTheoryBook() {
           );
         })}
       </div>
+
+      {/* Full-HD Single-Page Zoom Lightbox */}
+      <AnimatePresence>
+        {zoomedPage && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setZoomedPage(null)}
+            className="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
+          >
+            <button
+              type="button"
+              onClick={() => setZoomedPage(null)}
+              className="absolute top-5 right-5 p-3 rounded-full bg-white/10 hover:bg-[#DCA54C] text-white hover:text-[#0B0B0A] transition-colors cursor-pointer z-50"
+              aria-label="Close zoom view"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <motion.div
+              initial={{ scale: 0.94, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.94, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-w-6xl w-full rounded-2xl overflow-hidden border border-[#DCA54C]/40 shadow-2xl bg-[#0B1014]"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={zoomedPage.src}
+                alt={`Fork Theory — Page ${zoomedPage.number}`}
+                className="w-full h-auto object-contain"
+              />
+              <div className="px-5 py-3 bg-[#0E1318] border-t border-white/10 flex items-center justify-between text-xs font-sans uppercase tracking-widest text-[#DCA54C]">
+                <span>
+                  Page {String(zoomedPage.number).padStart(2, "0")} — {zoomedPage.label}
+                </span>
+                <span className="text-white/50">Press ESC or click outside to close</span>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
