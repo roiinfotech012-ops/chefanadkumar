@@ -87,11 +87,11 @@ export default function Hero({ data = DEFAULT_HOMEPAGE_DATA.hero }: HeroProps) {
   const imageVariants = getImageVariants(activeSlide);
   const textVariants = getTextVariants(activeSlide);
 
-  // Per-slide mobile focal positioning so Chef Anand Kumar is cleanly framed in the upper-middle of the fixed banner
+  // Per-slide mobile focal positioning mathematically centered so Chef Anand Kumar lands in the exact middle of mobile screens
   const getMobileObjectPosition = (slideIdx: number) => {
-    if (slideIdx === 0) return "object-[72%_18%] lg:object-center";
-    if (slideIdx === 1) return "object-[22%_12%] lg:object-center";
-    if (slideIdx === 2) return "object-[72%_12%] lg:object-center";
+    if (slideIdx === 0) return "object-[92%_18%] sm:object-[88%_18%] lg:object-center";
+    if (slideIdx === 1) return "object-[10%_12%] sm:object-[14%_12%] lg:object-center";
+    if (slideIdx === 2) return "object-[85%_12%] sm:object-[82%_12%] lg:object-center";
     return "object-top lg:object-center";
   };
 
