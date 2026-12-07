@@ -34,6 +34,10 @@ import {
   DEFAULT_ABOUT_DATA,
   type AboutPageData,
 } from "@/lib/about-types";
+import {
+  DEFAULT_PORTFOLIO_DATA,
+  type PortfolioPageData,
+} from "@/lib/portfolio-types";
 import type { StoredContactInquiry } from "@/lib/db";
 import { HeroEditor, IntroEditor } from "./HeroAndIntroEditors";
 import {
@@ -54,8 +58,13 @@ import {
   AboutPhilosophyEditor,
   AboutTimelineEditor,
 } from "./AboutEditors";
+import {
+  PortfolioCategoriesEditor,
+  PortfolioHeaderEditor,
+  PortfolioImagesEditor,
+} from "./PortfolioEditors";
 
-type PageMode = "homepage" | "about" | "inquiries";
+type PageMode = "homepage" | "about" | "portfolio" | "inquiries";
 
 type HomeSectionTab =
   | "hero"
@@ -69,6 +78,7 @@ type HomeSectionTab =
   | "enquiry";
 
 type AboutSectionTab = "aboutHero" | "aboutBio" | "aboutTimeline" | "aboutPhilosophy";
+type PortfolioSectionTab = "portfolioImages" | "portfolioCategories" | "portfolioHeader";
 
 const HOME_TABS: {
   id: HomeSectionTab;
@@ -97,6 +107,16 @@ const ABOUT_TABS: {
   { id: "aboutPhilosophy", label: "4. Philosophy, Pillars & CTA", icon: Award },
 ];
 
+const PORTFOLIO_TABS: {
+  id: PortfolioSectionTab;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  { id: "portfolioImages", label: "1. Images (Add / Edit / Delete)", icon: Images },
+  { id: "portfolioCategories", label: "2. Categories (Add / Rename / Delete)", icon: Layers },
+  { id: "portfolioHeader", label: "3. Page Header & Text", icon: LayoutGrid },
+];
+
 export default function AdminDashboard() {
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
@@ -108,9 +128,11 @@ export default function AdminDashboard() {
   const [pageMode, setPageMode] = useState<PageMode>("homepage");
   const [homeTab, setHomeTab] = useState<HomeSectionTab>("hero");
   const [aboutTab, setAboutTab] = useState<AboutSectionTab>("aboutHero");
+  const [portfolioTab, setPortfolioTab] = useState<PortfolioSectionTab>("portfolioImages");
 
   const [homeData, setHomeData] = useState<HomepageData>(DEFAULT_HOMEPAGE_DATA);
   const [aboutData, setAboutData] = useState<AboutPageData>(DEFAULT_ABOUT_DATA);
+  const [portfolioData, setPortfolioData] = useState<PortfolioPageData>(DEFAULT_PORTFOLIO_DATA);
   const [inquiries, setInquiries] = useState<StoredContactInquiry[]>([]);
   const [dbConnected, setDbConnected] = useState<boolean | null>(null);
   const [loadingData, setLoadingData] = useState(false);
@@ -124,12 +146,13 @@ export default function AdminDashboard() {
   const loadAllCmsData = useCallback(async () => {
     setLoadingData(true);
     try {
-      const [homeRes, aboutRes] = await Promise.all([
+      const [homeRes, aboutRes, portfolioRes] = await Promise.all([
         fetch("/api/admin/homepage", { cache: "no-store" }),
         fetch("/api/admin/about", { cache: "no-store" }),
+        fetch("/api/admin/portfolio", { cache: "no-store" }),
       ]);
 
-      if (homeRes.status === 401 || aboutRes.status === 401) {
+      if (homeRes.status === 401 || aboutRes.status === 401 || portfolioRes.status === 401) {
         setAuthenticated(false);
         return;
       }
@@ -144,6 +167,10 @@ export default function AdminDashboard() {
         success?: boolean;
         data?: AboutPageData;
       };
+      const portfolioJson = (await portfolioRes.json()) as {
+        success?: boolean;
+        data?: PortfolioPageData;
+      };
 
       if (homeJson.success && homeJson.data) {
         setHomeData(homeJson.data);
@@ -152,6 +179,9 @@ export default function AdminDashboard() {
       }
       if (aboutJson.success && aboutJson.data) {
         setAboutData(aboutJson.data);
+      }
+      if (portfolioJson.success && portfolioJson.data) {
+        setPortfolioData(portfolioJson.data);
       }
     } catch {
       setStatusBanner({
@@ -214,8 +244,17 @@ export default function AdminDashboard() {
     setSaving(true);
     setStatusBanner(null);
     const endpoint =
-      pageMode === "homepage" ? "/api/admin/homepage" : "/api/admin/about";
-    const payload = pageMode === "homepage" ? homeData : aboutData;
+      pageMode === "homepage"
+        ? "/api/admin/homepage"
+        : pageMode === "about"
+        ? "/api/admin/about"
+        : "/api/admin/portfolio";
+    const payload =
+      pageMode === "homepage"
+        ? homeData
+        : pageMode === "about"
+        ? aboutData
+        : portfolioData;
 
     try {
       const res = await fetch(endpoint, {
@@ -225,7 +264,7 @@ export default function AdminDashboard() {
       });
       const json = (await res.json()) as {
         success?: boolean;
-        data?: HomepageData | AboutPageData;
+        data?: HomepageData | AboutPageData | PortfolioPageData;
         message?: string;
         dbSaved?: boolean;
       };
@@ -235,8 +274,10 @@ export default function AdminDashboard() {
       if (json.data) {
         if (pageMode === "homepage") {
           setHomeData(json.data as HomepageData);
-        } else {
+        } else if (pageMode === "about") {
           setAboutData(json.data as AboutPageData);
+        } else {
+          setPortfolioData(json.data as PortfolioPageData);
         }
       }
       if (typeof json.dbSaved === "boolean") setDbConnected(json.dbSaved);
@@ -256,20 +297,29 @@ export default function AdminDashboard() {
 
   const handleReset = async () => {
     if (pageMode === "inquiries") return;
-    const label = pageMode === "homepage" ? "Homepage" : "About Us";
+    const label =
+      pageMode === "homepage"
+        ? "Homepage"
+        : pageMode === "about"
+        ? "About Us"
+        : "Portfolio";
     if (!window.confirm(`Reset all ${label} sections and images back to default?`)) {
       return;
     }
     setResetting(true);
     setStatusBanner(null);
     const endpoint =
-      pageMode === "homepage" ? "/api/admin/homepage" : "/api/admin/about";
+      pageMode === "homepage"
+        ? "/api/admin/homepage"
+        : pageMode === "about"
+        ? "/api/admin/about"
+        : "/api/admin/portfolio";
 
     try {
       const res = await fetch(endpoint, { method: "DELETE" });
       const json = (await res.json()) as {
         success?: boolean;
-        data?: HomepageData | AboutPageData;
+        data?: HomepageData | AboutPageData | PortfolioPageData;
         message?: string;
       };
       if (!res.ok || !json.success) {
@@ -278,8 +328,10 @@ export default function AdminDashboard() {
       if (json.data) {
         if (pageMode === "homepage") {
           setHomeData(json.data as HomepageData);
-        } else {
+        } else if (pageMode === "about") {
           setAboutData(json.data as AboutPageData);
+        } else {
+          setPortfolioData(json.data as PortfolioPageData);
         }
       }
       setStatusBanner({
@@ -371,7 +423,18 @@ export default function AdminDashboard() {
     );
   }
 
-  const previewHref = pageMode === "about" ? "/about" : "/";
+  const previewHref =
+    pageMode === "about"
+      ? "/about"
+      : pageMode === "portfolio"
+      ? "/portfolio"
+      : "/";
+  const activePageLabel =
+    pageMode === "about"
+      ? "About Us"
+      : pageMode === "portfolio"
+      ? "Portfolio"
+      : "Homepage";
 
   return (
     <div className="min-h-screen bg-[#0B0B0A] text-white pt-28 pb-20 px-4 sm:px-6 lg:px-10">
@@ -406,7 +469,7 @@ export default function AdminDashboard() {
                 target="_blank"
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-medium text-white transition-colors"
               >
-                <span>View {pageMode === "about" ? "About Us" : "Homepage"}</span>
+                <span>View {activePageLabel}</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </Link>
 
@@ -433,11 +496,7 @@ export default function AdminDashboard() {
                     ) : (
                       <Save className="w-4 h-4" />
                     )}
-                    <span>
-                      {saving
-                        ? "Saving..."
-                        : `Save ${pageMode === "about" ? "About Us" : "Homepage"}`}
-                    </span>
+                    <span>{saving ? "Saving..." : `Save ${activePageLabel}`}</span>
                   </button>
                 </>
               )}
@@ -482,6 +541,20 @@ export default function AdminDashboard() {
               }`}
             >
               About Us (4 Sections)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPageMode("portfolio");
+                setStatusBanner(null);
+              }}
+              className={`px-4 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+                pageMode === "portfolio"
+                  ? "bg-gold text-[#0B0B0A]"
+                  : "bg-white/5 text-white/75 hover:bg-white/10"
+              }`}
+            >
+              Portfolio ({portfolioData.categories.length} Categories • {portfolioData.items.length} Images)
             </button>
             <button
               type="button"
@@ -546,7 +619,8 @@ export default function AdminDashboard() {
                       </button>
                     );
                   })
-                : ABOUT_TABS.map((tab) => {
+                : pageMode === "about"
+                ? ABOUT_TABS.map((tab) => {
                     const Icon = tab.icon;
                     const isActive = aboutTab === tab.id;
                     return (
@@ -554,6 +628,25 @@ export default function AdminDashboard() {
                         key={tab.id}
                         type="button"
                         onClick={() => setAboutTab(tab.id)}
+                        className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-xs font-medium transition-colors cursor-pointer ${
+                          isActive
+                            ? "bg-gold text-[#0B0B0A] font-semibold"
+                            : "text-white/75 hover:bg-white/5 hover:text-white"
+                        }`}
+                      >
+                        <Icon className="w-4 h-4 shrink-0" />
+                        <span className="truncate">{tab.label}</span>
+                      </button>
+                    );
+                  })
+                : PORTFOLIO_TABS.map((tab) => {
+                    const Icon = tab.icon;
+                    const isActive = portfolioTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setPortfolioTab(tab.id)}
                         className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-xs font-medium transition-colors cursor-pointer ${
                           isActive
                             ? "bg-gold text-[#0B0B0A] font-semibold"
@@ -643,7 +736,7 @@ export default function AdminDashboard() {
                     />
                   )}
                 </>
-              ) : (
+              ) : pageMode === "about" ? (
                 <>
                   {aboutTab === "aboutHero" && (
                     <AboutHeroEditor
@@ -673,6 +766,27 @@ export default function AdminDashboard() {
                       onChange={(philosophy) =>
                         setAboutData({ ...aboutData, philosophy })
                       }
+                    />
+                  )}
+                </>
+              ) : (
+                <>
+                  {portfolioTab === "portfolioImages" && (
+                    <PortfolioImagesEditor
+                      data={portfolioData}
+                      onChange={setPortfolioData}
+                    />
+                  )}
+                  {portfolioTab === "portfolioCategories" && (
+                    <PortfolioCategoriesEditor
+                      data={portfolioData}
+                      onChange={setPortfolioData}
+                    />
+                  )}
+                  {portfolioTab === "portfolioHeader" && (
+                    <PortfolioHeaderEditor
+                      data={portfolioData}
+                      onChange={setPortfolioData}
                     />
                   )}
                 </>

@@ -4,14 +4,25 @@ import { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ChevronLeft, ChevronRight, Filter } from "lucide-react";
-import { portfolioData } from "@/lib/content";
+import {
+  DEFAULT_PORTFOLIO_DATA,
+  type PortfolioImageItem,
+} from "@/lib/portfolio-types";
 
-export default function PortfolioGallery() {
-  const { categories, items } = portfolioData;
+interface PortfolioGalleryProps {
+  categories?: string[];
+  items?: PortfolioImageItem[];
+}
+
+export default function PortfolioGallery({
+  categories = ["All", ...DEFAULT_PORTFOLIO_DATA.categories],
+  items = DEFAULT_PORTFOLIO_DATA.items,
+}: PortfolioGalleryProps) {
   const [activeCategory, setActiveCategory] = useState<string>("All");
-  const [selectedItemIndex, setSelectedItemIndex] = useState<number | null>(null);
+  const [selectedItemIndex, setSelectedItemIndex] = useState<number | null>(
+    null
+  );
 
-  // Filter items based on active category and ensure unique image URLs
   const filteredItems = (
     activeCategory === "All"
       ? items
@@ -22,7 +33,6 @@ export default function PortfolioGallery() {
     (item, idx, arr) => arr.findIndex((other) => other.src === item.src) === idx
   );
 
-  // Lightbox navigation
   const openLightbox = (index: number) => {
     setSelectedItemIndex(index);
   };
@@ -32,20 +42,19 @@ export default function PortfolioGallery() {
   };
 
   const showNext = useCallback(() => {
-    if (selectedItemIndex !== null) {
+    if (selectedItemIndex !== null && filteredItems.length > 0) {
       setSelectedItemIndex((prev) => (prev! + 1) % filteredItems.length);
     }
   }, [selectedItemIndex, filteredItems.length]);
 
   const showPrev = useCallback(() => {
-    if (selectedItemIndex !== null) {
+    if (selectedItemIndex !== null && filteredItems.length > 0) {
       setSelectedItemIndex(
         (prev) => (prev! - 1 + filteredItems.length) % filteredItems.length
       );
     }
   }, [selectedItemIndex, filteredItems.length]);
 
-  // Keyboard accessibility
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (selectedItemIndex === null) return;
@@ -110,7 +119,7 @@ export default function PortfolioGallery() {
             >
               <Image
                 src={item.src}
-                alt="Chef Anand Kumar Culinary Creation"
+                alt={item.title || "Chef Anand Kumar Culinary Creation"}
                 fill
                 unoptimized
                 loading={idx < 6 ? "eager" : "lazy"}
@@ -122,7 +131,7 @@ export default function PortfolioGallery() {
         </AnimatePresence>
       </motion.div>
 
-      {/* Full-Screen Lightbox Modal (Pure Image Only, No Border, No Food Name) */}
+      {/* Full-Screen Lightbox Modal */}
       <AnimatePresence>
         {currentLightboxItem && (
           <motion.div
@@ -132,7 +141,6 @@ export default function PortfolioGallery() {
             className="fixed inset-0 z-50 bg-obsidian/95 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
             onClick={closeLightbox}
           >
-            {/* Top Close Button */}
             <button
               onClick={closeLightbox}
               className="absolute top-6 right-6 p-3 rounded-full bg-white/10 text-ivory hover:text-gold transition-colors z-50 focus:outline-none cursor-pointer"
@@ -141,7 +149,6 @@ export default function PortfolioGallery() {
               <X className="w-6 h-6" />
             </button>
 
-            {/* Prev Button */}
             <button
               onClick={(e) => {
                 e.stopPropagation();
@@ -153,7 +160,6 @@ export default function PortfolioGallery() {
               <ChevronLeft className="w-6 h-6" />
             </button>
 
-            {/* Next Button */}
             <button
               onClick={(e) => {
                 e.stopPropagation();
@@ -165,7 +171,6 @@ export default function PortfolioGallery() {
               <ChevronRight className="w-6 h-6" />
             </button>
 
-            {/* Main Modal Image Container */}
             <div
               className="relative max-w-6xl w-full max-h-[88vh] flex items-center justify-center"
               onClick={(e) => e.stopPropagation()}
@@ -173,8 +178,9 @@ export default function PortfolioGallery() {
               <div className="relative w-full h-[75vh] sm:h-[82vh] rounded-[22px] overflow-hidden shadow-2xl">
                 <Image
                   src={currentLightboxItem.src}
-                  alt="Chef Anand Kumar Culinary Creation"
+                  alt={currentLightboxItem.title || "Chef Anand Kumar Culinary Creation"}
                   fill
+                  unoptimized
                   className="object-contain"
                   sizes="100vw"
                   priority
