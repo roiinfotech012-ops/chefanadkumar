@@ -5,6 +5,7 @@ import Image from "next/image";
 import { ArrowUp, ArrowUpRight, Phone, Mail, MapPin } from "lucide-react";
 import { siteContent } from "@/lib/content";
 import MagneticButton from "../motion/MagneticButton";
+import SocialIconsBar from "./SocialIconsBar";
 
 export default function Footer() {
   const scrollToTop = () => {
@@ -44,10 +45,11 @@ export default function Footer() {
             <p className="font-sans text-sm text-ivory/70 max-w-md leading-relaxed">
               &ldquo;Food is more than nourishment. It is culture, emotion, memory, and connection.&rdquo; Over two decades of international culinary leadership across India, Maldives, Tanzania, UAE, and Nigeria.
             </p>
-            <div className="pt-2">
+            <div className="pt-2 space-y-4">
               <span className="inline-block px-3 py-1 rounded-full border border-gold/30 bg-gold/5 font-sans text-xs text-gold tracking-widest uppercase">
                 Founder, ForkTheory Consultancy
               </span>
+              <SocialIconsBar />
             </div>
           </div>
 

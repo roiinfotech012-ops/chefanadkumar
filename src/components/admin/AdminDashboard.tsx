@@ -25,6 +25,7 @@ import {
   BookOpen,
   Clock,
   Award,
+  Share2,
 } from "lucide-react";
 import {
   DEFAULT_HOMEPAGE_DATA,
@@ -54,6 +55,10 @@ import {
   DEFAULT_CONTACT_PAGE_DATA,
   type ContactPageData,
 } from "@/lib/contact-types";
+import {
+  DEFAULT_SOCIAL_DATA,
+  type SocialMediaData,
+} from "@/lib/social-types";
 import type { StoredContactInquiry } from "@/lib/db";
 import { HeroEditor, IntroEditor } from "./HeroAndIntroEditors";
 import {
@@ -95,6 +100,7 @@ import {
   ContactPageFormEditor,
   ContactPageHeaderAndDetailsEditor,
 } from "./ContactPageEditors";
+import { SocialMediaEditor } from "./SocialEditors";
 
 type PageMode =
   | "homepage"
@@ -104,6 +110,7 @@ type PageMode =
   | "videos"
   | "blog"
   | "contact"
+  | "social"
   | "inquiries";
 
 type HomeSectionTab =
@@ -221,6 +228,7 @@ export default function AdminDashboard() {
   const [videosData, setVideosData] = useState<VideoArchivePageData>(DEFAULT_VIDEO_ARCHIVE_DATA);
   const [blogData, setBlogData] = useState<BlogPageData>(DEFAULT_BLOG_DATA);
   const [contactData, setContactData] = useState<ContactPageData>(DEFAULT_CONTACT_PAGE_DATA);
+  const [socialData, setSocialData] = useState<SocialMediaData>(DEFAULT_SOCIAL_DATA);
   const [inquiries, setInquiries] = useState<StoredContactInquiry[]>([]);
   const [dbConnected, setDbConnected] = useState<boolean | null>(null);
   const [loadingData, setLoadingData] = useState(false);
@@ -234,7 +242,7 @@ export default function AdminDashboard() {
   const loadAllCmsData = useCallback(async () => {
     setLoadingData(true);
     try {
-      const [homeRes, aboutRes, portfolioRes, recipesRes, videosRes, blogRes, contactRes] = await Promise.all([
+      const [homeRes, aboutRes, portfolioRes, recipesRes, videosRes, blogRes, contactRes, socialRes] = await Promise.all([
         fetch("/api/admin/homepage", { cache: "no-store" }),
         fetch("/api/admin/about", { cache: "no-store" }),
         fetch("/api/admin/portfolio", { cache: "no-store" }),
@@ -242,6 +250,7 @@ export default function AdminDashboard() {
         fetch("/api/admin/videos", { cache: "no-store" }),
         fetch("/api/admin/blog", { cache: "no-store" }),
         fetch("/api/admin/contact", { cache: "no-store" }),
+        fetch("/api/admin/social", { cache: "no-store" }),
       ]);
 
       if (
@@ -251,7 +260,8 @@ export default function AdminDashboard() {
         recipesRes.status === 401 ||
         videosRes.status === 401 ||
         blogRes.status === 401 ||
-        contactRes.status === 401
+        contactRes.status === 401 ||
+        socialRes.status === 401
       ) {
         setAuthenticated(false);
         return;
@@ -287,6 +297,10 @@ export default function AdminDashboard() {
         success?: boolean;
         data?: ContactPageData;
       };
+      const socialJson = (await socialRes.json()) as {
+        success?: boolean;
+        data?: SocialMediaData;
+      };
 
       if (homeJson.success && homeJson.data) {
         setHomeData(homeJson.data);
@@ -310,6 +324,9 @@ export default function AdminDashboard() {
       }
       if (contactJson.success && contactJson.data) {
         setContactData(contactJson.data);
+      }
+      if (socialJson.success && socialJson.data) {
+        setSocialData(socialJson.data);
       }
     } catch {
       setStatusBanner({
@@ -384,6 +401,8 @@ export default function AdminDashboard() {
         ? "/api/admin/videos"
         : pageMode === "blog"
         ? "/api/admin/blog"
+        : pageMode === "social"
+        ? "/api/admin/social"
         : "/api/admin/contact";
     const payload =
       pageMode === "homepage"
@@ -398,6 +417,8 @@ export default function AdminDashboard() {
         ? videosData
         : pageMode === "blog"
         ? blogData
+        : pageMode === "social"
+        ? socialData
         : contactData;
 
     try {
@@ -415,7 +436,8 @@ export default function AdminDashboard() {
           | RecipesPageData
           | VideoArchivePageData
           | BlogPageData
-          | ContactPageData;
+          | ContactPageData
+          | SocialMediaData;
         message?: string;
         dbSaved?: boolean;
       };
@@ -435,6 +457,8 @@ export default function AdminDashboard() {
           setVideosData(json.data as VideoArchivePageData);
         } else if (pageMode === "blog") {
           setBlogData(json.data as BlogPageData);
+        } else if (pageMode === "social") {
+          setSocialData(json.data as SocialMediaData);
         } else {
           setContactData(json.data as ContactPageData);
         }
@@ -469,6 +493,8 @@ export default function AdminDashboard() {
         ? "Video Archive"
         : pageMode === "blog"
         ? "Blog"
+        : pageMode === "social"
+        ? "Social Media"
         : "Contact Page";
     if (!window.confirm(`Reset all ${label} sections and items back to default?`)) {
       return;
@@ -488,6 +514,8 @@ export default function AdminDashboard() {
         ? "/api/admin/videos"
         : pageMode === "blog"
         ? "/api/admin/blog"
+        : pageMode === "social"
+        ? "/api/admin/social"
         : "/api/admin/contact";
 
     try {
@@ -501,7 +529,8 @@ export default function AdminDashboard() {
           | RecipesPageData
           | VideoArchivePageData
           | BlogPageData
-          | ContactPageData;
+          | ContactPageData
+          | SocialMediaData;
         message?: string;
       };
       if (!res.ok || !json.success) {
@@ -520,6 +549,8 @@ export default function AdminDashboard() {
           setVideosData(json.data as VideoArchivePageData);
         } else if (pageMode === "blog") {
           setBlogData(json.data as BlogPageData);
+        } else if (pageMode === "social") {
+          setSocialData(json.data as SocialMediaData);
         } else {
           setContactData(json.data as ContactPageData);
         }
@@ -640,6 +671,8 @@ export default function AdminDashboard() {
       ? "Blog"
       : pageMode === "contact"
       ? "Contact Page"
+      : pageMode === "social"
+      ? "Social Media"
       : "Homepage";
 
   return (
@@ -821,6 +854,21 @@ export default function AdminDashboard() {
             <button
               type="button"
               onClick={() => {
+                setPageMode("social");
+                setStatusBanner(null);
+              }}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+                pageMode === "social"
+                  ? "bg-gold text-[#0B0B0A]"
+                  : "bg-white/5 text-white/75 hover:bg-white/10"
+              }`}
+            >
+              <Share2 className="w-3.5 h-3.5" />
+              <span>Social Media ({socialData.links.length})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
                 setPageMode("inquiries");
                 setStatusBanner(null);
               }}
@@ -857,6 +905,16 @@ export default function AdminDashboard() {
         {pageMode === "inquiries" ? (
           <div className="p-6 rounded-2xl bg-[#141413] border border-white/10">
             <InquiriesViewer inquiries={inquiries} />
+          </div>
+        ) : pageMode === "social" ? (
+          <div className="p-6 rounded-2xl bg-[#141413] border border-white/10">
+            {loadingData ? (
+              <div className="py-20 flex items-center justify-center">
+                <Loader2 className="w-7 h-7 text-gold animate-spin" />
+              </div>
+            ) : (
+              <SocialMediaEditor data={socialData} onChange={setSocialData} />
+            )}
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
