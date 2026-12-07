@@ -61,7 +61,7 @@ export default function FeaturedPortfolio({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0, transition: { duration: 0.25 } }}
-                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-5 lg:gap-6"
+                className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5 lg:gap-6"
               >
                 {items.map((cat, idx) => {
                   const isPopping = phase === "pop" && activeCat % items.length === idx;
@@ -105,7 +105,7 @@ export default function FeaturedPortfolio({
                       className="group cursor-pointer relative"
                     >
                       <div
-                        className={`relative w-full aspect-square rounded-[18px] overflow-hidden bg-neutral-100 transition-shadow duration-500 ${
+                        className={`relative w-full aspect-square rounded-[14px] sm:rounded-[18px] overflow-hidden bg-neutral-100 transition-shadow duration-500 ${
                           isPopping
                             ? "shadow-[0_24px_50px_rgba(0,0,0,0.32)] ring-3 ring-[#DCA54C]"
                             : "shadow-[0_8px_22px_rgba(0,0,0,0.16)] group-hover:shadow-[0_14px_30px_rgba(0,0,0,0.22)]"
@@ -116,7 +116,7 @@ export default function FeaturedPortfolio({
                           alt={`Chef Anand Kumar — ${cat.title}`}
                           fill
                           unoptimized
-                          sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 290px"
+                          sizes="(max-width: 1024px) 46vw, 290px"
                           className={`object-cover transition-transform duration-500 ease-out ${
                             isPopping ? "scale-110" : "group-hover:scale-105"
                           }`}
@@ -124,7 +124,7 @@ export default function FeaturedPortfolio({
                       </div>
 
                       <h3
-                        className={`mt-6 text-center font-sans text-[15px] sm:text-[17px] lg:text-[18px] font-medium uppercase ${
+                        className={`mt-3 sm:mt-6 text-center font-sans text-[11px] sm:text-[17px] lg:text-[18px] font-medium uppercase ${
                           cat.trackingClass || "tracking-[0.2em]"
                         } transition-colors duration-300 ${
                           isPopping
@@ -145,7 +145,7 @@ export default function FeaturedPortfolio({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0, transition: { duration: 0.3 } }}
               >
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-5 lg:gap-6">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5 lg:gap-6">
                   {currentCategory.splitImages.map((imgSrc, splitIdx) => {
                     const offsetCols = (activeCat % items.length) - splitIdx;
 
@@ -181,13 +181,13 @@ export default function FeaturedPortfolio({
                         }}
                         className="group relative"
                       >
-                        <div className="relative w-full aspect-square rounded-[18px] overflow-hidden bg-neutral-100 shadow-[0_14px_34px_rgba(0,0,0,0.20)] ring-2 ring-[#DCA54C]/40">
+                        <div className="relative w-full aspect-square rounded-[14px] sm:rounded-[18px] overflow-hidden bg-neutral-100 shadow-[0_14px_34px_rgba(0,0,0,0.20)] ring-2 ring-[#DCA54C]/40">
                           <Image
                             src={imgSrc}
                             alt={`${currentCategory.title} — Dish ${splitIdx + 1}`}
                             fill
                             unoptimized
-                            sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 290px"
+                            sizes="(max-width: 1024px) 46vw, 290px"
                             className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
                           />
                         </div>
