@@ -50,6 +50,10 @@ import {
   DEFAULT_BLOG_DATA,
   type BlogPageData,
 } from "@/lib/blog-types";
+import {
+  DEFAULT_CONTACT_PAGE_DATA,
+  type ContactPageData,
+} from "@/lib/contact-types";
 import type { StoredContactInquiry } from "@/lib/db";
 import { HeroEditor, IntroEditor } from "./HeroAndIntroEditors";
 import {
@@ -87,8 +91,20 @@ import {
   BlogHeaderEditor,
   BlogPostsEditor,
 } from "./BlogEditors";
+import {
+  ContactPageFormEditor,
+  ContactPageHeaderAndDetailsEditor,
+} from "./ContactPageEditors";
 
-type PageMode = "homepage" | "about" | "portfolio" | "recipes" | "videos" | "blog" | "inquiries";
+type PageMode =
+  | "homepage"
+  | "about"
+  | "portfolio"
+  | "recipes"
+  | "videos"
+  | "blog"
+  | "contact"
+  | "inquiries";
 
 type HomeSectionTab =
   | "hero"
@@ -106,6 +122,7 @@ type PortfolioSectionTab = "portfolioImages" | "portfolioCategories" | "portfoli
 type RecipesSectionTab = "recipesList" | "recipesSettings";
 type VideosSectionTab = "videosList" | "videosHeader";
 type BlogSectionTab = "blogPosts" | "blogHeader";
+type ContactSectionTab = "contactDetails" | "contactForm";
 
 const HOME_TABS: {
   id: HomeSectionTab;
@@ -171,6 +188,15 @@ const BLOG_TABS: {
   { id: "blogHeader", label: "2. Page Header & Text", icon: LayoutGrid },
 ];
 
+const CONTACT_TABS: {
+  id: ContactSectionTab;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  { id: "contactDetails", label: "1. Header, Phone, Email & Address", icon: Mail },
+  { id: "contactForm", label: "2. Form Text & Enquiry Options", icon: LayoutGrid },
+];
+
 export default function AdminDashboard() {
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
@@ -186,6 +212,7 @@ export default function AdminDashboard() {
   const [recipesTab, setRecipesTab] = useState<RecipesSectionTab>("recipesList");
   const [videosTab, setVideosTab] = useState<VideosSectionTab>("videosList");
   const [blogTab, setBlogTab] = useState<BlogSectionTab>("blogPosts");
+  const [contactTab, setContactTab] = useState<ContactSectionTab>("contactDetails");
 
   const [homeData, setHomeData] = useState<HomepageData>(DEFAULT_HOMEPAGE_DATA);
   const [aboutData, setAboutData] = useState<AboutPageData>(DEFAULT_ABOUT_DATA);
@@ -193,6 +220,7 @@ export default function AdminDashboard() {
   const [recipesData, setRecipesData] = useState<RecipesPageData>(DEFAULT_RECIPES_DATA);
   const [videosData, setVideosData] = useState<VideoArchivePageData>(DEFAULT_VIDEO_ARCHIVE_DATA);
   const [blogData, setBlogData] = useState<BlogPageData>(DEFAULT_BLOG_DATA);
+  const [contactData, setContactData] = useState<ContactPageData>(DEFAULT_CONTACT_PAGE_DATA);
   const [inquiries, setInquiries] = useState<StoredContactInquiry[]>([]);
   const [dbConnected, setDbConnected] = useState<boolean | null>(null);
   const [loadingData, setLoadingData] = useState(false);
@@ -206,13 +234,14 @@ export default function AdminDashboard() {
   const loadAllCmsData = useCallback(async () => {
     setLoadingData(true);
     try {
-      const [homeRes, aboutRes, portfolioRes, recipesRes, videosRes, blogRes] = await Promise.all([
+      const [homeRes, aboutRes, portfolioRes, recipesRes, videosRes, blogRes, contactRes] = await Promise.all([
         fetch("/api/admin/homepage", { cache: "no-store" }),
         fetch("/api/admin/about", { cache: "no-store" }),
         fetch("/api/admin/portfolio", { cache: "no-store" }),
         fetch("/api/admin/recipes", { cache: "no-store" }),
         fetch("/api/admin/videos", { cache: "no-store" }),
         fetch("/api/admin/blog", { cache: "no-store" }),
+        fetch("/api/admin/contact", { cache: "no-store" }),
       ]);
 
       if (
@@ -221,7 +250,8 @@ export default function AdminDashboard() {
         portfolioRes.status === 401 ||
         recipesRes.status === 401 ||
         videosRes.status === 401 ||
-        blogRes.status === 401
+        blogRes.status === 401 ||
+        contactRes.status === 401
       ) {
         setAuthenticated(false);
         return;
@@ -253,6 +283,10 @@ export default function AdminDashboard() {
         success?: boolean;
         data?: BlogPageData;
       };
+      const contactJson = (await contactRes.json()) as {
+        success?: boolean;
+        data?: ContactPageData;
+      };
 
       if (homeJson.success && homeJson.data) {
         setHomeData(homeJson.data);
@@ -273,6 +307,9 @@ export default function AdminDashboard() {
       }
       if (blogJson.success && blogJson.data) {
         setBlogData(blogJson.data);
+      }
+      if (contactJson.success && contactJson.data) {
+        setContactData(contactJson.data);
       }
     } catch {
       setStatusBanner({
@@ -345,7 +382,9 @@ export default function AdminDashboard() {
         ? "/api/admin/recipes"
         : pageMode === "videos"
         ? "/api/admin/videos"
-        : "/api/admin/blog";
+        : pageMode === "blog"
+        ? "/api/admin/blog"
+        : "/api/admin/contact";
     const payload =
       pageMode === "homepage"
         ? homeData
@@ -357,7 +396,9 @@ export default function AdminDashboard() {
         ? recipesData
         : pageMode === "videos"
         ? videosData
-        : blogData;
+        : pageMode === "blog"
+        ? blogData
+        : contactData;
 
     try {
       const res = await fetch(endpoint, {
@@ -373,7 +414,8 @@ export default function AdminDashboard() {
           | PortfolioPageData
           | RecipesPageData
           | VideoArchivePageData
-          | BlogPageData;
+          | BlogPageData
+          | ContactPageData;
         message?: string;
         dbSaved?: boolean;
       };
@@ -391,8 +433,10 @@ export default function AdminDashboard() {
           setRecipesData(json.data as RecipesPageData);
         } else if (pageMode === "videos") {
           setVideosData(json.data as VideoArchivePageData);
-        } else {
+        } else if (pageMode === "blog") {
           setBlogData(json.data as BlogPageData);
+        } else {
+          setContactData(json.data as ContactPageData);
         }
       }
       if (typeof json.dbSaved === "boolean") setDbConnected(json.dbSaved);
@@ -423,7 +467,9 @@ export default function AdminDashboard() {
         ? "Recipes"
         : pageMode === "videos"
         ? "Video Archive"
-        : "Blog";
+        : pageMode === "blog"
+        ? "Blog"
+        : "Contact Page";
     if (!window.confirm(`Reset all ${label} sections and items back to default?`)) {
       return;
     }
@@ -440,7 +486,9 @@ export default function AdminDashboard() {
         ? "/api/admin/recipes"
         : pageMode === "videos"
         ? "/api/admin/videos"
-        : "/api/admin/blog";
+        : pageMode === "blog"
+        ? "/api/admin/blog"
+        : "/api/admin/contact";
 
     try {
       const res = await fetch(endpoint, { method: "DELETE" });
@@ -452,7 +500,8 @@ export default function AdminDashboard() {
           | PortfolioPageData
           | RecipesPageData
           | VideoArchivePageData
-          | BlogPageData;
+          | BlogPageData
+          | ContactPageData;
         message?: string;
       };
       if (!res.ok || !json.success) {
@@ -469,8 +518,10 @@ export default function AdminDashboard() {
           setRecipesData(json.data as RecipesPageData);
         } else if (pageMode === "videos") {
           setVideosData(json.data as VideoArchivePageData);
-        } else {
+        } else if (pageMode === "blog") {
           setBlogData(json.data as BlogPageData);
+        } else {
+          setContactData(json.data as ContactPageData);
         }
       }
       setStatusBanner({
@@ -573,6 +624,8 @@ export default function AdminDashboard() {
       ? "/video-archive"
       : pageMode === "blog"
       ? "/blog"
+      : pageMode === "contact"
+      ? "/contact"
       : "/";
   const activePageLabel =
     pageMode === "about"
@@ -585,6 +638,8 @@ export default function AdminDashboard() {
       ? "Video Archive"
       : pageMode === "blog"
       ? "Blog"
+      : pageMode === "contact"
+      ? "Contact Page"
       : "Homepage";
 
   return (
@@ -752,6 +807,20 @@ export default function AdminDashboard() {
             <button
               type="button"
               onClick={() => {
+                setPageMode("contact");
+                setStatusBanner(null);
+              }}
+              className={`px-4 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+                pageMode === "contact"
+                  ? "bg-gold text-[#0B0B0A]"
+                  : "bg-white/5 text-white/75 hover:bg-white/10"
+              }`}
+            >
+              Contact Page
+            </button>
+            <button
+              type="button"
+              onClick={() => {
                 setPageMode("inquiries");
                 setStatusBanner(null);
               }}
@@ -892,7 +961,8 @@ export default function AdminDashboard() {
                       </button>
                     );
                   })
-                : BLOG_TABS.map((tab) => {
+                : pageMode === "blog"
+                ? BLOG_TABS.map((tab) => {
                     const Icon = tab.icon;
                     const isActive = blogTab === tab.id;
                     return (
@@ -900,6 +970,25 @@ export default function AdminDashboard() {
                         key={tab.id}
                         type="button"
                         onClick={() => setBlogTab(tab.id)}
+                        className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-xs font-medium transition-colors cursor-pointer ${
+                          isActive
+                            ? "bg-gold text-[#0B0B0A] font-semibold"
+                            : "text-white/75 hover:bg-white/5 hover:text-white"
+                        }`}
+                      >
+                        <Icon className="w-4 h-4 shrink-0" />
+                        <span className="truncate">{tab.label}</span>
+                      </button>
+                    );
+                  })
+                : CONTACT_TABS.map((tab) => {
+                    const Icon = tab.icon;
+                    const isActive = contactTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setContactTab(tab.id)}
                         className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-xs font-medium transition-colors cursor-pointer ${
                           isActive
                             ? "bg-gold text-[#0B0B0A] font-semibold"
@@ -1073,7 +1162,7 @@ export default function AdminDashboard() {
                     />
                   )}
                 </>
-              ) : (
+              ) : pageMode === "blog" ? (
                 <>
                   {blogTab === "blogPosts" && (
                     <BlogPostsEditor
@@ -1085,6 +1174,21 @@ export default function AdminDashboard() {
                     <BlogHeaderEditor
                       data={blogData}
                       onChange={setBlogData}
+                    />
+                  )}
+                </>
+              ) : (
+                <>
+                  {contactTab === "contactDetails" && (
+                    <ContactPageHeaderAndDetailsEditor
+                      data={contactData}
+                      onChange={setContactData}
+                    />
+                  )}
+                  {contactTab === "contactForm" && (
+                    <ContactPageFormEditor
+                      data={contactData}
+                      onChange={setContactData}
                     />
                   )}
                 </>

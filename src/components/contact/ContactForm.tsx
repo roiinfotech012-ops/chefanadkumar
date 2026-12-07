@@ -5,7 +5,10 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Send, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
-import MagneticButton from "../motion/MagneticButton";
+import {
+  DEFAULT_CONTACT_PAGE_DATA,
+  type ContactFormConfig,
+} from "@/lib/contact-types";
 
 const contactSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -17,7 +20,18 @@ const contactSchema = z.object({
 
 type ContactFormData = z.infer<typeof contactSchema>;
 
-export default function ContactForm() {
+interface ContactFormProps {
+  config?: ContactFormConfig;
+}
+
+export default function ContactForm({
+  config = DEFAULT_CONTACT_PAGE_DATA.form,
+}: ContactFormProps) {
+  const options =
+    config.enquiryOptions.length > 0
+      ? config.enquiryOptions
+      : DEFAULT_CONTACT_PAGE_DATA.form.enquiryOptions;
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -33,7 +47,7 @@ export default function ContactForm() {
       name: "",
       email: "",
       phone: "",
-      enquiryType: "Restaurant & Hospitality Consulting",
+      enquiryType: options[0],
       message: "",
     },
   });
@@ -58,7 +72,7 @@ export default function ContactForm() {
       } else {
         setSubmitError(resData.message || "Failed to submit message. Please try again.");
       }
-    } catch (err: any) {
+    } catch {
       setSubmitError("Network connection error. Please contact directly via email.");
     } finally {
       setIsSubmitting(false);
@@ -68,7 +82,8 @@ export default function ContactForm() {
   return (
     <div className="bg-obsidian-100 border border-white/10 p-6 sm:p-10 rounded-2xl shadow-2xl relative">
       <h3 className="font-serif text-2xl sm:text-3xl text-ivory-light font-light mb-6">
-        Send an <span className="italic text-gold">Enquiry</span>
+        {config.headingFirst}{" "}
+        <span className="italic text-gold">{config.headingHighlight}</span>
       </h3>
 
       {submitSuccess && (
@@ -92,7 +107,6 @@ export default function ContactForm() {
       )}
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        {/* Name */}
         <div>
           <label className="block text-xs uppercase tracking-widest text-ivory/70 font-sans mb-2">
             Your Name *
@@ -108,7 +122,6 @@ export default function ContactForm() {
           )}
         </div>
 
-        {/* Two Columns: Email & Phone */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs uppercase tracking-widest text-ivory/70 font-sans mb-2">
@@ -141,7 +154,6 @@ export default function ContactForm() {
           </div>
         </div>
 
-        {/* Enquiry Category */}
         <div>
           <label className="block text-xs uppercase tracking-widest text-ivory/70 font-sans mb-2">
             Subject / Enquiry Type *
@@ -150,18 +162,17 @@ export default function ContactForm() {
             {...register("enquiryType")}
             className="w-full px-4 py-3 bg-obsidian border border-white/10 rounded-xl text-ivory focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold transition-colors font-sans text-sm"
           >
-            <option value="Restaurant & Hospitality Consulting">Restaurant & Hospitality Consulting (ForkTheory)</option>
-            <option value="Culinary Collaborations & Pop-ups">Culinary Collaborations & Guest Pop-ups</option>
-            <option value="Kitchen & Menu Design">Kitchen Architecture & Menu Engineering</option>
-            <option value="Team Training & Brigade Hiring">Team Training & Brigade Hiring</option>
-            <option value="General Enquiries">General Enquiries</option>
+            {options.map((opt, idx) => (
+              <option key={idx} value={opt}>
+                {opt}
+              </option>
+            ))}
           </select>
           {errors.enquiryType && (
             <p className="text-xs text-red-400 mt-1 font-sans">{errors.enquiryType.message}</p>
           )}
         </div>
 
-        {/* Message */}
         <div>
           <label className="block text-xs uppercase tracking-widest text-ivory/70 font-sans mb-2">
             Your Message *
@@ -177,11 +188,10 @@ export default function ContactForm() {
           )}
         </div>
 
-        {/* Submit */}
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full py-4 bg-gold text-obsidian rounded-xl font-sans text-xs uppercase tracking-widest font-semibold hover:bg-gold-light transition-all flex items-center justify-center gap-2 shadow-lg shadow-gold/10 disabled:opacity-60 disabled:cursor-not-allowed"
+          className="w-full py-4 bg-gold text-obsidian rounded-xl font-sans text-xs uppercase tracking-widest font-semibold hover:bg-gold-light transition-all flex items-center justify-center gap-2 shadow-lg shadow-gold/10 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
         >
           {isSubmitting ? (
             <>
@@ -190,14 +200,14 @@ export default function ContactForm() {
             </>
           ) : (
             <>
-              <span>Send Message</span>
+              <span>{config.submitLabel || "Send Message"}</span>
               <Send className="w-4 h-4" />
             </>
           )}
         </button>
 
         <p className="text-[11px] text-ivory/40 text-center font-sans">
-          Responses typically provided within 72 business hours.
+          {config.footerNote}
         </p>
       </form>
     </div>
