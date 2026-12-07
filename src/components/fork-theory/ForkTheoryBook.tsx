@@ -124,13 +124,13 @@ function SpiralBinding({ mode }: { mode: "cover" | "spread" }) {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-2 bottom-2 w-10 sm:w-14 z-40 flex flex-col justify-between py-2"
+      className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-3 bottom-3 w-7 sm:w-9 z-40 flex flex-col justify-between py-2"
     >
       {rings.map((idx) => (
         <svg
           key={idx}
-          viewBox="0 0 64 20"
-          className="w-full h-3 sm:h-3.5 overflow-visible"
+          viewBox="0 0 44 16"
+          className="w-full h-2.5 sm:h-3 overflow-visible"
           fill="none"
         >
           <defs>
@@ -142,34 +142,34 @@ function SpiralBinding({ mode }: { mode: "cover" | "spread" }) {
             </linearGradient>
           </defs>
 
-          {/* Left & right small die-cut punched holes */}
-          <ellipse cx="9" cy="12" rx="2.7" ry="2.4" fill="#030507" />
-          <ellipse cx="9" cy="12" rx="2.7" ry="2.4" stroke="rgba(255,255,255,0.12)" strokeWidth="0.55" />
-          <ellipse cx="55" cy="12" rx="2.7" ry="2.4" fill="#030507" />
-          <ellipse cx="55" cy="12" rx="2.7" ry="2.4" stroke="rgba(255,255,255,0.12)" strokeWidth="0.55" />
+          {/* Small die-cut punched holes sitting inside the dedicated binding margin */}
+          <ellipse cx="6" cy="9.5" rx="2.1" ry="1.9" fill="#030507" />
+          <ellipse cx="6" cy="9.5" rx="2.1" ry="1.9" stroke="rgba(255,255,255,0.14)" strokeWidth="0.5" />
+          <ellipse cx="38" cy="9.5" rx="2.1" ry="1.9" fill="#030507" />
+          <ellipse cx="38" cy="9.5" rx="2.1" ry="1.9" stroke="rgba(255,255,255,0.14)" strokeWidth="0.5" />
 
-          {/* Soft curved shadow cast on both pages */}
+          {/* Soft curved shadow */}
           <path
-            d="M 9 12 C 17 2.5, 47 2.5, 55 12"
-            stroke="rgba(0,0,0,0.7)"
-            strokeWidth="3.2"
+            d="M 6 9.5 C 12 2.2, 32 2.2, 38 9.5"
+            stroke="rgba(0,0,0,0.72)"
+            strokeWidth="2.6"
             strokeLinecap="round"
-            transform="translate(0, 2.2)"
+            transform="translate(0, 1.8)"
           />
 
           {/* Thin arched white spiral wire */}
           <path
-            d="M 9 12 C 17 2.5, 47 2.5, 55 12"
+            d="M 6 9.5 C 12 2.2, 32 2.2, 38 9.5"
             stroke={`url(#spreadWire-${idx})`}
-            strokeWidth="2.1"
+            strokeWidth="1.75"
             strokeLinecap="round"
           />
 
-          {/* Fine glossy specular highlight along top curve */}
+          {/* Fine glossy specular highlight */}
           <path
-            d="M 15 7.4 C 23 3.3, 41 3.3, 49 7.4"
+            d="M 11 5.9 C 16 2.9, 28 2.9, 33 5.9"
             stroke="#FFFFFF"
-            strokeWidth="0.7"
+            strokeWidth="0.6"
             strokeLinecap="round"
             opacity="0.95"
           />
@@ -537,15 +537,15 @@ export default function ForkTheoryBook() {
               className="relative w-full aspect-[32/9] rounded-[10px] sm:rounded-[14px] overflow-visible bg-[#0B1014]"
               style={{ transformStyle: "preserve-3d" }}
             >
-              {/* LEFT PAGE (Static Base) */}
-              <div className="absolute inset-y-0 left-0 w-1/2 rounded-l-[10px] sm:rounded-l-[14px] overflow-hidden bg-[#0D1318] z-10 border-r border-black/80">
+              {/* LEFT PAGE (Static Base — Dedicated Right Spiral Margin So Logo/Text Are Never Covered) */}
+              <div className="absolute inset-y-0 left-0 w-1/2 rounded-l-[10px] sm:rounded-l-[14px] overflow-hidden bg-[#0D1318] z-10 border-r border-black/80 pr-4 sm:pr-5">
                 {leftStaticPage ? (
                   <>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={leftStaticPage.src}
                       alt={`Fork Theory — Page ${leftStaticPage.number}`}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain bg-[#0D1318]"
                     />
                     {/* Realistic Curved Page Inner Gutter Shadow */}
                     <div className="absolute inset-y-0 right-0 w-12 sm:w-20 bg-gradient-to-l from-black/75 via-black/25 to-transparent pointer-events-none" />
@@ -575,7 +575,7 @@ export default function ForkTheoryBook() {
                 )}
               </div>
 
-              {/* RIGHT PAGE (Static Base with Subtle Hover Corner Peel!) */}
+              {/* RIGHT PAGE (Static Base — Dedicated Left Spiral Margin So Text/Art Are Never Covered) */}
               <motion.div
                 animate={{
                   rotateY:
@@ -585,7 +585,7 @@ export default function ForkTheoryBook() {
                 }}
                 transition={{ duration: 0.35, ease: "easeOut" }}
                 style={{ transformOrigin: "left center" }}
-                className="absolute inset-y-0 right-0 w-1/2 rounded-r-[10px] sm:rounded-r-[14px] overflow-hidden bg-[#0D1318] z-10 border-l border-black/80"
+                className="absolute inset-y-0 right-0 w-1/2 rounded-r-[10px] sm:rounded-r-[14px] overflow-hidden bg-[#0D1318] z-10 border-l border-black/80 pl-4 sm:pl-5"
               >
                 {rightStaticPage && (
                   <>
@@ -593,7 +593,7 @@ export default function ForkTheoryBook() {
                     <img
                       src={rightStaticPage.src}
                       alt={`Fork Theory — Page ${rightStaticPage.number}`}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain bg-[#0D1318]"
                     />
                     {/* Realistic Curved Page Inner Gutter Shadow */}
                     <div className="absolute inset-y-0 left-0 w-12 sm:w-20 bg-gradient-to-r from-black/75 via-black/25 to-transparent pointer-events-none" />
@@ -648,13 +648,13 @@ export default function ForkTheoryBook() {
                   {/* FRONT SIDE OF SHEET (0deg -> -90deg) */}
                   <div
                     style={{ backfaceVisibility: "hidden" }}
-                    className="absolute inset-0 rounded-r-[10px] sm:rounded-r-[14px] overflow-hidden bg-[#0D1318] shadow-[18px_0_45px_rgba(0,0,0,0.72)]"
+                    className="absolute inset-0 rounded-r-[10px] sm:rounded-r-[14px] overflow-hidden bg-[#0D1318] pl-4 sm:pl-5 shadow-[18px_0_45px_rgba(0,0,0,0.72)]"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={sheetFrontPage.src}
                       alt={`Sheet Front — Page ${sheetFrontPage.number}`}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain bg-[#0D1318]"
                     />
                     <div className="absolute inset-y-0 left-0 w-12 sm:w-16 bg-gradient-to-r from-black/70 to-transparent pointer-events-none" />
                     {/* Dynamic Bending Paper Specular Highlight */}
@@ -672,13 +672,13 @@ export default function ForkTheoryBook() {
                       backfaceVisibility: "hidden",
                       transform: "rotateY(180deg)",
                     }}
-                    className="absolute inset-0 rounded-l-[10px] sm:rounded-l-[14px] overflow-hidden bg-[#0D1318] shadow-[-18px_0_45px_rgba(0,0,0,0.72)]"
+                    className="absolute inset-0 rounded-l-[10px] sm:rounded-l-[14px] overflow-hidden bg-[#0D1318] pr-4 sm:pr-5 shadow-[-18px_0_45px_rgba(0,0,0,0.72)]"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={sheetBackPage.src}
                       alt={`Sheet Back — Page ${sheetBackPage.number}`}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain bg-[#0D1318]"
                     />
                     <div className="absolute inset-y-0 right-0 w-12 sm:w-16 bg-gradient-to-l from-black/70 to-transparent pointer-events-none" />
                     {/* Dynamic Landing Sheen */}
