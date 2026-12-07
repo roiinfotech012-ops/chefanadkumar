@@ -64,7 +64,7 @@ type FlipAnim = {
 } | null;
 
 const FLIP_MS = 860;
-const SPIRAL_RING_COUNT = 14;
+const SPIRAL_RING_COUNT = 20;
 
 function SpiralBinding({ mode }: { mode: "cover" | "spread" }) {
   const rings = Array.from({ length: SPIRAL_RING_COUNT }, (_, i) => i);
@@ -73,17 +73,49 @@ function SpiralBinding({ mode }: { mode: "cover" | "spread" }) {
     return (
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-0 sm:left-0.5 top-4 bottom-4 w-7 sm:w-9 z-30 flex flex-col justify-between py-2"
+        className="pointer-events-none absolute -left-1.5 sm:-left-2 top-3 bottom-3 w-7 sm:w-9 z-30 flex flex-col justify-between py-2"
       >
         {rings.map((idx) => (
-          <div key={idx} className="relative w-full h-3.5 sm:h-4 flex items-center">
-            {/* Punched hole on front cover */}
-            <div className="absolute right-0.5 w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#050709] shadow-[inset_0_1px_2px_rgba(0,0,0,0.95),0_0_0_1px_rgba(255,255,255,0.12)]" />
-            {/* Realistic 3D White Glossy Spiral Wire Coil */}
-            <div className="relative w-[92%] h-[6px] sm:h-[7px] rounded-full bg-gradient-to-b from-[#FFFFFF] via-[#E9EDF2] to-[#9AA3AE] shadow-[0_3px_5px_rgba(0,0,0,0.75),inset_0_1px_1px_rgba(255,255,255,0.95)] -rotate-[6deg]">
-              <div className="absolute inset-x-1 top-[1px] h-[1.5px] rounded-full bg-white/95" />
-            </div>
-          </div>
+          <svg
+            key={idx}
+            viewBox="0 0 44 18"
+            className="w-full h-3 sm:h-3.5 overflow-visible"
+            fill="none"
+          >
+            <defs>
+              <linearGradient id={`coverWire-${idx}`} x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#FFFFFF" />
+                <stop offset="48%" stopColor="#E6E9EE" />
+                <stop offset="100%" stopColor="#7C8590" />
+              </linearGradient>
+            </defs>
+            {/* Small punched hole on cover edge */}
+            <circle cx="34" cy="11" r="2.6" fill="#050709" />
+            <circle cx="34" cy="11" r="2.6" stroke="rgba(255,255,255,0.14)" strokeWidth="0.6" />
+            {/* Cast shadow */}
+            <path
+              d="M 4 12 C 10 3, 27 3, 34 11"
+              stroke="rgba(0,0,0,0.65)"
+              strokeWidth="3.2"
+              strokeLinecap="round"
+              transform="translate(0, 2)"
+            />
+            {/* Thin curved white spiral wire */}
+            <path
+              d="M 4 12 C 10 3, 27 3, 34 11"
+              stroke={`url(#coverWire-${idx})`}
+              strokeWidth="2.3"
+              strokeLinecap="round"
+            />
+            {/* Thin specular highlight */}
+            <path
+              d="M 8 8.2 C 14 3.8, 24 3.8, 30 8.2"
+              stroke="#FFFFFF"
+              strokeWidth="0.7"
+              strokeLinecap="round"
+              opacity="0.9"
+            />
+          </svg>
         ))}
       </div>
     );
@@ -92,28 +124,56 @@ function SpiralBinding({ mode }: { mode: "cover" | "spread" }) {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-2.5 bottom-2.5 w-10 sm:w-14 z-40 flex flex-col justify-between py-2"
+      className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-2 bottom-2 w-10 sm:w-14 z-40 flex flex-col justify-between py-2"
     >
       {rings.map((idx) => (
-        <div
+        <svg
           key={idx}
-          className="relative w-full h-3.5 sm:h-4 flex items-center justify-center"
+          viewBox="0 0 64 20"
+          className="w-full h-3 sm:h-3.5 overflow-visible"
+          fill="none"
         >
-          {/* Left Page Punched Binder Hole */}
-          <div className="absolute left-0.5 sm:left-1 w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#040608] shadow-[inset_0_1.5px_3px_rgba(0,0,0,1),0_0_0_1px_rgba(255,255,255,0.14)]" />
-          {/* Right Page Punched Binder Hole */}
-          <div className="absolute right-0.5 sm:right-1 w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#040608] shadow-[inset_0_1.5px_3px_rgba(0,0,0,1),0_0_0_1px_rgba(255,255,255,0.14)]" />
+          <defs>
+            <linearGradient id={`spreadWire-${idx}`} x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#FFFFFF" />
+              <stop offset="45%" stopColor="#ECEFF4" />
+              <stop offset="82%" stopColor="#A6B0BC" />
+              <stop offset="100%" stopColor="#69737F" />
+            </linearGradient>
+          </defs>
 
-          {/* Twin-Loop White Enamel Spiral Ring Bridging Left & Right Pages */}
-          <div className="relative w-[84%] flex flex-col gap-[2px] -rotate-[5deg]">
-            {/* Upper Wire Coil */}
-            <div className="relative w-full h-[4.5px] sm:h-[5.5px] rounded-full bg-gradient-to-b from-[#FFFFFF] via-[#ECEFF4] to-[#9AA3AF] shadow-[0_3px_6px_rgba(0,0,0,0.8),inset_0_1px_1px_rgba(255,255,255,1)]">
-              <div className="absolute inset-x-1.5 top-[1px] h-[1.5px] rounded-full bg-white" />
-            </div>
-            {/* Lower Twin Wire Coil */}
-            <div className="relative w-full h-[3.5px] sm:h-[4px] rounded-full bg-gradient-to-b from-[#F8FAFC] via-[#DCE2EA] to-[#87919E] shadow-[0_2px_4px_rgba(0,0,0,0.75)] opacity-90" />
-          </div>
-        </div>
+          {/* Left & right small die-cut punched holes */}
+          <ellipse cx="9" cy="12" rx="2.7" ry="2.4" fill="#030507" />
+          <ellipse cx="9" cy="12" rx="2.7" ry="2.4" stroke="rgba(255,255,255,0.12)" strokeWidth="0.55" />
+          <ellipse cx="55" cy="12" rx="2.7" ry="2.4" fill="#030507" />
+          <ellipse cx="55" cy="12" rx="2.7" ry="2.4" stroke="rgba(255,255,255,0.12)" strokeWidth="0.55" />
+
+          {/* Soft curved shadow cast on both pages */}
+          <path
+            d="M 9 12 C 17 2.5, 47 2.5, 55 12"
+            stroke="rgba(0,0,0,0.7)"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+            transform="translate(0, 2.2)"
+          />
+
+          {/* Thin arched white spiral wire */}
+          <path
+            d="M 9 12 C 17 2.5, 47 2.5, 55 12"
+            stroke={`url(#spreadWire-${idx})`}
+            strokeWidth="2.1"
+            strokeLinecap="round"
+          />
+
+          {/* Fine glossy specular highlight along top curve */}
+          <path
+            d="M 15 7.4 C 23 3.3, 41 3.3, 49 7.4"
+            stroke="#FFFFFF"
+            strokeWidth="0.7"
+            strokeLinecap="round"
+            opacity="0.95"
+          />
+        </svg>
       ))}
     </div>
   );
