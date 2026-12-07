@@ -91,7 +91,7 @@ export default function Hero({ data = DEFAULT_HOMEPAGE_DATA.hero }: HeroProps) {
   const getMobileObjectPosition = (slideIdx: number) => {
     if (slideIdx === 0) return "object-[92%_18%] sm:object-[88%_18%] lg:object-center";
     if (slideIdx === 1) return "object-[10%_12%] sm:object-[14%_12%] lg:object-center";
-    if (slideIdx === 2) return "object-[85%_12%] sm:object-[82%_12%] lg:object-center";
+    if (slideIdx === 2) return "object-[96%_12%] sm:object-[90%_12%] lg:object-center";
     return "object-top lg:object-center";
   };
 
