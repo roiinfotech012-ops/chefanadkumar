@@ -20,9 +20,9 @@ export default function Footer() {
       <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-gold/40 to-transparent" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8">
+        <div className="grid grid-cols-2 lg:grid-cols-12 gap-x-4 gap-y-10 sm:gap-x-8 lg:gap-8">
           {/* Column 1: Brand & Philosophy (5 cols) */}
-          <div className="lg:col-span-5 space-y-6">
+          <div className="col-span-2 lg:col-span-5 space-y-6">
             <div className="flex items-center gap-4">
               <div className="relative w-16 h-16 sm:w-20 sm:h-20 shrink-0">
                 <Image
@@ -54,11 +54,11 @@ export default function Footer() {
           </div>
 
           {/* Column 2: Navigation Links (3 cols) */}
-          <div className="lg:col-span-3 space-y-4">
-            <h4 className="font-serif text-lg text-gold tracking-wider">
+          <div className="col-span-1 lg:col-span-3 space-y-4">
+            <h4 className="font-serif text-base sm:text-lg text-gold tracking-wider">
               Navigation
             </h4>
-            <ul className="space-y-2.5 font-sans text-sm">
+            <ul className="space-y-2.5 font-sans text-xs sm:text-sm">
               {siteContent.navigation.map((link) => {
                 const isExternal = link.href.startsWith("http");
                 return (
@@ -88,43 +88,47 @@ export default function Footer() {
           </div>
 
           {/* Column 3: Contact Details (4 cols) */}
-          <div className="lg:col-span-4 space-y-4">
-            <h4 className="font-serif text-lg text-gold tracking-wider">
+          <div className="col-span-1 lg:col-span-4 space-y-4">
+            <h4 className="font-serif text-base sm:text-lg text-gold tracking-wider">
               Direct Inquiries
             </h4>
-            <div className="space-y-3 font-sans text-sm text-ivory/80">
-              <div className="flex items-start gap-3">
-                <MapPin className="w-4 h-4 text-gold shrink-0 mt-1" />
+            <div className="space-y-3 font-sans text-xs sm:text-sm text-ivory/80">
+              <div className="flex items-start gap-2.5 sm:gap-3">
+                <MapPin className="w-4 h-4 text-gold shrink-0 mt-0.5 sm:mt-1" />
                 <div className="text-xs sm:text-sm text-ivory/70 leading-relaxed">
-                  <p className="font-medium text-ivory">{siteContent.contact.address.building}</p>
-                  <p>{siteContent.contact.address.street}</p>
+                  {siteContent.contact.address.building ? (
+                    <p className="font-medium text-ivory">{siteContent.contact.address.building}</p>
+                  ) : null}
+                  {siteContent.contact.address.street ? (
+                    <p>{siteContent.contact.address.street}</p>
+                  ) : null}
                   <p>{siteContent.contact.address.city}, {siteContent.contact.address.state} {siteContent.contact.address.postalCode}, {siteContent.contact.address.country}</p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 pt-2">
-                <Phone className="w-4 h-4 text-gold shrink-0" />
-                <div>
+              <div className="flex items-start gap-2.5 sm:gap-3 pt-1 sm:pt-2">
+                <Phone className="w-4 h-4 text-gold shrink-0 mt-0.5" />
+                <div className="min-w-0">
                   <a
                     href={`tel:${siteContent.contact.phone.replace(/\s+/g, "")}`}
-                    className="hover:text-gold transition-colors font-medium"
+                    className="hover:text-gold transition-colors font-medium block break-words"
                   >
                     {siteContent.contact.phone}
                   </a>
-                  <span className="text-xs text-ivory/50 block">({siteContent.contact.phoneNote})</span>
+                  <span className="text-[11px] sm:text-xs text-ivory/50 block">({siteContent.contact.phoneNote})</span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3">
-                <Mail className="w-4 h-4 text-gold shrink-0" />
-                <div>
+              <div className="flex items-start gap-2.5 sm:gap-3">
+                <Mail className="w-4 h-4 text-gold shrink-0 mt-0.5" />
+                <div className="min-w-0">
                   <a
                     href={`mailto:${siteContent.contact.email}`}
-                    className="hover:text-gold transition-colors font-medium break-all"
+                    className="hover:text-gold transition-colors font-medium break-all block"
                   >
                     {siteContent.contact.email}
                   </a>
-                  <span className="text-xs text-ivory/50 block">({siteContent.contact.emailNote})</span>
+                  <span className="text-[11px] sm:text-xs text-ivory/50 block">({siteContent.contact.emailNote})</span>
                 </div>
               </div>
             </div>
