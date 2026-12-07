@@ -79,8 +79,12 @@ export default function ContactDetails({
               Office &amp; Studio
             </span>
             <p className="font-medium text-ivory-light text-base">{data.name}</p>
-            <p className="text-ivory/70">{data.building}</p>
-            <p className="text-ivory/70">{data.street}</p>
+            {data.building?.trim() ? (
+              <p className="text-ivory/70">{data.building}</p>
+            ) : null}
+            {data.street?.trim() ? (
+              <p className="text-ivory/70">{data.street}</p>
+            ) : null}
             <p className="text-ivory/70">
               {data.city}, {data.state} {data.postalCode}, {data.country}
             </p>

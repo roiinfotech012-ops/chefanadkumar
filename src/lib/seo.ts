@@ -91,7 +91,6 @@ export function generatePersonSchema() {
     },
     address: {
       "@type": "PostalAddress",
-      streetAddress: "Prime Legend, Flat-814, Block-B, Kondapur, Masjid Banda",
       addressLocality: "Hyderabad",
       addressRegion: "Telangana",
       postalCode: "500084",
