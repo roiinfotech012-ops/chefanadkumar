@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { saveContactInquiry } from "@/lib/db";
 
 const contactSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -27,6 +28,15 @@ export async function POST(req: NextRequest) {
 
     const { name, email, phone, enquiryType, message } = result.data;
 
+    // Persist inquiry to PostgreSQL (configured strictly via .env)
+    const dbResult = await saveContactInquiry({
+      name,
+      email,
+      phone,
+      enquiryType,
+      message,
+    });
+
     // Check if email provider credentials exist in environment
     const smtpConfigured = Boolean(process.env.RESEND_API_KEY || process.env.SMTP_HOST);
 
@@ -38,12 +48,15 @@ export async function POST(req: NextRequest) {
       phone,
       enquiryType,
       messageLength: message.length,
+      dbSaved: dbResult.saved,
+      dbId: dbResult.id,
       smtpConfigured,
     });
 
     return NextResponse.json({
       success: true,
       message: "Thank you for reaching out. Chef Anand Kumar's team will review your inquiry and respond within 72 hours.",
+      dbSaved: dbResult.saved,
       smtpConfigured,
     });
   } catch (error: any) {
