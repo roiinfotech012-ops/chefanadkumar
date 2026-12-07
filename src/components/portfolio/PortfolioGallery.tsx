@@ -100,10 +100,10 @@ export default function PortfolioGallery({
         })}
       </div>
 
-      {/* Large Borderless Gallery Grid (Only Images, No Food Names, No Borders) */}
+      {/* Large Borderless Gallery Grid (2x2 card style on mobile, 3-col on desktop) */}
       <motion.div
         layout
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"
+        className="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-6 lg:gap-8"
       >
         <AnimatePresence>
           {filteredItems.map((item, idx) => (
@@ -114,7 +114,7 @@ export default function PortfolioGallery({
               exit={{ opacity: 0, scale: 0.94 }}
               transition={{ duration: 0.4, delay: (idx % 6) * 0.04 }}
               key={item.id}
-              className="relative h-[380px] sm:h-[430px] lg:h-[470px] rounded-[22px] overflow-hidden group cursor-pointer shadow-2xl bg-obsidian-100"
+              className="relative aspect-square sm:aspect-auto sm:h-[430px] lg:h-[470px] rounded-[14px] sm:rounded-[22px] overflow-hidden group cursor-pointer shadow-2xl bg-obsidian-100"
               onClick={() => openLightbox(idx)}
             >
               <Image
@@ -123,7 +123,7 @@ export default function PortfolioGallery({
                 fill
                 unoptimized
                 loading={idx < 6 ? "eager" : "lazy"}
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                sizes="(max-width: 1024px) 48vw, 33vw"
                 className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
               />
             </motion.div>
