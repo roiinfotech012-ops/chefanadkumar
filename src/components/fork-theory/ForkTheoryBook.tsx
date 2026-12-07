@@ -64,6 +64,60 @@ type FlipAnim = {
 } | null;
 
 const FLIP_MS = 860;
+const SPIRAL_RING_COUNT = 14;
+
+function SpiralBinding({ mode }: { mode: "cover" | "spread" }) {
+  const rings = Array.from({ length: SPIRAL_RING_COUNT }, (_, i) => i);
+
+  if (mode === "cover") {
+    return (
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-0 sm:left-0.5 top-4 bottom-4 w-7 sm:w-9 z-30 flex flex-col justify-between py-2"
+      >
+        {rings.map((idx) => (
+          <div key={idx} className="relative w-full h-3.5 sm:h-4 flex items-center">
+            {/* Punched hole on front cover */}
+            <div className="absolute right-0.5 w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#050709] shadow-[inset_0_1px_2px_rgba(0,0,0,0.95),0_0_0_1px_rgba(255,255,255,0.12)]" />
+            {/* Realistic 3D White Glossy Spiral Wire Coil */}
+            <div className="relative w-[92%] h-[6px] sm:h-[7px] rounded-full bg-gradient-to-b from-[#FFFFFF] via-[#E9EDF2] to-[#9AA3AE] shadow-[0_3px_5px_rgba(0,0,0,0.75),inset_0_1px_1px_rgba(255,255,255,0.95)] -rotate-[6deg]">
+              <div className="absolute inset-x-1 top-[1px] h-[1.5px] rounded-full bg-white/95" />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-2.5 bottom-2.5 w-10 sm:w-14 z-40 flex flex-col justify-between py-2"
+    >
+      {rings.map((idx) => (
+        <div
+          key={idx}
+          className="relative w-full h-3.5 sm:h-4 flex items-center justify-center"
+        >
+          {/* Left Page Punched Binder Hole */}
+          <div className="absolute left-0.5 sm:left-1 w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#040608] shadow-[inset_0_1.5px_3px_rgba(0,0,0,1),0_0_0_1px_rgba(255,255,255,0.14)]" />
+          {/* Right Page Punched Binder Hole */}
+          <div className="absolute right-0.5 sm:right-1 w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#040608] shadow-[inset_0_1.5px_3px_rgba(0,0,0,1),0_0_0_1px_rgba(255,255,255,0.14)]" />
+
+          {/* Twin-Loop White Enamel Spiral Ring Bridging Left & Right Pages */}
+          <div className="relative w-[84%] flex flex-col gap-[2px] -rotate-[5deg]">
+            {/* Upper Wire Coil */}
+            <div className="relative w-full h-[4.5px] sm:h-[5.5px] rounded-full bg-gradient-to-b from-[#FFFFFF] via-[#ECEFF4] to-[#9AA3AF] shadow-[0_3px_6px_rgba(0,0,0,0.8),inset_0_1px_1px_rgba(255,255,255,1)]">
+              <div className="absolute inset-x-1.5 top-[1px] h-[1.5px] rounded-full bg-white" />
+            </div>
+            {/* Lower Twin Wire Coil */}
+            <div className="relative w-full h-[3.5px] sm:h-[4px] rounded-full bg-gradient-to-b from-[#F8FAFC] via-[#DCE2EA] to-[#87919E] shadow-[0_2px_4px_rgba(0,0,0,0.75)] opacity-90" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 // Soft synthesized paper-turn swoosh via Web Audio API (no external files)
 function playPaperFlipSound() {
@@ -356,8 +410,9 @@ export default function ForkTheoryBook() {
             onClick={handleNext}
             className="group relative w-full max-w-[820px] cursor-pointer rounded-r-[20px] rounded-l-[8px] p-2 sm:p-3 bg-gradient-to-br from-[#202930] via-[#10161B] to-[#080B0E] border border-[#DCA54C]/45 shadow-[0_40px_90px_rgba(0,0,0,0.9),0_0_60px_rgba(220,165,76,0.12)]"
           >
-            {/* Embossed Gold Left Spine Binding */}
+            {/* Embossed Gold Left Spine Binding + Realistic White Spiral Rings */}
             <div className="absolute left-0 top-0 bottom-0 w-5 sm:w-7 rounded-l-[8px] bg-gradient-to-r from-[#07090B] via-[#2B333B] to-[#12181E] border-r border-[#DCA54C]/35 z-20 pointer-events-none" />
+            <SpiralBinding mode="cover" />
 
             {/* Stacked Paper-Block Thickness on Right Edge */}
             <div
@@ -506,8 +561,9 @@ export default function ForkTheoryBook() {
                 )}
               </motion.div>
 
-              {/* Center Book Spine Binding Valley & Gold Stitch Accent */}
+              {/* Center Book Spine Binding Valley & Realistic White Spiral Rings */}
               <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[5px] bg-gradient-to-r from-black/80 via-[#DCA54C]/45 to-black/80 z-20 pointer-events-none shadow-[0_0_24px_rgba(0,0,0,0.95)]" />
+              <SpiralBinding mode="spread" />
 
               {/* REAL DOUBLE-SIDED 3D FLIPPING SHEET */}
               {flip && sheetFrontPage && sheetBackPage && (
