@@ -54,6 +54,14 @@ const nextConfig = {
       },
     ],
   },
+  async rewrites() {
+    return [
+      {
+        source: '/images/uploads/:filename',
+        destination: '/api/uploads/:filename',
+      },
+    ];
+  },
   async headers() {
     return [
       {

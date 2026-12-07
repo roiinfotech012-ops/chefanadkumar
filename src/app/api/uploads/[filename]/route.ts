@@ -1,0 +1,49 @@
+import fs from "node:fs";
+import path from "node:path";
+import { NextRequest, NextResponse } from "next/server";
+
+const MIME_TYPES: Record<string, string> = {
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".avif": "image/avif",
+  ".gif": "image/gif",
+};
+
+export async function GET(
+  _req: NextRequest,
+  context: { params: Promise<{ filename: string }> }
+) {
+  const { filename } = await context.params;
+
+  // Prevent path traversal — allow only single safe filename segment
+  const safeName = path.basename(filename);
+  if (!safeName || safeName !== filename || safeName.includes("..")) {
+    return NextResponse.json({ error: "Invalid filename" }, { status: 400 });
+  }
+
+  const filePath = path.join(
+    process.cwd(),
+    "public",
+    "images",
+    "uploads",
+    safeName
+  );
+
+  if (!fs.existsSync(filePath)) {
+    return NextResponse.json({ error: "File not found" }, { status: 404 });
+  }
+
+  const ext = path.extname(safeName).toLowerCase();
+  const contentType = MIME_TYPES[ext] || "application/octet-stream";
+  const fileBuffer = fs.readFileSync(filePath);
+
+  return new NextResponse(fileBuffer, {
+    status: 200,
+    headers: {
+      "Content-Type": contentType,
+      "Cache-Control": "public, max-age=31536000, immutable",
+    },
+  });
+}
