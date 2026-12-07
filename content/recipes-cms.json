@@ -1,0 +1,32 @@
+{
+  "comingSoonMode": false,
+  "comingSoonTitle": "COMING SOON",
+  "eyebrow": "Culinary Creations",
+  "titleFirst": "Signature",
+  "titleHighlight": "Recipes",
+  "subheading": "Explore handcrafted dishes, techniques, and plating inspirations curated by Executive Chef Anand Kumar.",
+  "recipes": [
+    {
+      "id": "recipe-1796638371096",
+      "slug": "signature-dish-1096",
+      "name": "New Signature Dish",
+      "image": "/images/home-categories/signature-dishes.jpg",
+      "category": "Signature Dish",
+      "prepTime": "20 mins",
+      "cookTime": "25 mins",
+      "servings": "2 Servings",
+      "difficulty": "Intermediate",
+      "description": "A refined culinary creation crafted by Executive Chef Anand Kumar.",
+      "ingredients": [
+        "Ingredient 1 (with measurement)",
+        "Ingredient 2 (with measurement)"
+      ],
+      "instructions": [
+        "Step 1: Prepare and season the primary ingredients.",
+        "Step 2: Cook to perfection and plate with garnish."
+      ],
+      "chefNotes": "Serve warm on a pre-heated artisan ceramic plate.",
+      "published": true
+    }
+  ]
+}

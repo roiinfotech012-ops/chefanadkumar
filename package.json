@@ -10,7 +10,10 @@
     "dev": "node scripts/start-server.mjs dev",
     "build": "next build",
     "start": "node scripts/start-server.mjs start",
-    "lint": "next lint"
+    "lint": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=20.9.0"
   },
   "keywords": [],
   "author": "",

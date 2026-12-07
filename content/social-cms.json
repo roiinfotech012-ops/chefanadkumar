@@ -1,0 +1,35 @@
+{
+  "shape": "circle",
+  "style": "gold-outline",
+  "size": "md",
+  "links": [
+    {
+      "id": "soc-fb",
+      "platform": "facebook",
+      "label": "Facebook",
+      "url": "https://facebook.com",
+      "enabled": true
+    },
+    {
+      "id": "soc-ig",
+      "platform": "instagram",
+      "label": "Instagram",
+      "url": "https://instagram.com",
+      "enabled": true
+    },
+    {
+      "id": "soc-yt",
+      "platform": "youtube",
+      "label": "YouTube",
+      "url": "https://youtube.com",
+      "enabled": true
+    },
+    {
+      "id": "soc-li",
+      "platform": "linkedin",
+      "label": "LinkedIn",
+      "url": "https://linkedin.com",
+      "enabled": true
+    }
+  ]
+}
