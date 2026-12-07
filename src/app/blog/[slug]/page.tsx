@@ -2,14 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Calendar, Tag } from "lucide-react";
-import { blogData } from "@/lib/content";
+import { getBlogData } from "@/lib/blog-store";
 import { constructMetadata } from "@/lib/seo";
 
-export function generateStaticParams() {
-  return blogData.map((post) => ({
-    slug: post.slug,
-  }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -17,7 +13,8 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = blogData.find((p) => p.slug === slug);
+  const blog = await getBlogData();
+  const post = blog.posts.find((p) => p.published && p.slug === slug);
 
   if (!post) {
     return constructMetadata({
@@ -53,24 +50,26 @@ export default async function BlogPostDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const postIndex = blogData.findIndex((p) => p.slug === slug);
+  const blog = await getBlogData();
+  const publishedPosts = blog.posts.filter((p) => p.published);
+  const postIndex = publishedPosts.findIndex((p) => p.slug === slug);
 
   if (postIndex === -1) {
     notFound();
   }
 
-  const post = blogData[postIndex];
-  const prevPost = postIndex > 0 ? blogData[postIndex - 1] : null;
+  const post = publishedPosts[postIndex];
+  const prevPost = postIndex > 0 ? publishedPosts[postIndex - 1] : null;
   const nextPost =
-    postIndex < blogData.length - 1 ? blogData[postIndex + 1] : null;
+    postIndex < publishedPosts.length - 1
+      ? publishedPosts[postIndex + 1]
+      : null;
 
   return (
     <article className="pt-32 pb-24 bg-obsidian text-ivory relative min-h-screen overflow-hidden">
-      {/* Subtle Ambient Gold Glow */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[650px] h-[650px] bg-gold/5 blur-[180px] rounded-full pointer-events-none" />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
-        {/* Back to Blog Link */}
         <div>
           <Link
             href="/blog"
@@ -81,7 +80,6 @@ export default async function BlogPostDetailPage({
           </Link>
         </div>
 
-        {/* Post Header */}
         <header className="space-y-5">
           <div className="flex flex-wrap items-center gap-4">
             <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#DCA54C]/15 border border-[#DCA54C]/40 font-sans text-xs uppercase tracking-[0.2em] text-[#DCA54C] font-semibold">
@@ -102,7 +100,6 @@ export default async function BlogPostDetailPage({
           <div className="h-[3px] w-24 bg-[#DCA54C] rounded-full" />
         </header>
 
-        {/* Featured Image */}
         <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] rounded-[24px] sm:rounded-[30px] overflow-hidden shadow-[0_24px_65px_rgba(0,0,0,0.55)] border border-white/10 bg-[#141413]">
           <Image
             src={post.featuredImage}
@@ -115,7 +112,6 @@ export default async function BlogPostDetailPage({
           />
         </div>
 
-        {/* Article Body Paragraphs */}
         <div className="bg-[#141413] border border-white/10 rounded-[24px] p-7 sm:p-12 space-y-6 font-sans text-base sm:text-lg text-ivory/90 leading-[1.85] font-light shadow-xl">
           {post.paragraphs.map((para, idx) => (
             <p key={idx}>{para}</p>
@@ -127,7 +123,6 @@ export default async function BlogPostDetailPage({
           </div>
         </div>
 
-        {/* Prev / Next Article Navigation */}
         <nav className="pt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
           {prevPost ? (
             <Link

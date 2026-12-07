@@ -5,7 +5,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { Calendar, ArrowRight, X, Tag } from "lucide-react";
-import { blogData, BlogArticleItem } from "@/lib/content";
+import {
+  DEFAULT_BLOG_DATA,
+  type BlogPostCmsItem,
+} from "@/lib/blog-types";
 
 function formatBlogDate(dateStr: string) {
   try {
@@ -20,25 +23,30 @@ function formatBlogDate(dateStr: string) {
   }
 }
 
-export default function BlogGallery() {
+interface BlogGalleryProps {
+  posts?: BlogPostCmsItem[];
+}
+
+export default function BlogGallery({
+  posts = DEFAULT_BLOG_DATA.posts,
+}: BlogGalleryProps) {
   const categories = useMemo(() => {
-    const unique = Array.from(new Set(blogData.map((b) => b.category)));
+    const unique = Array.from(new Set(posts.map((b) => b.category)));
     return ["All", ...unique];
-  }, []);
+  }, [posts]);
 
   const [activeCategory, setActiveCategory] = useState<string>("All");
-  const [selectedPost, setSelectedPost] = useState<BlogArticleItem | null>(null);
+  const [selectedPost, setSelectedPost] = useState<BlogPostCmsItem | null>(null);
 
   const filteredPosts = useMemo(() => {
-    if (activeCategory === "All") return blogData;
-    return blogData.filter(
+    if (activeCategory === "All") return posts;
+    return posts.filter(
       (item) => item.category.toLowerCase() === activeCategory.toLowerCase()
     );
-  }, [activeCategory]);
+  }, [activeCategory, posts]);
 
   return (
     <div className="space-y-12">
-      {/* Category Filter Bar */}
       <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 pb-4 border-b border-white/10">
         {categories.map((cat) => {
           const isActive = activeCategory === cat;
@@ -65,7 +73,6 @@ export default function BlogGallery() {
         })}
       </div>
 
-      {/* Blog Articles Grid */}
       <motion.div
         layout
         className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10"
@@ -81,7 +88,6 @@ export default function BlogGallery() {
               transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
               className="group bg-[#141413] border border-white/10 hover:border-[#DCA54C]/50 rounded-[24px] overflow-hidden flex flex-col shadow-[0_18px_45px_rgba(0,0,0,0.45)] transition-all duration-500"
             >
-              {/* Post Featured Image */}
               <Link
                 href={`/blog/${post.slug}`}
                 className="relative w-full h-[270px] sm:h-[300px] overflow-hidden block bg-charcoal"
@@ -96,7 +102,6 @@ export default function BlogGallery() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#141413] via-transparent to-black/20 opacity-80" />
 
-                {/* Category Badge */}
                 <div className="absolute top-4 left-4 z-10">
                   <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/70 backdrop-blur-md border border-[#DCA54C]/40 font-sans text-[10px] uppercase tracking-[0.2em] text-[#DCA54C] font-semibold">
                     <Tag className="w-3 h-3" />
@@ -105,16 +110,13 @@ export default function BlogGallery() {
                 </div>
               </Link>
 
-              {/* Post Body */}
               <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between space-y-6">
                 <div className="space-y-3.5">
-                  {/* Date */}
                   <div className="flex items-center gap-2 font-sans text-xs text-ivory/55 tracking-wider uppercase">
                     <Calendar className="w-3.5 h-3.5 text-[#DCA54C]" />
                     <time dateTime={post.date}>{formatBlogDate(post.date)}</time>
                   </div>
 
-                  {/* Title */}
                   <Link href={`/blog/${post.slug}`} className="block">
                     <h2 className="font-sans text-lg sm:text-xl font-semibold text-white uppercase tracking-[0.08em] leading-snug group-hover:text-[#DCA54C] transition-colors">
                       {post.title}
@@ -123,13 +125,11 @@ export default function BlogGallery() {
 
                   <div className="h-[2px] w-12 bg-[#DCA54C]/80 rounded-full" />
 
-                  {/* Excerpt */}
                   <p className="font-sans text-sm text-ivory/75 leading-relaxed font-light line-clamp-4 pt-1">
                     {post.paragraphs[0] || post.excerpt}
                   </p>
                 </div>
 
-                {/* Read Full Story Button (Internal Link + Quick Read Option) */}
                 <div className="pt-2 flex items-center justify-between border-t border-white/10">
                   <Link
                     href={`/blog/${post.slug}`}
@@ -153,7 +153,6 @@ export default function BlogGallery() {
         </AnimatePresence>
       </motion.div>
 
-      {/* Quick View Article Modal (Stays 100% Inside the Page) */}
       <AnimatePresence>
         {selectedPost && (
           <motion.div
@@ -171,7 +170,6 @@ export default function BlogGallery() {
               className="relative max-w-4xl w-full bg-[#141413] border border-white/15 rounded-[28px] overflow-hidden shadow-2xl my-8 max-h-[90vh] flex flex-col"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Close Button */}
               <button
                 type="button"
                 onClick={() => setSelectedPost(null)}
@@ -182,7 +180,6 @@ export default function BlogGallery() {
               </button>
 
               <div className="overflow-y-auto">
-                {/* Modal Hero Image */}
                 <div className="relative w-full h-[300px] sm:h-[420px] bg-black">
                   <Image
                     src={selectedPost.featuredImage}
@@ -206,7 +203,6 @@ export default function BlogGallery() {
                   </div>
                 </div>
 
-                {/* Modal Article Content */}
                 <div className="p-6 sm:p-10 space-y-5 font-sans text-base sm:text-lg text-ivory/85 leading-relaxed font-light">
                   {selectedPost.paragraphs.map((para, i) => (
                     <p key={i}>{para}</p>
