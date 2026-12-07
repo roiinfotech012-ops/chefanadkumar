@@ -18,7 +18,14 @@ export default function Hero({ data = DEFAULT_HOMEPAGE_DATA.hero }: HeroProps) {
   const [activeSlide, setActiveSlide] = useState(0);
   const [hasTransitioned, setHasTransitioned] = useState(false);
 
-  const slideImages = [data.slide1.image, data.slide2.image, data.slide3.image];
+  const extraSlides = data.extraSlides || [];
+  const slideImages = [
+    data.slide1.image,
+    data.slide2.image,
+    data.slide3.image,
+    ...extraSlides.map((s) => s.image),
+  ];
+  const totalSlides = slideImages.length;
   const menuLinks = data.slide3.links;
 
   const goToSlide = useCallback((nextIdx: number) => {
@@ -28,7 +35,7 @@ export default function Hero({ data = DEFAULT_HOMEPAGE_DATA.hero }: HeroProps) {
 
   useEffect(() => {
     const preloadTimer = setTimeout(() => {
-      [data.slide2.image, data.slide3.image].forEach((src) => {
+      slideImages.slice(1).forEach((src) => {
         if (!src) return;
         const img = new window.Image();
         img.src = src;
@@ -37,13 +44,13 @@ export default function Hero({ data = DEFAULT_HOMEPAGE_DATA.hero }: HeroProps) {
 
     const timer = setInterval(() => {
       setHasTransitioned(true);
-      setActiveSlide((prev) => (prev + 1) % 3);
+      setActiveSlide((prev) => (prev + 1) % totalSlides);
     }, 4500);
     return () => {
       clearTimeout(preloadTimer);
       clearInterval(timer);
     };
-  }, [data.slide2.image, data.slide3.image]);
+  }, [totalSlides, data.slide2.image, data.slide3.image]);
 
   const isFirstStatic = activeSlide === 0 && !hasTransitioned;
 
@@ -249,11 +256,62 @@ export default function Hero({ data = DEFAULT_HOMEPAGE_DATA.hero }: HeroProps) {
                 </div>
               </motion.div>
             )}
+            {activeSlide >= 3 && extraSlides[activeSlide - 3] && (
+              <motion.div
+                key={`hero-text-extra-${extraSlides[activeSlide - 3].id}`}
+                variants={textVariants}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+                transition={{
+                  duration: 0.95,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="w-full lg:w-[54%] flex flex-col items-start text-left"
+              >
+                {extraSlides[activeSlide - 3].eyebrow && (
+                  <div className="flex items-center gap-4 mb-4 sm:mb-5">
+                    <span className="w-10 sm:w-12 h-[2px] bg-[#D5A753]" />
+                    <span className="font-sans text-xs sm:text-sm tracking-[0.34em] text-white/90 uppercase font-medium">
+                      {extraSlides[activeSlide - 3].eyebrow}
+                    </span>
+                  </div>
+                )}
+
+                {(extraSlides[activeSlide - 3].titleFirst ||
+                  extraSlides[activeSlide - 3].titleHighlight) && (
+                  <h2 className="font-sans text-4xl sm:text-6xl lg:text-[72px] font-semibold tracking-tight leading-[1.06]">
+                    <span className="text-white">
+                      {extraSlides[activeSlide - 3].titleFirst}{" "}
+                    </span>
+                    <span className="text-[#DFB668]">
+                      {extraSlides[activeSlide - 3].titleHighlight}
+                    </span>
+                  </h2>
+                )}
+
+                {extraSlides[activeSlide - 3].subtitle && (
+                  <p className="font-sans text-xs sm:text-sm lg:text-[15px] tracking-[0.3em] text-white/85 uppercase mt-4 sm:mt-5 font-normal">
+                    {extraSlides[activeSlide - 3].subtitle}
+                  </p>
+                )}
+
+                {extraSlides[activeSlide - 3].ctaLabel && (
+                  <Link
+                    href={extraSlides[activeSlide - 3].ctaHref || "/about"}
+                    className="group inline-flex items-center gap-5 mt-8 sm:mt-11 px-7 sm:px-9 py-3.5 sm:py-4 border border-[#C89D4C] bg-black/30 hover:bg-[#C89D4C] text-white hover:text-[#080808] font-sans text-xs sm:text-sm tracking-[0.26em] uppercase font-medium transition-all duration-300"
+                  >
+                    <span>{extraSlides[activeSlide - 3].ctaLabel}</span>
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
+                  </Link>
+                )}
+              </motion.div>
+            )}
           </AnimatePresence>
         </div>
 
         <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3">
-          {[0, 1, 2].map((idx) => {
+          {slideImages.map((_, idx) => {
             const isActive = idx === activeSlide;
             return (
               <button

@@ -15,8 +15,47 @@ export function HeroEditor({
   data: HeroSectionData;
   onChange: (next: HeroSectionData) => void;
 }) {
+  const extraSlides = data.extraSlides || [];
+
+  const handleAddBannerSlide = () => {
+    onChange({
+      ...data,
+      extraSlides: [
+        ...extraSlides,
+        {
+          id: `hero-extra-${Date.now()}`,
+          image: "/images/hero-slider/hero-hd-1.jpg",
+          eyebrow: "EXECUTIVE CHEF",
+          titleFirst: "Culinary",
+          titleHighlight: "Excellence",
+          subtitle: "CHEF • CREATOR • CONSULTANT",
+          ctaLabel: "EXPLORE",
+          ctaHref: "/portfolio",
+        },
+      ],
+    });
+  };
+
   return (
     <div className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-gold/10 border border-gold/30">
+        <div>
+          <h3 className="text-sm font-semibold text-white uppercase tracking-wider">
+            Hero Banner Slides ({3 + extraSlides.length} Total)
+          </h3>
+          <p className="text-xs text-white/70 mt-0.5">
+            Click &ldquo;Upload Image&rdquo; on any slide below to replace its banner photo, or add a brand-new banner slide.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleAddBannerSlide}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gold hover:bg-[#d8b779] text-[#0B0B0A] text-xs font-bold uppercase tracking-wider cursor-pointer"
+        >
+          <Plus className="w-4 h-4" />
+          <span>Add New Banner Slide</span>
+        </button>
+      </div>
       <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-4">
         <h3 className="text-base font-semibold text-white uppercase tracking-wider">
           Slide 1 — Main Executive Chef Banner
@@ -227,6 +266,117 @@ export function HeroEditor({
           ))}
         </div>
       </div>
+
+      {extraSlides.map((slide, idx) => (
+        <div
+          key={slide.id}
+          className="p-5 rounded-2xl bg-white/[0.03] border border-gold/25 space-y-4"
+        >
+          <div className="flex items-center justify-between">
+            <h3 className="text-base font-semibold text-white uppercase tracking-wider">
+              Slide {idx + 4} — Custom Banner Slide
+            </h3>
+            <button
+              type="button"
+              onClick={() =>
+                onChange({
+                  ...data,
+                  extraSlides: extraSlides.filter((_, i) => i !== idx),
+                })
+              }
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-xs text-red-300 cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Delete Slide</span>
+            </button>
+          </div>
+
+          <ImageField
+            label={`Slide ${idx + 4} Background Image`}
+            value={slide.image}
+            onChange={(image) => {
+              const next = [...extraSlides];
+              next[idx] = { ...next[idx], image };
+              onChange({ ...data, extraSlides: next });
+            }}
+          />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className={labelCls}>Eyebrow Text (Optional)</label>
+              <input
+                className={inputCls}
+                value={slide.eyebrow}
+                onChange={(e) => {
+                  const next = [...extraSlides];
+                  next[idx] = { ...next[idx], eyebrow: e.target.value };
+                  onChange({ ...data, extraSlides: next });
+                }}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Subtitle (Optional)</label>
+              <input
+                className={inputCls}
+                value={slide.subtitle}
+                onChange={(e) => {
+                  const next = [...extraSlides];
+                  next[idx] = { ...next[idx], subtitle: e.target.value };
+                  onChange({ ...data, extraSlides: next });
+                }}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Title (White Part)</label>
+              <input
+                className={inputCls}
+                value={slide.titleFirst}
+                onChange={(e) => {
+                  const next = [...extraSlides];
+                  next[idx] = { ...next[idx], titleFirst: e.target.value };
+                  onChange({ ...data, extraSlides: next });
+                }}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Title (Gold Highlight)</label>
+              <input
+                className={inputCls}
+                value={slide.titleHighlight}
+                onChange={(e) => {
+                  const next = [...extraSlides];
+                  next[idx] = { ...next[idx], titleHighlight: e.target.value };
+                  onChange({ ...data, extraSlides: next });
+                }}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Button Text (Optional)</label>
+              <input
+                className={inputCls}
+                value={slide.ctaLabel}
+                onChange={(e) => {
+                  const next = [...extraSlides];
+                  next[idx] = { ...next[idx], ctaLabel: e.target.value };
+                  onChange({ ...data, extraSlides: next });
+                }}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Button Link</label>
+              <input
+                className={inputCls}
+                value={slide.ctaHref}
+                onChange={(e) => {
+                  const next = [...extraSlides];
+                  next[idx] = { ...next[idx], ctaHref: e.target.value };
+                  onChange({ ...data, extraSlides: next });
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

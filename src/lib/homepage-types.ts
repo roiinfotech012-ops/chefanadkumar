@@ -3,6 +3,17 @@ export interface HeroMenuLink {
   href: string;
 }
 
+export interface HeroExtraSlide {
+  id: string;
+  image: string;
+  eyebrow: string;
+  titleFirst: string;
+  titleHighlight: string;
+  subtitle: string;
+  ctaLabel: string;
+  ctaHref: string;
+}
+
 export interface HeroSectionData {
   slide1: {
     image: string;
@@ -24,6 +35,7 @@ export interface HeroSectionData {
     image: string;
     links: HeroMenuLink[];
   };
+  extraSlides?: HeroExtraSlide[];
 }
 
 export interface IntroChefSlide {

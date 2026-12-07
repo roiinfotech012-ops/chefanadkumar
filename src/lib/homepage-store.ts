@@ -20,6 +20,9 @@ function mergeWithDefaults(partial: Partial<HomepageData> | null | undefined): H
             ? partial.hero.slide3.links
             : DEFAULT_HOMEPAGE_DATA.hero.slide3.links,
       },
+      extraSlides: Array.isArray(partial.hero?.extraSlides)
+        ? partial.hero.extraSlides
+        : [],
     },
     intro: {
       ...DEFAULT_HOMEPAGE_DATA.intro,
