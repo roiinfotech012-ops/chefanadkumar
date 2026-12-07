@@ -57,69 +57,41 @@ export default function Hero({ data = DEFAULT_HOMEPAGE_DATA.hero }: HeroProps) {
   const getImageVariants = (slideIdx: number) => {
     if (slideIdx === 0 && !hasTransitioned) {
       return {
-        initial: { x: 0, opacity: 1 },
-        animate: { x: 0, opacity: 1 },
-        exit: { x: -320, opacity: 0 },
-      };
-    }
-    if (slideIdx === 1) {
-      return {
-        initial: { x: 420, opacity: 0 },
-        animate: { x: 0, opacity: 1 },
-        exit: { x: 360, opacity: 0 },
-      };
-    }
-    if (slideIdx === 2) {
-      return {
-        initial: { x: -420, opacity: 0 },
-        animate: { x: 0, opacity: 1 },
-        exit: { x: -360, opacity: 0 },
+        initial: { scale: 1, opacity: 1 },
+        animate: { scale: 1, opacity: 1 },
+        exit: { opacity: 0 },
       };
     }
     return {
-      initial: { x: 0, opacity: 0 },
-      animate: { x: 0, opacity: 1 },
-      exit: { x: -320, opacity: 0 },
+      initial: { scale: 1.04, opacity: 0 },
+      animate: { scale: 1, opacity: 1 },
+      exit: { opacity: 0 },
     };
   };
 
   const getTextVariants = (slideIdx: number) => {
     if (slideIdx === 0 && !hasTransitioned) {
       return {
-        initial: { x: 0, opacity: 1 },
-        animate: { x: 0, opacity: 1 },
-        exit: { x: 320, opacity: 0 },
-      };
-    }
-    if (slideIdx === 1) {
-      return {
-        initial: { x: -420, opacity: 0 },
-        animate: { x: 0, opacity: 1 },
-        exit: { x: -360, opacity: 0 },
-      };
-    }
-    if (slideIdx === 2) {
-      return {
-        initial: { x: 420, opacity: 0 },
-        animate: { x: 0, opacity: 1 },
-        exit: { x: 360, opacity: 0 },
+        initial: { y: 0, opacity: 1 },
+        animate: { y: 0, opacity: 1 },
+        exit: { y: -12, opacity: 0 },
       };
     }
     return {
-      initial: { x: 0, opacity: 0 },
-      animate: { x: 0, opacity: 1 },
-      exit: { x: 320, opacity: 0 },
+      initial: { y: 18, opacity: 0 },
+      animate: { y: 0, opacity: 1 },
+      exit: { y: -12, opacity: 0 },
     };
   };
 
   const imageVariants = getImageVariants(activeSlide);
   const textVariants = getTextVariants(activeSlide);
 
-  // Per-slide mobile focal positioning so Chef Anand Kumar is always framed cleanly without cropping
+  // Per-slide mobile focal positioning so Chef Anand Kumar is cleanly framed in the upper-middle of the fixed banner
   const getMobileObjectPosition = (slideIdx: number) => {
-    if (slideIdx === 0) return "object-[76%_18%] lg:object-center";
-    if (slideIdx === 1) return "object-[24%_12%] lg:object-center";
-    if (slideIdx === 2) return "object-[74%_12%] lg:object-center";
+    if (slideIdx === 0) return "object-[72%_18%] lg:object-center";
+    if (slideIdx === 1) return "object-[22%_12%] lg:object-center";
+    if (slideIdx === 2) return "object-[72%_12%] lg:object-center";
     return "object-top lg:object-center";
   };
 
@@ -128,9 +100,9 @@ export default function Hero({ data = DEFAULT_HOMEPAGE_DATA.hero }: HeroProps) {
       className="relative w-full bg-[#050505] overflow-hidden select-none"
       aria-label="Executive Chef Anand Kumar Hero Showcase"
     >
-      <div className="relative w-full min-h-[100svh] sm:min-h-[700px] lg:min-h-0 lg:aspect-[16/9] lg:max-h-[100vh] flex flex-col lg:flex-row lg:items-center bg-[#050505] overflow-hidden">
-        {/* Mobile Portrait Frame (below floating logo) / Desktop Full-Bleed Background */}
-        <div className="relative w-full mt-20 sm:mt-24 h-[320px] sm:h-[420px] shrink-0 overflow-hidden lg:mt-0 lg:h-full lg:absolute lg:inset-0 z-0 pointer-events-none">
+      <div className="relative w-full h-[560px] sm:h-[640px] lg:h-auto lg:aspect-[16/9] lg:max-h-[100vh] flex items-end lg:items-center bg-[#050505] overflow-hidden">
+        {/* Full-Bleed Fixed-Size Hero Image */}
+        <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.div
               key={`hero-img-${activeSlide}-${slideImages[activeSlide]}`}
@@ -139,7 +111,7 @@ export default function Hero({ data = DEFAULT_HOMEPAGE_DATA.hero }: HeroProps) {
               animate="animate"
               exit="exit"
               transition={{
-                duration: 1.05,
+                duration: 0.9,
                 ease: [0.22, 1, 0.36, 1],
               }}
               className="absolute inset-0 will-change-[transform,opacity]"
@@ -156,11 +128,12 @@ export default function Hero({ data = DEFAULT_HOMEPAGE_DATA.hero }: HeroProps) {
               />
             </motion.div>
           </AnimatePresence>
-          {/* Soft bottom gradient blend on mobile so portrait melts into dark text area */}
-          <div className="lg:hidden absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#050505] via-[#050505]/60 to-transparent z-10 pointer-events-none" />
+          {/* Mobile top vignette for logo clarity & bottom gradient for clean editorial text legibility */}
+          <div className="lg:hidden absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#050505]/70 via-[#050505]/20 to-transparent z-10 pointer-events-none" />
+          <div className="lg:hidden absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-[#050505] via-[#050505]/80 to-transparent z-10 pointer-events-none" />
         </div>
 
-        <div className="relative z-20 w-full max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-20 pt-4 pb-16 sm:pt-6 sm:pb-20 lg:py-0 flex-1 lg:flex-none flex items-center">
+        <div className="relative z-20 w-full max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-20 pb-14 sm:pb-16 lg:py-0">
           <AnimatePresence mode="wait" initial={false}>
             {activeSlide === 0 && (
               <motion.div
@@ -245,25 +218,25 @@ export default function Hero({ data = DEFAULT_HOMEPAGE_DATA.hero }: HeroProps) {
                 }}
                 className="w-full lg:w-[46%] flex items-stretch text-left"
               >
-                <div className="relative w-[2px] bg-white/20 mr-8 sm:mr-12 shrink-0">
-                  <div className="absolute top-0 left-0 w-full h-14 bg-[#D5A753]" />
+                <div className="relative w-[2px] bg-white/20 mr-5 sm:mr-10 lg:mr-12 shrink-0">
+                  <div className="absolute top-0 left-0 w-full h-10 sm:h-14 bg-[#D5A753]" />
                 </div>
 
-                <div className="flex-1 flex flex-col justify-between py-1 space-y-5 sm:space-y-6">
+                <div className="flex-1 flex flex-col justify-between py-1 space-y-3 sm:space-y-5 lg:space-y-6">
                   {menuLinks.map((item, idx) => (
                     <Link
                       key={`${item.label}-${idx}`}
                       href={item.href || "/"}
-                      className={`group flex items-center justify-between pb-4 sm:pb-5 ${
+                      className={`group flex items-center justify-between pb-2.5 sm:pb-4 lg:pb-5 ${
                         idx < menuLinks.length - 1
                           ? "border-b border-white/15"
                           : ""
                       }`}
                     >
-                      <span className="font-sans text-lg sm:text-xl lg:text-[24px] tracking-[0.28em] text-white/95 group-hover:text-[#DFB668] uppercase font-light transition-colors duration-300">
+                      <span className="font-sans text-sm sm:text-xl lg:text-[24px] tracking-[0.24em] sm:tracking-[0.28em] text-white/95 group-hover:text-[#DFB668] uppercase font-light transition-colors duration-300">
                         {item.label}
                       </span>
-                      <ArrowRight className="w-5 h-5 text-white/80 group-hover:text-[#DFB668] group-hover:translate-x-1.5 transition-all duration-300" />
+                      <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 text-white/80 group-hover:text-[#DFB668] group-hover:translate-x-1.5 transition-all duration-300" />
                     </Link>
                   ))}
                 </div>
