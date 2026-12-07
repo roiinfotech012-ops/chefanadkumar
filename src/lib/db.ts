@@ -127,6 +127,16 @@ export async function ensureAppTables(): Promise<void> {
     );
   `);
 
+  await query(`
+    CREATE TABLE IF NOT EXISTS uploaded_media (
+      filename VARCHAR(255) PRIMARY KEY,
+      content_type VARCHAR(128) NOT NULL,
+      data BYTEA NOT NULL,
+      size INTEGER NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `);
+
   tablesReady = true;
 }
 
@@ -246,6 +256,51 @@ export async function setSiteSetting<T>(
     // Clear DB cache entry so fallback reads from updated local JSON
     siteSettingsCache.delete(key);
     return { saved: false, error: message };
+  }
+}
+
+export async function saveUploadedMedia(
+  filename: string,
+  contentType: string,
+  data: Buffer
+): Promise<{ saved: boolean; error?: string }> {
+  try {
+    await ensureAppTables();
+    await query(
+      `INSERT INTO uploaded_media (filename, content_type, data, size)
+       VALUES ($1, $2, $3, $4)
+       ON CONFLICT (filename)
+       DO UPDATE SET content_type = EXCLUDED.content_type, data = EXCLUDED.data, size = EXCLUDED.size`,
+      [filename, contentType, data, data.length]
+    );
+    return { saved: true };
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Unknown database error";
+    return { saved: false, error: message };
+  }
+}
+
+export async function getUploadedMedia(
+  filename: string
+): Promise<{ contentType: string; data: Buffer } | null> {
+  if (Date.now() < dbUnavailableUntil) {
+    return null;
+  }
+  try {
+    await ensureAppTables();
+    const result = await query<{ content_type: string; data: Buffer }>(
+      `SELECT content_type, data FROM uploaded_media WHERE filename = $1 LIMIT 1`,
+      [filename]
+    );
+    const row = result.rows[0];
+    if (!row) return null;
+    return {
+      contentType: row.content_type,
+      data: Buffer.isBuffer(row.data) ? row.data : Buffer.from(row.data),
+    };
+  } catch {
+    dbUnavailableUntil = Date.now() + DB_FAILURE_COOLDOWN_MS;
+    return null;
   }
 }
 

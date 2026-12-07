@@ -12,8 +12,8 @@ function getSecret(): string {
 
 export function getAdminCredentials(): { username: string; password: string } {
   return {
-    username: process.env.ADMIN_USERNAME || "admin",
-    password: process.env.ADMIN_PASSWORD || "ChefAnand@2026",
+    username: (process.env.ADMIN_USERNAME || "admin").trim(),
+    password: (process.env.ADMIN_PASSWORD || "ChefAnand@2026").trim(),
   };
 }
 

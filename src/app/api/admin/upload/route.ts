@@ -2,8 +2,19 @@ import fs from "node:fs";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
+import { saveUploadedMedia } from "@/lib/db";
+
+export const dynamic = "force-dynamic";
 
 const ALLOWED_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp", ".avif", ".gif"]);
+const MIME_BY_EXT: Record<string, string> = {
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".avif": "image/avif",
+  ".gif": "image/gif",
+};
 const MAX_FILE_SIZE_BYTES = 15 * 1024 * 1024; // 15 MB
 
 export async function POST(req: NextRequest) {
@@ -42,28 +53,53 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const baseName = path
-      .basename(originalName, ext)
-      .toLowerCase()
-      .replace(/[^a-z0-9-_]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 48) || "upload";
+    const baseName =
+      path
+        .basename(originalName, ext)
+        .toLowerCase()
+        .replace(/[^a-z0-9-_]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 48) || "upload";
 
     const fileName = `${Date.now()}-${baseName}${ext}`;
-    const uploadDir = path.join(process.cwd(), "public", "images", "uploads");
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true });
-    }
+    const contentType = MIME_BY_EXT[ext] || file.type || "application/octet-stream";
 
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
-    fs.writeFileSync(path.join(uploadDir, fileName), buffer);
+
+    // 1. Save to local disk (safe on read-only serverless/container hosts)
+    let diskSaved = false;
+    try {
+      const uploadDir = path.join(process.cwd(), "public", "images", "uploads");
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
+      }
+      fs.writeFileSync(path.join(uploadDir, fileName), buffer);
+      diskSaved = true;
+    } catch (diskErr) {
+      console.warn("[Upload] Disk write skipped (read-only or restricted host):", diskErr);
+    }
+
+    // 2. Save to PostgreSQL uploaded_media table so images survive restarts & redeploys
+    const dbResult = await saveUploadedMedia(fileName, contentType, buffer);
+
+    if (!diskSaved && !dbResult.saved) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: `Upload storage failed on both disk and database (${dbResult.error || "check permissions / PostgreSQL"}).`,
+        },
+        { status: 500 }
+      );
+    }
 
     return NextResponse.json({
       success: true,
       url: `/api/uploads/${fileName}`,
       fileName,
       size: file.size,
+      diskSaved,
+      dbSaved: dbResult.saved,
     });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Image upload failed.";

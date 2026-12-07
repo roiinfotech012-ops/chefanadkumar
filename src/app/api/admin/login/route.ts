@@ -5,12 +5,14 @@ import {
   getAdminCredentials,
 } from "@/lib/admin-auth";
 
+export const dynamic = "force-dynamic";
+
 export async function POST(req: NextRequest) {
   try {
     const body = (await req.json()) as { username?: string; password?: string };
     const { username, password } = getAdminCredentials();
 
-    if (body.username !== username || body.password !== password) {
+    if ((body.username || "").trim() !== username || (body.password || "") !== password) {
       return NextResponse.json(
         { success: false, message: "Invalid admin username or password." },
         { status: 401 }
@@ -23,10 +25,14 @@ export async function POST(req: NextRequest) {
       username,
     });
 
+    // Respect reverse proxy headers (Nginx, Apache, cPanel, Cloudflare, Vercel)
+    const forwardedProto = req.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+    const isHttps = forwardedProto === "https" || req.nextUrl.protocol === "https:";
+
     res.cookies.set(ADMIN_COOKIE_NAME, token, {
       httpOnly: true,
       sameSite: "lax",
-      secure: process.env.NODE_ENV === "production" && req.nextUrl.protocol === "https:",
+      secure: isHttps,
       path: "/",
       maxAge: 60 * 60 * 24 * 7,
     });

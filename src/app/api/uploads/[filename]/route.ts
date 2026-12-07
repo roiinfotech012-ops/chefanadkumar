@@ -1,6 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
+import { getUploadedMedia } from "@/lib/db";
+
+export const dynamic = "force-dynamic";
 
 const MIME_TYPES: Record<string, string> = {
   ".jpg": "image/jpeg",
@@ -31,19 +34,32 @@ export async function GET(
     safeName
   );
 
-  if (!fs.existsSync(filePath)) {
-    return NextResponse.json({ error: "File not found" }, { status: 404 });
+  // 1. Fast path: serve from local disk if present
+  if (fs.existsSync(filePath)) {
+    const ext = path.extname(safeName).toLowerCase();
+    const contentType = MIME_TYPES[ext] || "application/octet-stream";
+    const fileBuffer = fs.readFileSync(filePath);
+
+    return new NextResponse(fileBuffer, {
+      status: 200,
+      headers: {
+        "Content-Type": contentType,
+        "Cache-Control": "public, max-age=31536000, immutable",
+      },
+    });
   }
 
-  const ext = path.extname(safeName).toLowerCase();
-  const contentType = MIME_TYPES[ext] || "application/octet-stream";
-  const fileBuffer = fs.readFileSync(filePath);
+  // 2. Fallback: serve from PostgreSQL uploaded_media (for live hosts / containers / after redeploys)
+  const dbMedia = await getUploadedMedia(safeName);
+  if (dbMedia) {
+    return new NextResponse(new Uint8Array(dbMedia.data), {
+      status: 200,
+      headers: {
+        "Content-Type": dbMedia.contentType,
+        "Cache-Control": "public, max-age=31536000, immutable",
+      },
+    });
+  }
 
-  return new NextResponse(fileBuffer, {
-    status: 200,
-    headers: {
-      "Content-Type": contentType,
-      "Cache-Control": "public, max-age=31536000, immutable",
-    },
-  });
+  return NextResponse.json({ error: "File not found" }, { status: 404 });
 }
