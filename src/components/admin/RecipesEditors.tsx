@@ -1,0 +1,392 @@
+"use client";
+
+import Link from "next/link";
+import { Plus, Trash2, ExternalLink } from "lucide-react";
+import {
+  slugifyRecipeName,
+  type RecipeItem,
+  type RecipesPageData,
+} from "@/lib/recipes-types";
+import ImageField from "./ImageField";
+
+const inputCls =
+  "w-full rounded-lg bg-black/50 border border-white/15 px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-gold focus:outline-none";
+const labelCls =
+  "block text-xs font-semibold uppercase tracking-wider text-gold mb-1.5";
+
+export function RecipesSettingsEditor({
+  data,
+  onChange,
+}: {
+  data: RecipesPageData;
+  onChange: (next: RecipesPageData) => void;
+}) {
+  return (
+    <div className="space-y-6">
+      <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-4">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h3 className="text-base font-semibold text-white uppercase tracking-wider">
+              Coming Soon Mode
+            </h3>
+            <p className="text-xs text-white/60 mt-1">
+              When enabled (or when 0 recipes are published), /recipes displays the Coming Soon screen. Turn off once you publish recipes.
+            </p>
+          </div>
+          <label className="inline-flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={data.comingSoonMode}
+              onChange={(e) =>
+                onChange({ ...data, comingSoonMode: e.target.checked })
+              }
+              className="w-5 h-5 accent-[#C8A76B] cursor-pointer"
+            />
+            <span className="text-xs font-semibold uppercase tracking-wider text-gold">
+              {data.comingSoonMode ? "ON" : "OFF"}
+            </span>
+          </label>
+        </div>
+
+        <div>
+          <label className={labelCls}>Coming Soon Heading</label>
+          <input
+            className={inputCls}
+            value={data.comingSoonTitle}
+            onChange={(e) =>
+              onChange({ ...data, comingSoonTitle: e.target.value })
+            }
+          />
+        </div>
+      </div>
+
+      <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-4">
+        <h3 className="text-base font-semibold text-white uppercase tracking-wider">
+          Recipes Page Header (Shown When Recipes Are Published)
+        </h3>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label className={labelCls}>Eyebrow</label>
+            <input
+              className={inputCls}
+              value={data.eyebrow}
+              onChange={(e) => onChange({ ...data, eyebrow: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Heading (White)</label>
+            <input
+              className={inputCls}
+              value={data.titleFirst}
+              onChange={(e) =>
+                onChange({ ...data, titleFirst: e.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Heading (Gold Italic)</label>
+            <input
+              className={inputCls}
+              value={data.titleHighlight}
+              onChange={(e) =>
+                onChange({ ...data, titleHighlight: e.target.value })
+              }
+            />
+          </div>
+        </div>
+        <div>
+          <label className={labelCls}>Subheading</label>
+          <textarea
+            rows={2}
+            className={inputCls}
+            value={data.subheading}
+            onChange={(e) => onChange({ ...data, subheading: e.target.value })}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function RecipesListEditor({
+  data,
+  onChange,
+}: {
+  data: RecipesPageData;
+  onChange: (next: RecipesPageData) => void;
+}) {
+  const handleAddRecipe = () => {
+    const newRecipe: RecipeItem = {
+      id: `recipe-${Date.now()}`,
+      slug: `signature-dish-${Date.now().toString().slice(-4)}`,
+      name: "New Signature Dish",
+      image: "/images/home-categories/signature-dishes.jpg",
+      category: "Signature Dish",
+      prepTime: "20 mins",
+      cookTime: "25 mins",
+      servings: "2 Servings",
+      difficulty: "Intermediate",
+      description:
+        "A refined culinary creation crafted by Executive Chef Anand Kumar.",
+      ingredients: [
+        "Ingredient 1 (with measurement)",
+        "Ingredient 2 (with measurement)",
+      ],
+      instructions: [
+        "Step 1: Prepare and season the primary ingredients.",
+        "Step 2: Cook to perfection and plate with garnish.",
+      ],
+      chefNotes: "Serve warm on a pre-heated artisan ceramic plate.",
+      published: true,
+    };
+
+    onChange({
+      ...data,
+      comingSoonMode: false,
+      recipes: [newRecipe, ...data.recipes],
+    });
+  };
+
+  const updateRecipe = (id: string, patch: Partial<RecipeItem>) => {
+    onChange({
+      ...data,
+      recipes: data.recipes.map((r) => (r.id === id ? { ...r, ...patch } : r)),
+    });
+  };
+
+  const deleteRecipe = (id: string, name: string) => {
+    if (!window.confirm(`Delete recipe "${name}"?`)) return;
+    onChange({
+      ...data,
+      recipes: data.recipes.filter((r) => r.id !== id),
+    });
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="text-base font-semibold text-white uppercase tracking-wider">
+            All Recipes ({data.recipes.length})
+          </h3>
+          <p className="text-xs text-white/60 mt-0.5">
+            Each published recipe displays its image, food name, and a &ldquo;View Recipe&rdquo; button that opens its full recipe page.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleAddRecipe}
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gold hover:bg-[#d8b779] text-[#0B0B0A] text-xs font-bold uppercase tracking-wider cursor-pointer"
+        >
+          <Plus className="w-4 h-4" />
+          <span>Add New Recipe</span>
+        </button>
+      </div>
+
+      {data.recipes.length === 0 ? (
+        <div className="p-10 rounded-2xl bg-white/[0.03] border border-dashed border-white/15 text-center space-y-3">
+          <p className="text-sm text-white/70">
+            No recipes added yet. Click &ldquo;Add New Recipe&rdquo; to create your first recipe with image, food name, ingredients, and instructions.
+          </p>
+          <p className="text-xs text-white/45">
+            While 0 recipes are published, /recipes automatically displays &ldquo;COMING SOON&rdquo;.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {data.recipes.map((recipe, idx) => (
+            <div
+              key={recipe.id}
+              className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
+                <div className="flex items-center gap-3">
+                  <span className="text-sm font-semibold text-white uppercase">
+                    Recipe #{idx + 1}: {recipe.name}
+                  </span>
+                  <label className="inline-flex items-center gap-1.5 text-xs text-white/80 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={recipe.published}
+                      onChange={(e) =>
+                        updateRecipe(recipe.id, { published: e.target.checked })
+                      }
+                      className="accent-[#C8A76B]"
+                    />
+                    <span>{recipe.published ? "Published" : "Draft"}</span>
+                  </label>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Link
+                    href={`/recipes/${recipe.slug}`}
+                    target="_blank"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-gold"
+                  >
+                    <span>View Page</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => deleteRecipe(recipe.id, recipe.name)}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-xs text-red-300 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Delete</span>
+                  </button>
+                </div>
+              </div>
+
+              <ImageField
+                label="Dish Photo"
+                value={recipe.image}
+                aspectClass="aspect-[4/3]"
+                onChange={(image) => updateRecipe(recipe.id, { image })}
+              />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className={labelCls}>Food Name</label>
+                  <input
+                    className={inputCls}
+                    value={recipe.name}
+                    onChange={(e) => {
+                      const name = e.target.value;
+                      updateRecipe(recipe.id, {
+                        name,
+                        slug: slugifyRecipeName(name),
+                      });
+                    }}
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>Page URL Slug (/recipes/...)</label>
+                  <input
+                    className={inputCls}
+                    value={recipe.slug}
+                    onChange={(e) =>
+                      updateRecipe(recipe.id, {
+                        slug: slugifyRecipeName(e.target.value),
+                      })
+                    }
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                <div>
+                  <label className={labelCls}>Category</label>
+                  <input
+                    className={inputCls}
+                    value={recipe.category}
+                    onChange={(e) =>
+                      updateRecipe(recipe.id, { category: e.target.value })
+                    }
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>Prep Time</label>
+                  <input
+                    className={inputCls}
+                    value={recipe.prepTime}
+                    onChange={(e) =>
+                      updateRecipe(recipe.id, { prepTime: e.target.value })
+                    }
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>Cook Time</label>
+                  <input
+                    className={inputCls}
+                    value={recipe.cookTime}
+                    onChange={(e) =>
+                      updateRecipe(recipe.id, { cookTime: e.target.value })
+                    }
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>Servings</label>
+                  <input
+                    className={inputCls}
+                    value={recipe.servings}
+                    onChange={(e) =>
+                      updateRecipe(recipe.id, { servings: e.target.value })
+                    }
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>Difficulty</label>
+                  <input
+                    className={inputCls}
+                    value={recipe.difficulty}
+                    onChange={(e) =>
+                      updateRecipe(recipe.id, { difficulty: e.target.value })
+                    }
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className={labelCls}>Dish Story / Description</label>
+                <textarea
+                  rows={2}
+                  className={inputCls}
+                  value={recipe.description}
+                  onChange={(e) =>
+                    updateRecipe(recipe.id, { description: e.target.value })
+                  }
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className={labelCls}>
+                    Ingredients (One per line)
+                  </label>
+                  <textarea
+                    rows={6}
+                    className={inputCls}
+                    value={recipe.ingredients.join("\n")}
+                    onChange={(e) =>
+                      updateRecipe(recipe.id, {
+                        ingredients: e.target.value.split("\n"),
+                      })
+                    }
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>
+                    Preparation Steps (One step per line)
+                  </label>
+                  <textarea
+                    rows={6}
+                    className={inputCls}
+                    value={recipe.instructions.join("\n")}
+                    onChange={(e) =>
+                      updateRecipe(recipe.id, {
+                        instructions: e.target.value.split("\n"),
+                      })
+                    }
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className={labelCls}>Chef&apos;s Notes &amp; Plating Tips</label>
+                <textarea
+                  rows={2}
+                  className={inputCls}
+                  value={recipe.chefNotes}
+                  onChange={(e) =>
+                    updateRecipe(recipe.id, { chefNotes: e.target.value })
+                  }
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

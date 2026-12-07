@@ -38,6 +38,10 @@ import {
   DEFAULT_PORTFOLIO_DATA,
   type PortfolioPageData,
 } from "@/lib/portfolio-types";
+import {
+  DEFAULT_RECIPES_DATA,
+  type RecipesPageData,
+} from "@/lib/recipes-types";
 import type { StoredContactInquiry } from "@/lib/db";
 import { HeroEditor, IntroEditor } from "./HeroAndIntroEditors";
 import {
@@ -63,8 +67,12 @@ import {
   PortfolioHeaderEditor,
   PortfolioImagesEditor,
 } from "./PortfolioEditors";
+import {
+  RecipesListEditor,
+  RecipesSettingsEditor,
+} from "./RecipesEditors";
 
-type PageMode = "homepage" | "about" | "portfolio" | "inquiries";
+type PageMode = "homepage" | "about" | "portfolio" | "recipes" | "inquiries";
 
 type HomeSectionTab =
   | "hero"
@@ -79,6 +87,7 @@ type HomeSectionTab =
 
 type AboutSectionTab = "aboutHero" | "aboutBio" | "aboutTimeline" | "aboutPhilosophy";
 type PortfolioSectionTab = "portfolioImages" | "portfolioCategories" | "portfolioHeader";
+type RecipesSectionTab = "recipesList" | "recipesSettings";
 
 const HOME_TABS: {
   id: HomeSectionTab;
@@ -117,6 +126,15 @@ const PORTFOLIO_TABS: {
   { id: "portfolioHeader", label: "3. Page Header & Text", icon: LayoutGrid },
 ];
 
+const RECIPES_TABS: {
+  id: RecipesSectionTab;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  { id: "recipesList", label: "1. Recipes (Image, Name & Page)", icon: BookOpen },
+  { id: "recipesSettings", label: "2. Header & Coming Soon Mode", icon: LayoutGrid },
+];
+
 export default function AdminDashboard() {
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
@@ -129,10 +147,12 @@ export default function AdminDashboard() {
   const [homeTab, setHomeTab] = useState<HomeSectionTab>("hero");
   const [aboutTab, setAboutTab] = useState<AboutSectionTab>("aboutHero");
   const [portfolioTab, setPortfolioTab] = useState<PortfolioSectionTab>("portfolioImages");
+  const [recipesTab, setRecipesTab] = useState<RecipesSectionTab>("recipesList");
 
   const [homeData, setHomeData] = useState<HomepageData>(DEFAULT_HOMEPAGE_DATA);
   const [aboutData, setAboutData] = useState<AboutPageData>(DEFAULT_ABOUT_DATA);
   const [portfolioData, setPortfolioData] = useState<PortfolioPageData>(DEFAULT_PORTFOLIO_DATA);
+  const [recipesData, setRecipesData] = useState<RecipesPageData>(DEFAULT_RECIPES_DATA);
   const [inquiries, setInquiries] = useState<StoredContactInquiry[]>([]);
   const [dbConnected, setDbConnected] = useState<boolean | null>(null);
   const [loadingData, setLoadingData] = useState(false);
@@ -146,13 +166,19 @@ export default function AdminDashboard() {
   const loadAllCmsData = useCallback(async () => {
     setLoadingData(true);
     try {
-      const [homeRes, aboutRes, portfolioRes] = await Promise.all([
+      const [homeRes, aboutRes, portfolioRes, recipesRes] = await Promise.all([
         fetch("/api/admin/homepage", { cache: "no-store" }),
         fetch("/api/admin/about", { cache: "no-store" }),
         fetch("/api/admin/portfolio", { cache: "no-store" }),
+        fetch("/api/admin/recipes", { cache: "no-store" }),
       ]);
 
-      if (homeRes.status === 401 || aboutRes.status === 401 || portfolioRes.status === 401) {
+      if (
+        homeRes.status === 401 ||
+        aboutRes.status === 401 ||
+        portfolioRes.status === 401 ||
+        recipesRes.status === 401
+      ) {
         setAuthenticated(false);
         return;
       }
@@ -171,6 +197,10 @@ export default function AdminDashboard() {
         success?: boolean;
         data?: PortfolioPageData;
       };
+      const recipesJson = (await recipesRes.json()) as {
+        success?: boolean;
+        data?: RecipesPageData;
+      };
 
       if (homeJson.success && homeJson.data) {
         setHomeData(homeJson.data);
@@ -182,6 +212,9 @@ export default function AdminDashboard() {
       }
       if (portfolioJson.success && portfolioJson.data) {
         setPortfolioData(portfolioJson.data);
+      }
+      if (recipesJson.success && recipesJson.data) {
+        setRecipesData(recipesJson.data);
       }
     } catch {
       setStatusBanner({
@@ -248,13 +281,17 @@ export default function AdminDashboard() {
         ? "/api/admin/homepage"
         : pageMode === "about"
         ? "/api/admin/about"
-        : "/api/admin/portfolio";
+        : pageMode === "portfolio"
+        ? "/api/admin/portfolio"
+        : "/api/admin/recipes";
     const payload =
       pageMode === "homepage"
         ? homeData
         : pageMode === "about"
         ? aboutData
-        : portfolioData;
+        : pageMode === "portfolio"
+        ? portfolioData
+        : recipesData;
 
     try {
       const res = await fetch(endpoint, {
@@ -264,7 +301,7 @@ export default function AdminDashboard() {
       });
       const json = (await res.json()) as {
         success?: boolean;
-        data?: HomepageData | AboutPageData | PortfolioPageData;
+        data?: HomepageData | AboutPageData | PortfolioPageData | RecipesPageData;
         message?: string;
         dbSaved?: boolean;
       };
@@ -276,8 +313,10 @@ export default function AdminDashboard() {
           setHomeData(json.data as HomepageData);
         } else if (pageMode === "about") {
           setAboutData(json.data as AboutPageData);
-        } else {
+        } else if (pageMode === "portfolio") {
           setPortfolioData(json.data as PortfolioPageData);
+        } else {
+          setRecipesData(json.data as RecipesPageData);
         }
       }
       if (typeof json.dbSaved === "boolean") setDbConnected(json.dbSaved);
@@ -302,7 +341,9 @@ export default function AdminDashboard() {
         ? "Homepage"
         : pageMode === "about"
         ? "About Us"
-        : "Portfolio";
+        : pageMode === "portfolio"
+        ? "Portfolio"
+        : "Recipes";
     if (!window.confirm(`Reset all ${label} sections and images back to default?`)) {
       return;
     }
@@ -313,13 +354,15 @@ export default function AdminDashboard() {
         ? "/api/admin/homepage"
         : pageMode === "about"
         ? "/api/admin/about"
-        : "/api/admin/portfolio";
+        : pageMode === "portfolio"
+        ? "/api/admin/portfolio"
+        : "/api/admin/recipes";
 
     try {
       const res = await fetch(endpoint, { method: "DELETE" });
       const json = (await res.json()) as {
         success?: boolean;
-        data?: HomepageData | AboutPageData | PortfolioPageData;
+        data?: HomepageData | AboutPageData | PortfolioPageData | RecipesPageData;
         message?: string;
       };
       if (!res.ok || !json.success) {
@@ -330,8 +373,10 @@ export default function AdminDashboard() {
           setHomeData(json.data as HomepageData);
         } else if (pageMode === "about") {
           setAboutData(json.data as AboutPageData);
-        } else {
+        } else if (pageMode === "portfolio") {
           setPortfolioData(json.data as PortfolioPageData);
+        } else {
+          setRecipesData(json.data as RecipesPageData);
         }
       }
       setStatusBanner({
@@ -428,12 +473,16 @@ export default function AdminDashboard() {
       ? "/about"
       : pageMode === "portfolio"
       ? "/portfolio"
+      : pageMode === "recipes"
+      ? "/recipes"
       : "/";
   const activePageLabel =
     pageMode === "about"
       ? "About Us"
       : pageMode === "portfolio"
       ? "Portfolio"
+      : pageMode === "recipes"
+      ? "Recipes"
       : "Homepage";
 
   return (
@@ -559,6 +608,20 @@ export default function AdminDashboard() {
             <button
               type="button"
               onClick={() => {
+                setPageMode("recipes");
+                setStatusBanner(null);
+              }}
+              className={`px-4 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+                pageMode === "recipes"
+                  ? "bg-gold text-[#0B0B0A]"
+                  : "bg-white/5 text-white/75 hover:bg-white/10"
+              }`}
+            >
+              Recipes ({recipesData.recipes.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => {
                 setPageMode("inquiries");
                 setStatusBanner(null);
               }}
@@ -639,7 +702,8 @@ export default function AdminDashboard() {
                       </button>
                     );
                   })
-                : PORTFOLIO_TABS.map((tab) => {
+                : pageMode === "portfolio"
+                ? PORTFOLIO_TABS.map((tab) => {
                     const Icon = tab.icon;
                     const isActive = portfolioTab === tab.id;
                     return (
@@ -647,6 +711,25 @@ export default function AdminDashboard() {
                         key={tab.id}
                         type="button"
                         onClick={() => setPortfolioTab(tab.id)}
+                        className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-xs font-medium transition-colors cursor-pointer ${
+                          isActive
+                            ? "bg-gold text-[#0B0B0A] font-semibold"
+                            : "text-white/75 hover:bg-white/5 hover:text-white"
+                        }`}
+                      >
+                        <Icon className="w-4 h-4 shrink-0" />
+                        <span className="truncate">{tab.label}</span>
+                      </button>
+                    );
+                  })
+                : RECIPES_TABS.map((tab) => {
+                    const Icon = tab.icon;
+                    const isActive = recipesTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setRecipesTab(tab.id)}
                         className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-xs font-medium transition-colors cursor-pointer ${
                           isActive
                             ? "bg-gold text-[#0B0B0A] font-semibold"
@@ -769,7 +852,7 @@ export default function AdminDashboard() {
                     />
                   )}
                 </>
-              ) : (
+              ) : pageMode === "portfolio" ? (
                 <>
                   {portfolioTab === "portfolioImages" && (
                     <PortfolioImagesEditor
@@ -787,6 +870,21 @@ export default function AdminDashboard() {
                     <PortfolioHeaderEditor
                       data={portfolioData}
                       onChange={setPortfolioData}
+                    />
+                  )}
+                </>
+              ) : (
+                <>
+                  {recipesTab === "recipesList" && (
+                    <RecipesListEditor
+                      data={recipesData}
+                      onChange={setRecipesData}
+                    />
+                  )}
+                  {recipesTab === "recipesSettings" && (
+                    <RecipesSettingsEditor
+                      data={recipesData}
+                      onChange={setRecipesData}
                     />
                   )}
                 </>
