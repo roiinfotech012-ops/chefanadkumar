@@ -15,3 +15,5 @@ description: Strict deployment, environment variable, security, and allowed_host
      1. `npm install` (and `npm audit`)
      2. `npm run build`
      3. `npm start` (verifying the live server binds to the `.env` port and responds with `200 OK`).
+5. **PostgreSQL Host Must Use `localhost` / `127.0.0.1`**:
+   - Never leave a public IP address in PostgreSQL configs or `.env` for hosting; always revert to `localhost` or `127.0.0.1` everywhere.

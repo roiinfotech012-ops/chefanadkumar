@@ -1,74 +1,113 @@
-import { Pool, type PoolConfig } from "pg";
+import { Pool, type PoolConfig, type QueryResult, type QueryResultRow } from "pg";
 
+// Global declaration for singleton pool in development/server environments
 declare global {
   // eslint-disable-next-line no-var
-  var __pgPool: Pool | undefined;
+  var __pgPoolInstance: Pool | undefined;
 }
 
-function buildPoolConfig(): PoolConfig | null {
-  const host = process.env.DB_HOST;
-  const database = process.env.DB_NAME;
-  const user = process.env.DB_USER;
-  const password = process.env.DB_PASSWORD;
-  const port = process.env.DB_PORT ? Number(process.env.DB_PORT) : undefined;
-  const sslMode = (process.env.DB_SSL || "").toLowerCase();
-  const ssl =
-    sslMode === "true" || sslMode === "require" || sslMode === "1"
-      ? { rejectUnauthorized: false }
-      : undefined;
+function createPool(): Pool {
+  const connectionString =
+    process.env.DATABASE_URL ||
+    process.env.POSTGRES_URL ||
+    process.env.POSTGRESQL_URL;
 
-  if (host && database && user && password) {
-    return {
-      host,
-      port,
-      database,
-      user,
-      password,
-      ssl,
-      max: 10,
-      idleTimeoutMillis: 30000,
-      connectionTimeoutMillis: 10000,
-    };
-  }
+  const sslEnabled =
+    process.env.DB_SSL === "true" ||
+    process.env.PGSSL === "true" ||
+    (connectionString ? connectionString.includes("sslmode=require") : false);
 
-  if (process.env.DATABASE_URL) {
-    return {
-      connectionString: process.env.DATABASE_URL,
-      ssl,
-      max: 10,
-      idleTimeoutMillis: 30000,
-      connectionTimeoutMillis: 10000,
-    };
-  }
+  const poolConfig: PoolConfig = connectionString
+    ? {
+        connectionString,
+        ssl: sslEnabled ? { rejectUnauthorized: false } : false,
+        max: parseInt(process.env.DB_POOL_MAX || "20", 10),
+        idleTimeoutMillis: 30000,
+        connectionTimeoutMillis: 10000,
+      }
+    : {
+        host: process.env.DB_HOST || process.env.PGHOST || "localhost",
+        port: parseInt(process.env.DB_PORT || process.env.PGPORT || "5432", 10),
+        database: process.env.DB_NAME || process.env.PGDATABASE || "chefa713_chefanandkumar",
+        user: process.env.DB_USER || process.env.PGUSER || "chefa713_chefanandkumar",
+        password: process.env.DB_PASSWORD || process.env.PGPASSWORD || "",
+        ssl: sslEnabled ? { rejectUnauthorized: false } : false,
+        max: parseInt(process.env.DB_POOL_MAX || "20", 10),
+        idleTimeoutMillis: 30000,
+        connectionTimeoutMillis: 10000,
+      };
 
-  return null;
-}
+  const instance = new Pool(poolConfig);
 
-export function getDbPool(): Pool | null {
-  if (global.__pgPool) {
-    return global.__pgPool;
-  }
-
-  const config = buildPoolConfig();
-  if (!config) {
-    return null;
-  }
-
-  const pool = new Pool(config);
-  pool.on("error", (err) => {
-    console.error("[PostgreSQL Pool Error]", err.message);
+  instance.on("error", (err) => {
+    console.error("Unexpected error on idle PostgreSQL client:", err);
   });
 
-  global.__pgPool = pool;
-  return pool;
+  return instance;
 }
 
-let tableInitialized = false;
+export const pool: Pool = globalThis.__pgPoolInstance ?? createPool();
 
-export async function ensureContactInquiriesTable(pool: Pool): Promise<void> {
-  if (tableInitialized) return;
+if (process.env.NODE_ENV !== "production") {
+  globalThis.__pgPoolInstance = pool;
+}
 
-  await pool.query(`
+export async function query<R extends QueryResultRow = Record<string, unknown>>(
+  text: string,
+  params?: unknown[]
+): Promise<QueryResult<R>> {
+  const start = Date.now();
+  const res = await pool.query<R>(text, params);
+  const duration = Date.now() - start;
+  if (process.env.NODE_ENV === "development") {
+    console.log("[PostgreSQL Query]", { text, duration, rows: res.rowCount });
+  }
+  return res;
+}
+
+export async function testDatabaseConnection(): Promise<{
+  success: boolean;
+  database?: string;
+  serverTime?: string;
+  version?: string;
+  error?: string;
+}> {
+  try {
+    const client = await pool.connect();
+    try {
+      const res = await client.query<{
+        database: string;
+        server_time: string;
+        version: string;
+      }>(
+        "SELECT current_database() AS database, NOW() AS server_time, version() AS version;"
+      );
+      const row = res.rows[0];
+      return {
+        success: true,
+        database: row.database,
+        serverTime: String(row.server_time),
+        version: row.version,
+      };
+    } finally {
+      client.release();
+    }
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Unknown database error";
+    console.error("PostgreSQL connection check failed:", message);
+    return {
+      success: false,
+      error: message,
+    };
+  }
+}
+
+let tablesReady = false;
+
+export async function ensureAppTables(): Promise<void> {
+  if (tablesReady) return;
+
+  await query(`
     CREATE TABLE IF NOT EXISTS contact_inquiries (
       id SERIAL PRIMARY KEY,
       name VARCHAR(255) NOT NULL,
@@ -80,7 +119,15 @@ export async function ensureContactInquiriesTable(pool: Pool): Promise<void> {
     );
   `);
 
-  tableInitialized = true;
+  await query(`
+    CREATE TABLE IF NOT EXISTS site_settings (
+      key VARCHAR(128) PRIMARY KEY,
+      value JSONB NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `);
+
+  tablesReady = true;
 }
 
 export interface ContactInquiryRecord {
@@ -94,14 +141,9 @@ export interface ContactInquiryRecord {
 export async function saveContactInquiry(
   inquiry: ContactInquiryRecord
 ): Promise<{ saved: boolean; id?: number; error?: string }> {
-  const pool = getDbPool();
-  if (!pool) {
-    return { saved: false, error: "Database environment variables not configured." };
-  }
-
   try {
-    await ensureContactInquiriesTable(pool);
-    const result = await pool.query<{ id: number }>(
+    await ensureAppTables();
+    const result = await query<{ id: number }>(
       `INSERT INTO contact_inquiries (name, email, phone, enquiry_type, message)
        VALUES ($1, $2, $3, $4, $5)
        RETURNING id`,
@@ -113,7 +155,6 @@ export async function saveContactInquiry(
         inquiry.message,
       ]
     );
-
     return { saved: true, id: result.rows[0]?.id };
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Unknown database error";
@@ -121,3 +162,69 @@ export async function saveContactInquiry(
     return { saved: false, error: message };
   }
 }
+
+export interface StoredContactInquiry {
+  id: number;
+  name: string;
+  email: string;
+  phone: string;
+  enquiry_type: string;
+  message: string;
+  created_at: string;
+}
+
+export async function listContactInquiries(limit = 50): Promise<StoredContactInquiry[]> {
+  try {
+    await ensureAppTables();
+    const result = await query<StoredContactInquiry>(
+      `SELECT id, name, email, phone, enquiry_type, message, created_at
+       FROM contact_inquiries
+       ORDER BY created_at DESC
+       LIMIT $1`,
+      [limit]
+    );
+    return result.rows;
+  } catch {
+    return [];
+  }
+}
+
+export async function getSiteSetting<T>(key: string): Promise<T | null> {
+  try {
+    await ensureAppTables();
+    const result = await query<{ value: T }>(
+      `SELECT value FROM site_settings WHERE key = $1 LIMIT 1`,
+      [key]
+    );
+    return result.rows[0]?.value ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function setSiteSetting<T>(
+  key: string,
+  value: T
+): Promise<{ saved: boolean; error?: string }> {
+  try {
+    await ensureAppTables();
+    await query(
+      `INSERT INTO site_settings (key, value, updated_at)
+       VALUES ($1, $2::jsonb, NOW())
+       ON CONFLICT (key)
+       DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`,
+      [key, JSON.stringify(value)]
+    );
+    return { saved: true };
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Unknown database error";
+    return { saved: false, error: message };
+  }
+}
+
+// Unified default export preventing "query is not a function" errors
+export default Object.assign(pool, {
+  query,
+  pool,
+  testDatabaseConnection,
+});

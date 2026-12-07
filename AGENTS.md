@@ -21,3 +21,5 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
      1. `npm install` (and `npm audit`)
      2. `npm run build`
      3. `npm start` (making the production code live on the port defined in `.env`).
+5. **PostgreSQL Host Must Be `localhost` / `127.0.0.1` in Hosted Files**:
+   - Never leave a public IP address in PostgreSQL connection files or `.env` delivered for hosting. Always use `localhost` or `127.0.0.1` everywhere once any local IP test is done.

@@ -3,46 +3,23 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
+import {
+  DEFAULT_HOMEPAGE_DATA,
+  type LatestWorkSectionData,
+} from "@/lib/homepage-types";
 
-export interface LatestWorkItem {
-  id: string;
-  title: string;
-  src: string;
+interface LatestWorkProps {
+  data?: LatestWorkSectionData;
 }
 
-const LATEST_WORK_ITEMS: LatestWorkItem[] = [
-  {
-    id: "lw-1",
-    title: "Honeycomb Entremet",
-    src: "/images/latest-work/latest-hd-1.jpg",
-  },
-  {
-    id: "lw-2",
-    title: "Smoked Bamboo Fish",
-    src: "/images/latest-work/latest-hd-2.jpg",
-  },
-  {
-    id: "lw-3",
-    title: "Artisanal Tiers",
-    src: "/images/latest-work/latest-hd-3.jpg",
-  },
-  {
-    id: "lw-4",
-    title: "Kataifi King Prawns",
-    src: "/images/latest-work/latest-hd-4.jpg",
-  },
-  {
-    id: "lw-5",
-    title: "Open-Fire Asado",
-    src: "/images/latest-work/latest-hd-5.jpg",
-  },
-];
-
-export default function LatestWork() {
+export default function LatestWork({
+  data = DEFAULT_HOMEPAGE_DATA.latestWork,
+}: LatestWorkProps) {
+  const items =
+    data.items.length > 0 ? data.items : DEFAULT_HOMEPAGE_DATA.latestWork.items;
   const [activeIndex, setActiveIndex] = useState(0);
-  const total = LATEST_WORK_ITEMS.length;
+  const total = items.length;
 
-  // Continuously slide every 2 seconds (2000ms) without stopping
   useEffect(() => {
     const timer = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % total);
@@ -50,9 +27,8 @@ export default function LatestWork() {
     return () => clearInterval(timer);
   }, [total]);
 
-  // Compute circular signed offset in [-2, -1, 0, +1, +2]
   const getSignedOffset = (index: number) => {
-    let diff = (index - activeIndex) % total;
+    let diff = (index - (activeIndex % total)) % total;
     if (diff < -Math.floor(total / 2)) diff += total;
     if (diff > Math.floor(total / 2)) diff -= total;
     return diff;
@@ -64,19 +40,18 @@ export default function LatestWork() {
       className="relative w-full pt-8 sm:pt-12 pb-24 sm:pb-32 bg-white text-[#141414] overflow-hidden select-none"
     >
       <div className="max-w-[1480px] mx-auto px-4 sm:px-8 relative z-10">
-        {/* Top Heading in Exact Uppercase + Gold Underline Format */}
         <div className="mb-12 sm:mb-16 flex flex-col items-center justify-center">
           <h2 className="text-center font-sans text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#141414] uppercase tracking-[0.22em]">
-            LATEST WORK
+            {data.heading}
           </h2>
           <div className="h-[3px] w-24 sm:w-28 bg-[#DCA54C] mt-3 rounded-full" />
         </div>
 
-        {/* 5-Card Layered Coverflow Stage (Pure HD Images, Continuously Sliding Every 2s) */}
         <div className="relative h-[400px] sm:h-[470px] lg:h-[500px] flex items-center justify-center">
-          {LATEST_WORK_ITEMS.map((item, idx) => {
+          {items.map((item, idx) => {
             const offset = getSignedOffset(idx);
             const isCenter = offset === 0;
+            const isVisible = Math.abs(offset) <= 2;
 
             let xPos = "0%";
             let scale = 1;
@@ -90,11 +65,11 @@ export default function LatestWork() {
               xPos = "62%";
               scale = 0.86;
               zIndex = 20;
-            } else if (offset === -2) {
+            } else if (offset <= -2) {
               xPos = "-114%";
               scale = 0.72;
               zIndex = 10;
-            } else if (offset === 2) {
+            } else if (offset >= 2) {
               xPos = "114%";
               scale = 0.72;
               zIndex = 10;
@@ -108,6 +83,7 @@ export default function LatestWork() {
                   x: xPos,
                   scale,
                   zIndex,
+                  opacity: isVisible ? 1 : 0,
                 }}
                 transition={{
                   type: "spring",

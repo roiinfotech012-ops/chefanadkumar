@@ -3,69 +3,22 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-
-interface CategoryItem {
-  id: string;
-  title: string;
-  coverSrc: string;
-  trackingClass: string;
-  splitImages: string[];
-}
-
-const CATEGORIES_DATA: CategoryItem[] = [
-  {
-    id: "signature-dishes",
-    title: "SIGNATURE DISHES",
-    coverSrc: "/images/home-categories/signature-dishes.jpg",
-    trackingClass: "tracking-[0.18em]",
-    splitImages: [
-      "/images/home-categories/signature/sig-1.jpg",
-      "/images/home-categories/signature/sig-2.jpg",
-      "/images/home-categories/signature/sig-3.jpg",
-      "/images/home-categories/signature/sig-4.jpg",
-    ],
-  },
-  {
-    id: "brunch",
-    title: "BRUNCH",
-    coverSrc: "/images/home-categories/brunch.jpg",
-    trackingClass: "tracking-[0.28em]",
-    splitImages: [
-      "/images/home-categories/brunch/brunch-1.jpg",
-      "/images/home-categories/brunch/brunch-2.jpg",
-      "/images/home-categories/brunch/brunch-3.jpg",
-      "/images/home-categories/brunch/brunch-4.jpg",
-    ],
-  },
-  {
-    id: "dessert",
-    title: "DESSERT",
-    coverSrc: "/images/home-categories/dessert.jpg",
-    trackingClass: "tracking-[0.28em]",
-    splitImages: [
-      "/images/home-categories/dessert/dessert-1.jpg",
-      "/images/home-categories/dessert/dessert-2.jpg",
-      "/images/home-categories/dessert/dessert-3.jpg",
-      "/images/home-categories/dessert/dessert-4.jpg",
-    ],
-  },
-  {
-    id: "oktoberfest",
-    title: "OKTOBERFEST",
-    coverSrc: "/images/home-categories/oktoberfest.jpg",
-    trackingClass: "tracking-[0.22em]",
-    splitImages: [
-      "/images/home-categories/oktoberfest/okt-1.jpg",
-      "/images/home-categories/oktoberfest/okt-2.jpg",
-      "/images/home-categories/oktoberfest/okt-3.jpg",
-      "/images/home-categories/oktoberfest/okt-4.jpg",
-    ],
-  },
-];
+import {
+  DEFAULT_HOMEPAGE_DATA,
+  type CategoryShowcaseItem,
+} from "@/lib/homepage-types";
 
 type AnimPhase = "categories" | "pop" | "split";
 
-export default function FeaturedPortfolio() {
+interface FeaturedPortfolioProps {
+  categories?: CategoryShowcaseItem[];
+}
+
+export default function FeaturedPortfolio({
+  categories = DEFAULT_HOMEPAGE_DATA.featuredCategories,
+}: FeaturedPortfolioProps) {
+  const items =
+    categories.length > 0 ? categories : DEFAULT_HOMEPAGE_DATA.featuredCategories;
   const [activeCat, setActiveCat] = useState(0);
   const [phase, setPhase] = useState<AnimPhase>("categories");
 
@@ -73,32 +26,29 @@ export default function FeaturedPortfolio() {
     let timeoutId: ReturnType<typeof setTimeout>;
 
     if (phase === "categories") {
-      // Step 1: Display all 4 categories clearly, then pop up the active category
       timeoutId = setTimeout(() => {
         setPhase("pop");
       }, 2200);
     } else if (phase === "pop") {
-      // Step 2: Active category card pops up prominently, then splits into 4 images
       timeoutId = setTimeout(() => {
         setPhase("split");
       }, 1050);
     } else if (phase === "split") {
-      // Step 3: Hold the 4 split dish images, then merge back to 4 categories and advance to next category
       timeoutId = setTimeout(() => {
         setPhase("categories");
-        setActiveCat((prev) => (prev + 1) % CATEGORIES_DATA.length);
+        setActiveCat((prev) => (prev + 1) % items.length);
       }, 3100);
     }
 
     return () => clearTimeout(timeoutId);
-  }, [phase]);
+  }, [phase, items.length]);
 
   const handleCategoryClick = (idx: number) => {
     setActiveCat(idx);
     setPhase("pop");
   };
 
-  const currentCategory = CATEGORIES_DATA[activeCat];
+  const currentCategory = items[activeCat % items.length];
 
   return (
     <section className="w-full bg-white pt-12 sm:pt-16 pb-20 sm:pb-28 px-4 sm:px-8 lg:px-12 overflow-hidden">
@@ -106,7 +56,6 @@ export default function FeaturedPortfolio() {
         <div className="relative min-h-[340px] sm:min-h-[360px]">
           <AnimatePresence mode="wait">
             {phase !== "split" ? (
-              /* VIEW A: 4 CATEGORIES OVERVIEW & POP-UP STATE */
               <motion.div
                 key="categories-grid"
                 initial={{ opacity: 0 }}
@@ -114,9 +63,9 @@ export default function FeaturedPortfolio() {
                 exit={{ opacity: 0, transition: { duration: 0.25 } }}
                 className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-5 lg:gap-6"
               >
-                {CATEGORIES_DATA.map((cat, idx) => {
-                  const isPopping = phase === "pop" && activeCat === idx;
-                  const isDimmed = phase === "pop" && activeCat !== idx;
+                {items.map((cat, idx) => {
+                  const isPopping = phase === "pop" && activeCat % items.length === idx;
+                  const isDimmed = phase === "pop" && activeCat % items.length !== idx;
 
                   return (
                     <motion.div
@@ -155,7 +104,6 @@ export default function FeaturedPortfolio() {
                       data-cursor="VIEW"
                       className="group cursor-pointer relative"
                     >
-                      {/* Rounded Square Category Card */}
                       <div
                         className={`relative w-full aspect-square rounded-[18px] overflow-hidden bg-neutral-100 transition-shadow duration-500 ${
                           isPopping
@@ -175,10 +123,9 @@ export default function FeaturedPortfolio() {
                         />
                       </div>
 
-                      {/* Centered Uppercase Category Title Below Card */}
                       <h3
                         className={`mt-6 text-center font-sans text-[15px] sm:text-[17px] lg:text-[18px] font-medium uppercase ${
-                          cat.trackingClass
+                          cat.trackingClass || "tracking-[0.2em]"
                         } transition-colors duration-300 ${
                           isPopping
                             ? "text-[#C59B27] font-semibold"
@@ -192,7 +139,6 @@ export default function FeaturedPortfolio() {
                 })}
               </motion.div>
             ) : (
-              /* VIEW B: POPPED CATEGORY SPLITS INTO 4 INDIVIDUAL DISH IMAGES */
               <motion.div
                 key={`split-grid-${currentCategory.id}`}
                 initial={{ opacity: 1 }}
@@ -201,8 +147,7 @@ export default function FeaturedPortfolio() {
               >
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-5 lg:gap-6">
                   {currentCategory.splitImages.map((imgSrc, splitIdx) => {
-                    // Calculate horizontal offset so all 4 cards split out from the popped category card's column!
-                    const offsetCols = activeCat - splitIdx;
+                    const offsetCols = (activeCat % items.length) - splitIdx;
 
                     return (
                       <motion.div
@@ -251,7 +196,6 @@ export default function FeaturedPortfolio() {
                   })}
                 </div>
 
-                {/* Active Category Label Centered Underneath the 4 Split Images */}
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -260,7 +204,9 @@ export default function FeaturedPortfolio() {
                   className="mt-6 flex flex-col items-center justify-center"
                 >
                   <h3
-                    className={`text-center font-sans text-[15px] sm:text-[17px] lg:text-[18px] font-semibold text-[#141414] uppercase ${currentCategory.trackingClass}`}
+                    className={`text-center font-sans text-[15px] sm:text-[17px] lg:text-[18px] font-semibold text-[#141414] uppercase ${
+                      currentCategory.trackingClass || "tracking-[0.2em]"
+                    }`}
                   >
                     {currentCategory.title}
                   </h3>
