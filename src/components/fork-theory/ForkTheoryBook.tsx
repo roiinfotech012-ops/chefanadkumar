@@ -226,6 +226,278 @@ function playPaperFlipSound() {
   }
 }
 
+function MobileSpiralBinding() {
+  const rings = Array.from({ length: 10 }, (_, i) => i);
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute left-0.5 top-2 bottom-2 w-5 z-30 flex flex-col justify-between py-1 overflow-hidden"
+    >
+      {rings.map((idx) => (
+        <svg
+          key={idx}
+          viewBox="0 0 36 16"
+          className="w-full h-2.5 shrink-0"
+          fill="none"
+        >
+          <defs>
+            <linearGradient id={`mobWire-${idx}`} x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#FFFFFF" />
+              <stop offset="50%" stopColor="#E6E9EE" />
+              <stop offset="100%" stopColor="#7C8590" />
+            </linearGradient>
+          </defs>
+          <circle cx="28" cy="9.5" r="2.2" fill="#050709" />
+          <path
+            d="M 3 10.5 C 9 2.5, 22 2.5, 28 9.5"
+            stroke="rgba(0,0,0,0.65)"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+            transform="translate(0, 1.5)"
+          />
+          <path
+            d="M 3 10.5 C 9 2.5, 22 2.5, 28 9.5"
+            stroke={`url(#mobWire-${idx})`}
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 7 6.8 C 12 3.2, 19 3.2, 24 6.8"
+            stroke="#FFFFFF"
+            strokeWidth="0.65"
+            strokeLinecap="round"
+            opacity="0.9"
+          />
+        </svg>
+      ))}
+    </div>
+  );
+}
+
+function MobileSinglePageBook({
+  soundEnabled,
+  setSoundEnabled,
+  onZoom,
+}: {
+  soundEnabled: boolean;
+  setSoundEnabled: React.Dispatch<React.SetStateAction<boolean>>;
+  onZoom: (page: BookPageItem) => void;
+}) {
+  const [pageIdx, setPageIdx] = useState(0);
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const [autoPlay, setAutoPlay] = useState(false);
+  const touchStartX = useRef<number | null>(null);
+
+  const totalPages = PAGES.length;
+  const currentPage = PAGES[pageIdx];
+
+  const goToPage = useCallback(
+    (nextIdx: number) => {
+      if (nextIdx < 0 || nextIdx >= totalPages || nextIdx === pageIdx) return;
+      setDirection(nextIdx > pageIdx ? 1 : -1);
+      if (soundEnabled) playPaperFlipSound();
+      setPageIdx(nextIdx);
+    },
+    [pageIdx, totalPages, soundEnabled]
+  );
+
+  useEffect(() => {
+    if (!autoPlay) return;
+    const timer = setInterval(() => {
+      setPageIdx((prev) => {
+        if (prev < totalPages - 1) {
+          setDirection(1);
+          if (soundEnabled) playPaperFlipSound();
+          return prev + 1;
+        }
+        setAutoPlay(false);
+        return prev;
+      });
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [autoPlay, totalPages, soundEnabled]);
+
+  return (
+    <div className="w-full space-y-4">
+      {/* Compact Mobile Top Bar */}
+      <div className="flex items-center justify-between gap-2 px-1">
+        <div className="flex items-center gap-2 text-[11px] font-sans uppercase tracking-[0.16em] text-[#DCA54C] min-w-0">
+          <BookOpen className="w-3.5 h-3.5 shrink-0" />
+          <span className="font-semibold truncate">
+            {String(currentPage.number).padStart(2, "0")} / {totalPages} • {currentPage.label}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setAutoPlay((v) => !v)}
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-sans transition-colors cursor-pointer ${
+              autoPlay
+                ? "bg-[#DCA54C] border-[#DCA54C] text-[#0B0B0A] font-semibold"
+                : "bg-white/5 border-white/15 text-white/80"
+            }`}
+          >
+            {autoPlay ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+            <span>{autoPlay ? "Pause" : "Auto"}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setSoundEnabled((v) => !v)}
+            aria-label={soundEnabled ? "Mute flip sound" : "Unmute flip sound"}
+            className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/5 border border-white/15 text-white/80 cursor-pointer"
+          >
+            {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-[#DCA54C]" /> : <VolumeX className="w-3.5 h-3.5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Single-Page 3D Flip Book Container */}
+      <div
+        className="relative w-full"
+        style={{ perspective: "1400px" }}
+        onTouchStart={(e) => {
+          touchStartX.current = e.touches[0].clientX;
+        }}
+        onTouchEnd={(e) => {
+          if (touchStartX.current === null) return;
+          const dx = e.changedTouches[0].clientX - touchStartX.current;
+          touchStartX.current = null;
+          if (dx < -40) goToPage(pageIdx + 1);
+          else if (dx > 40) goToPage(pageIdx - 1);
+        }}
+      >
+        <div className="relative w-full aspect-[16/9] rounded-xl p-1.5 bg-gradient-to-br from-[#23272D] via-[#13171B] to-[#080A0C] border border-[#DCA54C]/35 shadow-[0_18px_40px_rgba(0,0,0,0.75)] overflow-hidden">
+          <MobileSpiralBinding />
+
+          <div className="relative w-full h-full pl-4 rounded-lg overflow-hidden bg-[#0D1418]">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={currentPage.number}
+                initial={{
+                  rotateY: direction > 0 ? 55 : -55,
+                  opacity: 0,
+                  scale: 0.97,
+                }}
+                animate={{
+                  rotateY: 0,
+                  opacity: 1,
+                  scale: 1,
+                }}
+                exit={{
+                  rotateY: direction > 0 ? -65 : 65,
+                  opacity: 0,
+                  scale: 0.97,
+                }}
+                transition={{
+                  duration: 0.45,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                style={{ transformOrigin: "0% 50%" }}
+                className="relative w-full h-full bg-[#0D1418]"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={currentPage.src}
+                  alt={`Fork Theory Page ${currentPage.number} — ${currentPage.label}`}
+                  className="w-full h-full object-contain bg-[#0D1418] select-none"
+                  draggable={false}
+                />
+
+                {/* Tap left/right halves to flip */}
+                <button
+                  type="button"
+                  onClick={() => goToPage(pageIdx - 1)}
+                  disabled={pageIdx === 0}
+                  aria-label="Previous page"
+                  className="absolute inset-y-0 left-0 w-1/3 z-10 cursor-pointer disabled:cursor-default focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => goToPage(pageIdx + 1)}
+                  disabled={pageIdx === totalPages - 1}
+                  aria-label="Next page"
+                  className="absolute inset-y-0 right-0 w-2/3 z-10 cursor-pointer disabled:cursor-default focus:outline-none"
+                />
+
+                {/* Page number & Zoom badge */}
+                <div className="absolute bottom-2 right-2 z-20 flex items-center gap-1.5">
+                  <span className="px-2 py-0.5 rounded bg-black/75 border border-gold/30 text-[10px] font-sans font-semibold text-[#DCA54C]">
+                    {String(currentPage.number).padStart(2, "0")}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onZoom(currentPage);
+                    }}
+                    aria-label="Zoom page"
+                    className="p-1.5 rounded-full bg-black/75 border border-gold/40 text-[#DCA54C] cursor-pointer"
+                  >
+                    <ZoomIn className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+      </div>
+
+      {/* Progress Bar */}
+      <div className="w-full h-1 rounded-full bg-white/10 overflow-hidden">
+        <div
+          className="h-full bg-[#DCA54C] rounded-full transition-all duration-300"
+          style={{ width: `${((pageIdx + 1) / totalPages) * 100}%` }}
+        />
+      </div>
+
+      {/* Prev / Next Buttons */}
+      <div className="grid grid-cols-2 gap-3 w-full">
+        <button
+          type="button"
+          onClick={() => goToPage(pageIdx - 1)}
+          disabled={pageIdx === 0}
+          className="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-full border border-[#DCA54C]/50 bg-[#141413] text-white font-sans text-xs font-bold uppercase tracking-[0.16em] disabled:opacity-30 cursor-pointer"
+        >
+          <ChevronLeft className="w-4 h-4" />
+          <span>Prev Page</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => goToPage(pageIdx + 1)}
+          disabled={pageIdx === totalPages - 1}
+          className="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-full bg-[#DCA54C] text-[#0B0B0A] font-sans text-xs font-bold uppercase tracking-[0.16em] shadow-[0_6px_20px_rgba(220,165,76,0.28)] disabled:opacity-30 cursor-pointer"
+        >
+          <span>Next Page</span>
+          <ChevronRight className="w-4 h-4" />
+        </button>
+      </div>
+
+      {/* Quick Page Jump Strip (01–15) */}
+      <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1">
+        {PAGES.map((p, idx) => {
+          const isActive = idx === pageIdx;
+          return (
+            <button
+              key={p.number}
+              type="button"
+              onClick={() => goToPage(idx)}
+              className={`min-w-[32px] px-2 py-1 rounded-full text-[11px] font-sans font-semibold transition-all cursor-pointer ${
+                isActive
+                  ? "bg-[#DCA54C] text-[#0B0B0A] shadow-sm shadow-gold/30"
+                  : "bg-white/5 text-white/65 border border-white/10"
+              }`}
+            >
+              {String(p.number).padStart(2, "0")}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export default function ForkTheoryBook() {
   const [spreadIndex, setSpreadIndex] = useState(0);
   const [flip, setFlip] = useState<FlipAnim>(null);
@@ -372,6 +644,17 @@ export default function ForkTheoryBook() {
           : "space-y-6"
       }`}
     >
+      {/* Mobile Single-Page 3D Flip Book (< 768px) */}
+      <div className="w-full md:hidden">
+        <MobileSinglePageBook
+          soundEnabled={soundEnabled}
+          setSoundEnabled={setSoundEnabled}
+          onZoom={setZoomedPage}
+        />
+      </div>
+
+      {/* Desktop / Tablet 2-Side Open Spiral Menu Book (>= 768px) */}
+      <div className="hidden md:flex w-full flex-col items-center justify-center space-y-6">
       {/* Luxury Top Toolbar */}
       <div className="w-full max-w-[1500px] flex flex-wrap items-center justify-between gap-3 px-1">
         <div className="flex items-center gap-2.5 text-xs font-sans uppercase tracking-[0.2em] text-[#DCA54C]">
@@ -785,6 +1068,7 @@ export default function ForkTheoryBook() {
             </button>
           );
         })}
+      </div>
       </div>
 
       {/* Full-HD Single-Page Zoom Lightbox */}
