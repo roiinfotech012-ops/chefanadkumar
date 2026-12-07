@@ -115,39 +115,52 @@ export default function Hero({ data = DEFAULT_HOMEPAGE_DATA.hero }: HeroProps) {
   const imageVariants = getImageVariants(activeSlide);
   const textVariants = getTextVariants(activeSlide);
 
+  // Per-slide mobile focal positioning so Chef Anand Kumar is always framed cleanly without cropping
+  const getMobileObjectPosition = (slideIdx: number) => {
+    if (slideIdx === 0) return "object-[76%_18%] lg:object-center";
+    if (slideIdx === 1) return "object-[24%_12%] lg:object-center";
+    if (slideIdx === 2) return "object-[74%_12%] lg:object-center";
+    return "object-top lg:object-center";
+  };
+
   return (
     <section
       className="relative w-full bg-[#050505] overflow-hidden select-none"
       aria-label="Executive Chef Anand Kumar Hero Showcase"
     >
-      <div className="relative w-full min-h-[560px] sm:min-h-[640px] lg:aspect-[16/9] lg:max-h-[100vh] flex items-center bg-[#050505] overflow-hidden">
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.div
-            key={`hero-img-${activeSlide}-${slideImages[activeSlide]}`}
-            variants={imageVariants}
-            initial={isFirstStatic ? false : "initial"}
-            animate="animate"
-            exit="exit"
-            transition={{
-              duration: 1.05,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-            className="absolute inset-0 z-0 pointer-events-none will-change-[transform,opacity]"
-          >
-            <Image
-              src={slideImages[activeSlide]}
-              alt={`Executive Chef Anand Kumar Banner ${activeSlide + 1}`}
-              fill
-              priority
-              quality={100}
-              unoptimized
-              sizes="100vw"
-              className="object-cover object-center"
-            />
-          </motion.div>
-        </AnimatePresence>
+      <div className="relative w-full min-h-[100svh] sm:min-h-[700px] lg:min-h-0 lg:aspect-[16/9] lg:max-h-[100vh] flex flex-col lg:flex-row lg:items-center bg-[#050505] overflow-hidden">
+        {/* Mobile Portrait Frame (below floating logo) / Desktop Full-Bleed Background */}
+        <div className="relative w-full mt-20 sm:mt-24 h-[320px] sm:h-[420px] shrink-0 overflow-hidden lg:mt-0 lg:h-full lg:absolute lg:inset-0 z-0 pointer-events-none">
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.div
+              key={`hero-img-${activeSlide}-${slideImages[activeSlide]}`}
+              variants={imageVariants}
+              initial={isFirstStatic ? false : "initial"}
+              animate="animate"
+              exit="exit"
+              transition={{
+                duration: 1.05,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="absolute inset-0 will-change-[transform,opacity]"
+            >
+              <Image
+                src={slideImages[activeSlide]}
+                alt={`Executive Chef Anand Kumar Banner ${activeSlide + 1}`}
+                fill
+                priority
+                quality={100}
+                unoptimized
+                sizes="100vw"
+                className={`object-cover ${getMobileObjectPosition(activeSlide)}`}
+              />
+            </motion.div>
+          </AnimatePresence>
+          {/* Soft bottom gradient blend on mobile so portrait melts into dark text area */}
+          <div className="lg:hidden absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#050505] via-[#050505]/60 to-transparent z-10 pointer-events-none" />
+        </div>
 
-        <div className="relative z-20 w-full max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-20 py-24 lg:py-0">
+        <div className="relative z-20 w-full max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-20 pt-4 pb-16 sm:pt-6 sm:pb-20 lg:py-0 flex-1 lg:flex-none flex items-center">
           <AnimatePresence mode="wait" initial={false}>
             {activeSlide === 0 && (
               <motion.div
