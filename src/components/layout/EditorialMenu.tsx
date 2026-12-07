@@ -50,7 +50,7 @@ export default function EditorialMenu({ isOpen, onClose }: EditorialMenuProps) {
           animate={{ opacity: 1, clipPath: "circle(150% at 95% 5%)" }}
           exit={{ opacity: 0, clipPath: "circle(0% at 95% 5%)" }}
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-50 bg-[#0B0B0A] text-ivory-light flex flex-col justify-between overflow-hidden"
+          className="fixed inset-0 z-50 bg-[#0B0B0A] text-ivory-light flex flex-col justify-between overflow-x-hidden overflow-y-auto"
         >
           {/* Subtle Ambient Grain */}
           <div className="absolute inset-0 bg-grain opacity-20 pointer-events-none z-10" />
@@ -158,7 +158,7 @@ export default function EditorialMenu({ isOpen, onClose }: EditorialMenuProps) {
               <div className="hidden lg:block lg:col-span-5" />
 
               {/* Right 7 columns: Navigation List */}
-              <div className="lg:col-span-7 relative pl-6 sm:pl-10 lg:pl-12 py-4">
+              <div className="lg:col-span-7 relative pl-6 sm:pl-10 lg:pl-12 py-2">
                 
                 {/* Vertical Gold Hairline Divider on Left of Numbers */}
                 <motion.div
@@ -176,7 +176,7 @@ export default function EditorialMenu({ isOpen, onClose }: EditorialMenuProps) {
                   initial={{ opacity: 0, y: 15 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.9, delay: 0.35 }}
-                  className="hidden sm:block absolute right-8 lg:right-20 -top-12 lg:-top-16 w-56 h-32 lg:w-72 lg:h-40 pointer-events-none select-none z-0 opacity-75"
+                  className="hidden sm:block absolute right-8 lg:right-20 -top-10 lg:-top-12 w-52 h-28 lg:w-64 lg:h-36 pointer-events-none select-none z-0 opacity-75"
                 >
                   <Image
                     src="/images/menu-script-watermark.png"
@@ -186,8 +186,8 @@ export default function EditorialMenu({ isOpen, onClose }: EditorialMenuProps) {
                   />
                 </motion.div>
 
-                {/* Numbered Navigation Links (01 to 07) */}
-                <nav className="relative z-10 space-y-4 sm:space-y-5 md:space-y-6">
+                {/* Numbered Navigation Links (01 to 08) */}
+                <nav className="relative z-10 space-y-2.5 sm:space-y-3 md:space-y-3.5">
                   {links.map((link, idx) => {
                     const isActive = pathname === link.href;
                     const isHovered = hoveredIndex === idx;
@@ -198,7 +198,7 @@ export default function EditorialMenu({ isOpen, onClose }: EditorialMenuProps) {
                     const itemContent = (
                       <div className="inline-flex flex-col">
                         <div className="flex items-baseline gap-6 sm:gap-9 group">
-                          {/* Number 01 - 07 */}
+                          {/* Number 01 - 08 */}
                           <span
                             className={`font-sans text-xs sm:text-sm tracking-[0.2em] transition-colors duration-300 ${
                               isSelected ? "text-ivory-light font-medium" : "text-ivory/50"
@@ -209,7 +209,7 @@ export default function EditorialMenu({ isOpen, onClose }: EditorialMenuProps) {
 
                           {/* Page Title */}
                           <span
-                            className={`font-sans text-lg sm:text-xl md:text-2xl tracking-[0.25em] uppercase transition-all duration-300 ${
+                            className={`font-sans text-base sm:text-lg md:text-[21px] tracking-[0.25em] uppercase transition-all duration-300 ${
                               isSelected
                                 ? "text-white font-medium"
                                 : "text-ivory/65 hover:text-white font-light"
@@ -220,7 +220,7 @@ export default function EditorialMenu({ isOpen, onClose }: EditorialMenuProps) {
                         </div>
 
                         {/* Glowing Gold Underline on Active / Hovered Item */}
-                        <div className="h-[2px] ml-11 sm:ml-14 mt-1.5 relative">
+                        <div className="h-[2px] ml-11 sm:ml-14 mt-1 relative">
                           {isSelected && (
                             <motion.div
                               layoutId="editorialMenuUnderline"
