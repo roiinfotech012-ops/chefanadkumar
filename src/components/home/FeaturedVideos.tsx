@@ -62,14 +62,14 @@ export default function FeaturedVideos({
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-7">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6 lg:gap-7">
           {featured.map((video, idx) => (
             <div
               key={`${video.id}-${idx}`}
               onClick={() => setActiveVideo(video)}
-              className="group cursor-pointer bg-[#FBF9F5] rounded-[18px] overflow-hidden border border-[#EFE8DC] shadow-[0_14px_38px_rgba(40,30,15,0.08)] hover:shadow-[0_22px_48px_rgba(40,30,15,0.14)] hover:-translate-y-1 transition-all duration-300 flex flex-col"
+              className="group cursor-pointer bg-[#FBF9F5] rounded-[14px] sm:rounded-[18px] overflow-hidden border border-[#EFE8DC] shadow-[0_14px_38px_rgba(40,30,15,0.08)] hover:shadow-[0_22px_48px_rgba(40,30,15,0.14)] hover:-translate-y-1 transition-all duration-300 flex flex-col"
             >
-              <div className="relative w-full aspect-video rounded-b-[14px] overflow-hidden bg-[#171412]">
+              <div className="relative w-full aspect-video rounded-b-[10px] sm:rounded-b-[14px] overflow-hidden bg-[#171412]">
                 <Image
                   src={
                     video.thumbnail ||
@@ -78,30 +78,31 @@ export default function FeaturedVideos({
                   alt={video.title}
                   fill
                   unoptimized
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                  loading="lazy"
+                  sizes="(max-width: 1024px) 48vw, 25vw"
                   className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
                 />
                 <div className="absolute inset-0 bg-black/15 group-hover:bg-black/5 transition-colors duration-300" />
 
-                <div className="absolute top-3.5 left-3.5 z-10 bg-[#F5EFE2]/95 px-3.5 py-1 rounded-full text-[11px] font-sans font-semibold uppercase tracking-[0.14em] text-[#221D1A] shadow-sm">
+                <div className="absolute top-2 left-2 sm:top-3.5 sm:left-3.5 z-10 bg-[#F5EFE2]/95 px-2 sm:px-3.5 py-0.5 sm:py-1 rounded-full text-[9px] sm:text-[11px] font-sans font-semibold uppercase tracking-[0.12em] sm:tracking-[0.14em] text-[#221D1A] shadow-sm">
                   {video.episodeLabel}
                 </div>
 
                 <div className="absolute inset-0 z-10 flex items-center justify-center">
-                  <div className="w-14 h-14 rounded-full bg-[#F3E6CA]/95 text-[#8B682F] flex items-center justify-center shadow-[0_6px_20px_rgba(0,0,0,0.22)] group-hover:scale-110 group-hover:bg-[#EBD7AE] transition-all duration-300">
-                    <Play className="w-5 h-5 fill-[#8B682F] text-[#8B682F] ml-0.5" />
+                  <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-full bg-[#F3E6CA]/95 text-[#8B682F] flex items-center justify-center shadow-[0_6px_20px_rgba(0,0,0,0.22)] group-hover:scale-110 group-hover:bg-[#EBD7AE] transition-all duration-300">
+                    <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-[#8B682F] text-[#8B682F] ml-0.5" />
                   </div>
                 </div>
               </div>
 
-              <div className="px-5 pt-5 pb-6 flex-1 flex flex-col items-start justify-between">
+              <div className="px-3 pt-3 pb-3.5 sm:px-5 sm:pt-5 sm:pb-6 flex-1 flex flex-col items-start justify-between">
                 <div>
-                  <h3 className="font-sans text-sm sm:text-base font-semibold text-[#141414] group-hover:text-[#9F7B3C] uppercase tracking-[0.18em] transition-colors leading-snug">
+                  <h3 className="font-sans text-[11px] sm:text-base font-semibold text-[#141414] group-hover:text-[#9F7B3C] uppercase tracking-[0.12em] sm:tracking-[0.18em] transition-colors leading-snug">
                     {video.title}
                   </h3>
-                  <div className="w-12 h-[3px] bg-[#DCA54C] mt-2.5 mb-3 rounded-full" />
+                  <div className="w-8 sm:w-12 h-[2.5px] sm:h-[3px] bg-[#DCA54C] mt-2 mb-2 sm:mt-2.5 sm:mb-3 rounded-full" />
                 </div>
-                <span className="font-sans text-[11px] sm:text-xs text-[#574E46] font-medium uppercase tracking-[0.12em] block">
+                <span className="font-sans text-[9px] sm:text-xs text-[#574E46] font-medium uppercase tracking-[0.08em] sm:tracking-[0.12em] block leading-tight">
                   {video.subtitle}
                 </span>
               </div>
