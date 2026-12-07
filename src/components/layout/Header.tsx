@@ -12,10 +12,15 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
+    let lastScrolled = window.scrollY > 40;
+    setScrolled(lastScrolled);
     const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
+      const next = window.scrollY > 40;
+      if (next !== lastScrolled) {
+        lastScrolled = next;
+        setScrolled(next);
+      }
     };
-    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -39,11 +44,10 @@ export default function Header() {
             }`}
             aria-label="Chef Anand Kumar Home"
           >
-            {/* Subtle Spinning Golden Halo Ring around Logo */}
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 14, repeat: Infinity, ease: "linear" }}
-              className="absolute inset-0 rounded-full border border-gold/30 border-t-gold/85 pointer-events-none"
+            {/* Subtle Spinning Golden Halo Ring around Logo (pure CSS GPU spin) */}
+            <div
+              style={{ animationDuration: "14s" }}
+              className="absolute inset-0 rounded-full border border-gold/30 border-t-gold/85 pointer-events-none animate-spin will-change-transform"
             />
 
             {/* Bright Logo Image with Spin on Site Load & Hover */}

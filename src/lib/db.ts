@@ -23,7 +23,7 @@ function createPool(): Pool {
         ssl: sslEnabled ? { rejectUnauthorized: false } : false,
         max: parseInt(process.env.DB_POOL_MAX || "20", 10),
         idleTimeoutMillis: 30000,
-        connectionTimeoutMillis: 10000,
+        connectionTimeoutMillis: 1500,
       }
     : {
         host: process.env.DB_HOST || process.env.PGHOST || "localhost",
@@ -34,7 +34,7 @@ function createPool(): Pool {
         ssl: sslEnabled ? { rejectUnauthorized: false } : false,
         max: parseInt(process.env.DB_POOL_MAX || "20", 10),
         idleTimeoutMillis: 30000,
-        connectionTimeoutMillis: 10000,
+        connectionTimeoutMillis: 1500,
       };
 
   const instance = new Pool(poolConfig);
@@ -189,15 +189,35 @@ export async function listContactInquiries(limit = 50): Promise<StoredContactInq
   }
 }
 
+const SETTING_CACHE_TTL_MS = 30_000;
+const DB_FAILURE_COOLDOWN_MS = 60_000;
+
+const siteSettingsCache = new Map<string, { value: unknown; expiresAt: number }>();
+let dbUnavailableUntil = 0;
+
 export async function getSiteSetting<T>(key: string): Promise<T | null> {
+  const now = Date.now();
+  const cached = siteSettingsCache.get(key);
+  if (cached && cached.expiresAt > now) {
+    return cached.value as T | null;
+  }
+
+  // Fast-path fallback if PostgreSQL recently failed to connect (avoids stalling page loads)
+  if (now < dbUnavailableUntil) {
+    return null;
+  }
+
   try {
     await ensureAppTables();
     const result = await query<{ value: T }>(
       `SELECT value FROM site_settings WHERE key = $1 LIMIT 1`,
       [key]
     );
-    return result.rows[0]?.value ?? null;
+    const val = result.rows[0]?.value ?? null;
+    siteSettingsCache.set(key, { value: val, expiresAt: now + SETTING_CACHE_TTL_MS });
+    return val;
   } catch {
+    dbUnavailableUntil = Date.now() + DB_FAILURE_COOLDOWN_MS;
     return null;
   }
 }
@@ -206,6 +226,10 @@ export async function setSiteSetting<T>(
   key: string,
   value: T
 ): Promise<{ saved: boolean; error?: string }> {
+  // Always update/invalidate in-memory cache immediately so CMS saves reflect instantly
+  siteSettingsCache.set(key, { value, expiresAt: Date.now() + SETTING_CACHE_TTL_MS });
+  dbUnavailableUntil = 0;
+
   try {
     await ensureAppTables();
     await query(
@@ -218,6 +242,9 @@ export async function setSiteSetting<T>(
     return { saved: true };
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Unknown database error";
+    dbUnavailableUntil = Date.now() + DB_FAILURE_COOLDOWN_MS;
+    // Clear DB cache entry so fallback reads from updated local JSON
+    siteSettingsCache.delete(key);
     return { saved: false, error: message };
   }
 }

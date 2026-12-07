@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
   DEFAULT_HOMEPAGE_DATA,
@@ -70,6 +71,23 @@ interface WorksMarqueeProps {
 export default function WorksMarquee({
   data = DEFAULT_HOMEPAGE_DATA.worksMarquee,
 }: WorksMarqueeProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const obs = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: "250px 0px" }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
   const images =
     data.images.length > 0
       ? data.images
@@ -78,6 +96,8 @@ export default function WorksMarquee({
 
   return (
     <section
+      ref={sectionRef}
+      style={{ contain: "layout paint" }}
       className="relative w-full bg-white pt-12 sm:pt-16 pb-16 sm:pb-20 overflow-hidden select-none"
       aria-label="Works Gallery Showcase"
     >
@@ -102,7 +122,10 @@ export default function WorksMarquee({
                 className="relative w-full h-full overflow-hidden"
               >
                 <div
-                  style={{ animationDuration: col.duration }}
+                  style={{
+                    animationDuration: col.duration,
+                    animationPlayState: inView ? "running" : "paused",
+                  }}
                   className={`flex flex-col w-full ${
                     col.direction === "up"
                       ? "animate-works-col-up"
@@ -126,7 +149,8 @@ export default function WorksMarquee({
                               alt={item.alt}
                               fill
                               unoptimized
-                              quality={98}
+                              loading="lazy"
+                              decoding="async"
                               sizes="(max-width: 1024px) 50vw, 25vw"
                               className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                             />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 
 export default function CustomCursor() {
@@ -8,10 +8,15 @@ export default function CustomCursor() {
   const [isHovered, setIsHovered] = useState(false);
   const [cursorLabel, setCursorLabel] = useState("");
 
+  const isVisibleRef = useRef(false);
+  const isHoveredRef = useRef(false);
+  const cursorLabelRef = useRef("");
+  const lastTargetRef = useRef<EventTarget | null>(null);
+
   const mouseX = useMotionValue(-100);
   const mouseY = useMotionValue(-100);
 
-  const springConfig = { damping: 25, stiffness: 320, mass: 0.4 };
+  const springConfig = { damping: 28, stiffness: 360, mass: 0.35 };
   const ringX = useSpring(mouseX, springConfig);
   const ringY = useSpring(mouseY, springConfig);
 
@@ -22,27 +27,48 @@ export default function CustomCursor() {
     const moveCursor = (e: MouseEvent) => {
       mouseX.set(e.clientX);
       mouseY.set(e.clientY);
-      if (!isVisible) setIsVisible(true);
+
+      if (!isVisibleRef.current) {
+        isVisibleRef.current = true;
+        setIsVisible(true);
+      }
+
+      if (e.target === lastTargetRef.current) return;
+      lastTargetRef.current = e.target;
 
       const target = e.target as HTMLElement | null;
-      if (!target) return;
+      if (!target || typeof target.closest !== "function") return;
 
       const interactive = target.closest(
         "a, button, [role='button'], input, textarea, select, [data-cursor]"
       ) as HTMLElement | null;
 
-      if (interactive) {
-        setIsHovered(true);
-        const label = interactive.getAttribute("data-cursor") || "";
-        setCursorLabel(label);
-      } else {
-        setIsHovered(false);
-        setCursorLabel("");
+      const nextHovered = Boolean(interactive);
+      const nextLabel = interactive?.getAttribute("data-cursor") || "";
+
+      if (nextHovered !== isHoveredRef.current) {
+        isHoveredRef.current = nextHovered;
+        setIsHovered(nextHovered);
+      }
+      if (nextLabel !== cursorLabelRef.current) {
+        cursorLabelRef.current = nextLabel;
+        setCursorLabel(nextLabel);
       }
     };
 
-    const handleMouseLeave = () => setIsVisible(false);
-    const handleMouseEnter = () => setIsVisible(true);
+    const handleMouseLeave = () => {
+      if (isVisibleRef.current) {
+        isVisibleRef.current = false;
+        setIsVisible(false);
+      }
+    };
+
+    const handleMouseEnter = () => {
+      if (!isVisibleRef.current) {
+        isVisibleRef.current = true;
+        setIsVisible(true);
+      }
+    };
 
     window.addEventListener("mousemove", moveCursor, { passive: true });
     document.addEventListener("mouseleave", handleMouseLeave);
@@ -53,13 +79,15 @@ export default function CustomCursor() {
       document.removeEventListener("mouseleave", handleMouseLeave);
       document.removeEventListener("mouseenter", handleMouseEnter);
     };
-  }, [isVisible, mouseX, mouseY]);
+  }, [mouseX, mouseY]);
 
   if (!isVisible) return null;
 
+  const ringScale = cursorLabel ? 2.45 : isHovered ? 1.58 : 1;
+
   return (
     <div className="hidden lg:block pointer-events-none fixed inset-0 z-[90] overflow-hidden">
-      {/* Outer Spring Ring */}
+      {/* Outer Spring Ring (GPU-only transform scaling, no backdrop-blur) */}
       <motion.div
         style={{
           x: ringX,
@@ -68,8 +96,7 @@ export default function CustomCursor() {
           translateY: "-50%",
         }}
         animate={{
-          width: cursorLabel ? 84 : isHovered ? 54 : 34,
-          height: cursorLabel ? 84 : isHovered ? 54 : 34,
+          scale: ringScale,
           backgroundColor: cursorLabel
             ? "rgba(200, 167, 107, 0.92)"
             : isHovered
@@ -79,11 +106,14 @@ export default function CustomCursor() {
             ? "rgba(223, 191, 136, 0.9)"
             : "rgba(200, 167, 107, 0.45)",
         }}
-        transition={{ type: "spring", stiffness: 300, damping: 24 }}
-        className="fixed top-0 left-0 rounded-full border flex items-center justify-center backdrop-blur-[1px]"
+        transition={{ type: "spring", stiffness: 320, damping: 26 }}
+        className="fixed top-0 left-0 w-[34px] h-[34px] rounded-full border flex items-center justify-center will-change-transform"
       >
         {cursorLabel && (
-          <span className="font-sans text-[9px] font-bold uppercase tracking-[0.2em] text-obsidian">
+          <span
+            style={{ transform: `scale(${1 / ringScale})` }}
+            className="font-sans text-[9px] font-bold uppercase tracking-[0.2em] text-obsidian whitespace-nowrap"
+          >
             {cursorLabel}
           </span>
         )}
@@ -100,7 +130,7 @@ export default function CustomCursor() {
         animate={{
           scale: cursorLabel ? 0 : isHovered ? 0.5 : 1,
         }}
-        className="fixed top-0 left-0 w-2 h-2 rounded-full bg-gold shadow-[0_0_10px_#C8A76B]"
+        className="fixed top-0 left-0 w-2 h-2 rounded-full bg-gold shadow-[0_0_8px_#C8A76B] will-change-transform"
       />
     </div>
   );
