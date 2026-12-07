@@ -108,7 +108,7 @@ export default function EditorialMenu({ isOpen, onClose }: EditorialMenuProps) {
           </div>
 
           {/* Top Bar: Bright Logo Crest on Left with Spin Animation, Close Button "X" on Right */}
-          <header className="relative z-30 px-6 sm:px-12 pt-5 sm:pt-7 flex items-center justify-between">
+          <header className="relative z-30 shrink-0 px-6 sm:px-12 pt-3.5 sm:pt-7 flex items-center justify-between">
             <Link
               href="/"
               onClick={onClose}
@@ -125,7 +125,7 @@ export default function EditorialMenu({ isOpen, onClose }: EditorialMenuProps) {
                 animate={{ rotate: 0, scale: 1, opacity: 1 }}
                 whileHover={{ rotate: 360, scale: 1.08 }}
                 transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-                className="relative w-24 h-24 sm:w-32 sm:h-32 md:w-36 md:h-36 p-1.5"
+                className="relative w-16 h-16 sm:w-28 sm:h-28 md:w-32 md:h-32 p-1.5"
               >
                 <Image
                   src="/images/logo-bright.png"
@@ -188,7 +188,7 @@ export default function EditorialMenu({ isOpen, onClose }: EditorialMenuProps) {
                 </motion.div>
 
                 {/* Numbered Navigation Links (01 to 08) */}
-                <nav className="relative z-10 space-y-2.5 sm:space-y-3 md:space-y-3.5">
+                <nav className="relative z-10 space-y-1.5 sm:space-y-3 md:space-y-3.5">
                   {links.map((link, idx) => {
                     const isActive = pathname === link.href;
                     const isHovered = hoveredIndex === idx;
@@ -198,10 +198,10 @@ export default function EditorialMenu({ isOpen, onClose }: EditorialMenuProps) {
 
                     const itemContent = (
                       <div className="inline-flex flex-col">
-                        <div className="flex items-baseline gap-6 sm:gap-9 group">
+                        <div className="flex items-baseline gap-5 sm:gap-9 group">
                           {/* Number 01 - 08 */}
                           <span
-                            className={`font-sans text-xs sm:text-sm tracking-[0.2em] transition-colors duration-300 ${
+                            className={`font-sans text-[11px] sm:text-sm tracking-[0.2em] transition-colors duration-300 ${
                               isSelected ? "text-ivory-light font-medium" : "text-ivory/50"
                             }`}
                           >
@@ -210,7 +210,7 @@ export default function EditorialMenu({ isOpen, onClose }: EditorialMenuProps) {
 
                           {/* Page Title */}
                           <span
-                            className={`font-sans text-base sm:text-lg md:text-[21px] tracking-[0.25em] uppercase transition-all duration-300 ${
+                            className={`font-sans text-sm sm:text-lg md:text-[21px] tracking-[0.22em] sm:tracking-[0.25em] uppercase transition-all duration-300 ${
                               isSelected
                                 ? "text-white font-medium"
                                 : "text-ivory/65 hover:text-white font-light"
@@ -297,8 +297,8 @@ export default function EditorialMenu({ isOpen, onClose }: EditorialMenuProps) {
             </div>
           </motion.div>
 
-          {/* Bottom Bar: Live CMS-Managed Social Buttons on Right */}
-          <footer className="relative z-30 px-6 sm:px-14 pb-6 sm:pb-9 flex items-center justify-end">
+          {/* Bottom Bar: Live CMS-Managed Social Buttons */}
+          <footer className="relative z-30 shrink-0 px-6 sm:px-14 pt-4 pb-6 sm:pb-9 flex items-center justify-center sm:justify-end">
             <motion.div
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
