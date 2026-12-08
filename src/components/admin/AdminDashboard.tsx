@@ -572,7 +572,7 @@ export default function AdminDashboard() {
 
   if (checkingAuth) {
     return (
-      <div className="min-h-screen bg-[#FAF9F6] flex items-center justify-center text-[#1B6B44]">
+      <div className="min-h-screen bg-[#0B0B0A] flex items-center justify-center text-gold">
         <Loader2 className="w-7 h-7 animate-spin" />
       </div>
     );
@@ -580,10 +580,10 @@ export default function AdminDashboard() {
 
   if (!authenticated) {
     return (
-      <div className="min-h-screen bg-[#FAF9F6] flex flex-col">
-        <div className="h-14 bg-[#1B6B44] px-6 flex items-center justify-between text-white">
+      <div className="min-h-screen bg-[#0B0B0A] flex flex-col">
+        <div className="h-14 bg-[#141413] border-b border-white/10 px-6 flex items-center justify-between text-white">
           <div className="flex items-center gap-3">
-            <div className="relative w-8 h-8 rounded-full bg-[#141413] p-0.5 overflow-hidden">
+            <div className="relative w-8 h-8 rounded-full bg-black p-0.5 border border-gold/50 overflow-hidden">
               <Image
                 src="/images/logo-bright.png"
                 alt="Chef Anand Admin"
@@ -592,13 +592,13 @@ export default function AdminDashboard() {
                 className="object-contain"
               />
             </div>
-            <span className="font-sans text-sm font-semibold tracking-wide">
+            <span className="font-sans text-sm font-semibold tracking-wide text-gold">
               CHEF ANAND ADMIN — Content Manager
             </span>
           </div>
           <Link
             href="/"
-            className="text-xs text-white/85 hover:text-white inline-flex items-center gap-1.5"
+            className="text-xs text-white/75 hover:text-gold inline-flex items-center gap-1.5 transition-colors"
           >
             <span>Back to Website</span>
             <ExternalLink className="w-3.5 h-3.5" />
@@ -608,22 +608,22 @@ export default function AdminDashboard() {
         <div className="flex-1 flex items-center justify-center px-4 py-12">
           <form
             onSubmit={handleLogin}
-            className="w-full max-w-md p-8 rounded-2xl bg-white border border-[#E6E2D8] shadow-[0_10px_35px_rgba(0,0,0,0.06)] space-y-6"
+            className="w-full max-w-md p-8 rounded-3xl bg-[#141413] border border-white/10 shadow-2xl space-y-6"
           >
             <div className="text-center space-y-2">
-              <div className="w-12 h-12 rounded-2xl bg-[#1B6B44]/10 border border-[#1B6B44]/25 flex items-center justify-center text-[#1B6B44] mx-auto">
+              <div className="w-12 h-12 rounded-2xl bg-gold/15 border border-gold/40 flex items-center justify-center text-gold mx-auto">
                 <Lock className="w-5 h-5" />
               </div>
-              <h1 className="font-sans text-2xl font-bold text-[#1F2421]">
-                Admin Sign In
+              <h1 className="font-serif text-3xl text-white tracking-wide">
+                Website Admin CMS
               </h1>
-              <p className="text-xs text-[#6B746E]">
+              <p className="text-xs text-white/60">
                 Manage Chef Anand Kumar website content, media, and enquiries
               </p>
             </div>
 
             {loginError && (
-              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-center gap-2">
+              <div className="p-3 rounded-xl bg-red-500/15 border border-red-500/30 text-xs text-red-300 flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{loginError}</span>
               </div>
@@ -631,7 +631,7 @@ export default function AdminDashboard() {
 
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#3C443F] mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-gold mb-1.5">
                   Username
                 </label>
                 <input
@@ -639,12 +639,12 @@ export default function AdminDashboard() {
                   required
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="w-full rounded-xl bg-white border border-[#DCD8CE] px-4 py-2.5 text-sm text-[#1F2421] focus:border-[#1B6B44] focus:outline-none focus:ring-2 focus:ring-[#1B6B44]/15"
+                  className="w-full rounded-xl bg-black/50 border border-white/15 px-4 py-2.5 text-sm text-white focus:border-gold focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#3C443F] mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-gold mb-1.5">
                   Password
                 </label>
                 <input
@@ -652,7 +652,7 @@ export default function AdminDashboard() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-xl bg-white border border-[#DCD8CE] px-4 py-2.5 text-sm text-[#1F2421] focus:border-[#1B6B44] focus:outline-none focus:ring-2 focus:ring-[#1B6B44]/15"
+                  className="w-full rounded-xl bg-black/50 border border-white/15 px-4 py-2.5 text-sm text-white focus:border-gold focus:outline-none"
                 />
               </div>
             </div>
@@ -660,7 +660,7 @@ export default function AdminDashboard() {
             <button
               type="submit"
               disabled={loggingIn}
-              className="w-full py-3 rounded-xl bg-[#1B6B44] hover:bg-[#155636] text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              className="w-full py-3 rounded-xl bg-gold hover:bg-[#d8b779] text-[#0B0B0A] font-semibold text-sm uppercase tracking-widest transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
             >
               {loggingIn ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
               <span>{loggingIn ? "Signing In..." : "Sign In"}</span>
@@ -794,11 +794,11 @@ export default function AdminDashboard() {
   ];
 
   const renderSidebarContent = () => (
-    <div className="flex flex-col h-full bg-[#F3F1EC] text-[#2D3430] border-r border-[#E6E2D8]">
+    <div className="flex flex-col h-full bg-[#111110] text-white/85 border-r border-white/10">
       {/* Brand Header */}
-      <div className="h-14 px-4 flex items-center justify-between border-b border-[#E6E2D8] shrink-0">
+      <div className="h-14 px-4 flex items-center justify-between border-b border-white/10 shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="relative w-9 h-9 rounded-full bg-[#141413] p-0.5 border border-[#C8A76B]/60 shrink-0 overflow-hidden">
+          <div className="relative w-9 h-9 rounded-full bg-black p-0.5 border border-gold/60 shrink-0 overflow-hidden">
             <Image
               src="/images/logo-bright.png"
               alt="Chef Anand Logo"
@@ -808,16 +808,16 @@ export default function AdminDashboard() {
             />
           </div>
           <div className="min-w-0 leading-tight">
-            <p className="text-xs font-bold text-[#1F2421] tracking-wide truncate">
+            <p className="text-xs font-bold text-gold tracking-wider truncate">
               CHEF ANAND ADMIN
             </p>
-            <p className="text-[11px] text-[#6B746E] truncate">Content Manager</p>
+            <p className="text-[11px] text-white/55 truncate">Content Manager</p>
           </div>
         </div>
         <button
           type="button"
           onClick={() => setMobileSidebarOpen(false)}
-          className="lg:hidden p-1.5 rounded-lg text-[#525B55] hover:bg-black/5 cursor-pointer"
+          className="lg:hidden p-1.5 rounded-lg text-white/60 hover:bg-white/10 cursor-pointer"
           aria-label="Close sidebar"
         >
           <X className="w-4 h-4" />
@@ -832,8 +832,8 @@ export default function AdminDashboard() {
           onClick={() => navigateTo("dashboard")}
           className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors cursor-pointer ${
             pageMode === "dashboard"
-              ? "bg-[#1B6B44]/12 text-[#1B6B44] font-semibold"
-              : "text-[#3C443F] hover:bg-black/5"
+              ? "bg-gold text-[#0B0B0A] font-semibold"
+              : "text-white/75 hover:bg-white/5 hover:text-white"
           }`}
         >
           <LayoutDashboard className="w-4 h-4 shrink-0" />
@@ -846,15 +846,21 @@ export default function AdminDashboard() {
           onClick={() => navigateTo("inquiries")}
           className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors cursor-pointer ${
             pageMode === "inquiries"
-              ? "bg-[#1B6B44]/12 text-[#1B6B44] font-semibold"
-              : "text-[#3C443F] hover:bg-black/5"
+              ? "bg-gold text-[#0B0B0A] font-semibold"
+              : "text-white/75 hover:bg-white/5 hover:text-white"
           }`}
         >
           <span className="flex items-center gap-2.5">
             <Inbox className="w-4 h-4 shrink-0" />
             <span>Enquiries</span>
           </span>
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#1B6B44]/12 text-[#1B6B44]">
+          <span
+            className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+              pageMode === "inquiries"
+                ? "bg-black/20 text-[#0B0B0A]"
+                : "bg-gold/15 text-gold"
+            }`}
+          >
             {inquiries.length}
           </span>
         </button>
@@ -872,8 +878,8 @@ export default function AdminDashboard() {
                 onClick={() => toggleGroup(group.key)}
                 className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors cursor-pointer ${
                   isGroupActive
-                    ? "bg-[#1B6B44]/10 text-[#1B6B44] font-semibold"
-                    : "text-[#3C443F] hover:bg-black/5"
+                    ? "bg-gold/15 text-gold font-semibold"
+                    : "text-white/75 hover:bg-white/5 hover:text-white"
                 }`}
               >
                 <span className="flex items-center gap-2.5 min-w-0">
@@ -888,7 +894,7 @@ export default function AdminDashboard() {
               </button>
 
               {isOpen && (
-                <div className="ml-4 pl-2.5 border-l border-[#DDD8CC] space-y-0.5 py-0.5">
+                <div className="ml-4 pl-2.5 border-l border-white/10 space-y-0.5 py-0.5">
                   {group.subTabs.map((sub) => {
                     const SubIcon = sub.icon;
                     const isSubActive = isGroupActive && group.activeSub === sub.id;
@@ -899,8 +905,8 @@ export default function AdminDashboard() {
                         onClick={() => navigateTo(group.key, sub.id)}
                         className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs transition-colors cursor-pointer text-left ${
                           isSubActive
-                            ? "bg-[#1B6B44]/12 text-[#1B6B44] font-semibold"
-                            : "text-[#525B55] hover:bg-black/5 hover:text-[#1F2421]"
+                            ? "bg-gold text-[#0B0B0A] font-semibold"
+                            : "text-white/65 hover:bg-white/5 hover:text-white"
                         }`}
                       >
                         <SubIcon className="w-3.5 h-3.5 shrink-0" />
@@ -920,37 +926,43 @@ export default function AdminDashboard() {
           onClick={() => navigateTo("social")}
           className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors cursor-pointer ${
             pageMode === "social"
-              ? "bg-[#1B6B44]/12 text-[#1B6B44] font-semibold"
-              : "text-[#3C443F] hover:bg-black/5"
+              ? "bg-gold text-[#0B0B0A] font-semibold"
+              : "text-white/75 hover:bg-white/5 hover:text-white"
           }`}
         >
           <span className="flex items-center gap-2.5">
             <Share2 className="w-4 h-4 shrink-0" />
             <span>Social Media</span>
           </span>
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-black/5 text-[#525B55]">
+          <span
+            className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+              pageMode === "social"
+                ? "bg-black/20 text-[#0B0B0A]"
+                : "bg-white/10 text-white/70"
+            }`}
+          >
             {enabledSocialCount}
           </span>
         </button>
       </nav>
 
       {/* Bottom Profile & Logout Card */}
-      <div className="p-3 border-t border-[#E6E2D8] shrink-0">
-        <div className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-white border border-[#E6E2D8]">
+      <div className="p-3 border-t border-white/10 shrink-0">
+        <div className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-[#181816] border border-white/10">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-full bg-[#1B6B44] text-white flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-full bg-gold text-[#0B0B0A] flex items-center justify-center shrink-0">
               <User className="w-4 h-4" />
             </div>
             <div className="min-w-0 leading-tight">
-              <p className="text-xs font-semibold text-[#1F2421] truncate">Site Admin</p>
-              <p className="text-[10px] text-[#6B746E] truncate">anand_hotel@yahoo.com</p>
+              <p className="text-xs font-semibold text-white truncate">Site Admin</p>
+              <p className="text-[10px] text-white/55 truncate">anand_hotel@yahoo.com</p>
             </div>
           </div>
           <button
             type="button"
             onClick={handleLogout}
             title="Sign out"
-            className="p-1.5 rounded-lg text-[#525B55] hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer shrink-0"
+            className="p-1.5 rounded-lg text-white/60 hover:text-red-300 hover:bg-red-500/15 transition-colors cursor-pointer shrink-0"
           >
             <LogOut className="w-4 h-4" />
           </button>
@@ -960,7 +972,7 @@ export default function AdminDashboard() {
   );
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#1F2421] flex">
+    <div className="min-h-screen bg-[#0B0B0A] text-white flex">
       {/* Desktop Collapsible Sidebar */}
       <aside
         className={`hidden lg:block shrink-0 transition-all duration-200 ${
@@ -979,7 +991,7 @@ export default function AdminDashboard() {
             {renderSidebarContent()}
           </div>
           <div
-            className="flex-1 bg-black/40 backdrop-blur-[1px]"
+            className="flex-1 bg-black/65 backdrop-blur-[2px]"
             onClick={() => setMobileSidebarOpen(false)}
           />
         </div>
@@ -987,8 +999,8 @@ export default function AdminDashboard() {
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top Green Accent Header Bar */}
-        <header className="sticky top-0 z-20 h-14 bg-[#1B6B44] text-white px-4 sm:px-6 flex items-center justify-between gap-3 shadow-sm">
+        {/* Top Obsidian & Gold Header Bar */}
+        <header className="sticky top-0 z-20 h-14 bg-[#141413] border-b border-gold/25 text-white px-4 sm:px-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -999,22 +1011,22 @@ export default function AdminDashboard() {
                   setSidebarOpen((v) => !v);
                 }
               }}
-              className="p-1.5 rounded-lg hover:bg-white/15 transition-colors cursor-pointer shrink-0"
+              className="p-1.5 rounded-lg text-gold hover:bg-white/10 transition-colors cursor-pointer shrink-0"
               aria-label="Toggle sidebar"
             >
               <PanelLeft className="w-4 h-4" />
             </button>
-            <span className="text-sm font-medium tracking-wide truncate">
+            <span className="text-sm font-medium tracking-wide text-white truncate">
               {breadcrumb}
             </span>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             <span
-              className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium ${
+              className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border ${
                 dbConnected
-                  ? "bg-white/15 text-white"
-                  : "bg-amber-400/20 text-amber-100"
+                  ? "bg-emerald-500/15 border-emerald-500/35 text-emerald-300"
+                  : "bg-amber-500/15 border-amber-500/35 text-amber-300"
               }`}
             >
               <Database className="w-3 h-3" />
@@ -1024,7 +1036,7 @@ export default function AdminDashboard() {
             <Link
               href={previewHref}
               target="_blank"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-medium text-white transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-medium text-white transition-colors"
             >
               <span className="hidden sm:inline">View Site</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -1035,7 +1047,7 @@ export default function AdminDashboard() {
                 type="button"
                 onClick={handleSave}
                 disabled={saving}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white hover:bg-[#F3F1EC] text-[#1B6B44] text-xs font-bold transition-colors cursor-pointer disabled:opacity-60 shadow-sm"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-gold hover:bg-[#d8b779] text-[#0B0B0A] text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-60"
               >
                 {saving ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1055,8 +1067,8 @@ export default function AdminDashboard() {
             <div
               className={`p-3.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-2.5 ${
                 statusBanner.type === "success"
-                  ? "bg-emerald-50 border-emerald-200 text-emerald-800"
-                  : "bg-red-50 border-red-200 text-red-700"
+                  ? "bg-emerald-500/15 border-emerald-500/35 text-emerald-200"
+                  : "bg-red-500/15 border-red-500/35 text-red-200"
               }`}
             >
               <div className="flex items-center gap-2">
@@ -1070,7 +1082,7 @@ export default function AdminDashboard() {
               <button
                 type="button"
                 onClick={() => setStatusBanner(null)}
-                className="p-1 rounded hover:bg-black/5 cursor-pointer"
+                className="p-1 rounded hover:bg-white/10 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -1078,17 +1090,17 @@ export default function AdminDashboard() {
           )}
 
           {loadingData ? (
-            <div className="py-24 flex items-center justify-center text-[#1B6B44]">
+            <div className="py-24 flex items-center justify-center text-gold">
               <Loader2 className="w-7 h-7 animate-spin" />
             </div>
           ) : pageMode === "dashboard" ? (
-            /* DASHBOARD OVERVIEW (Matching Reference Screenshot 1) */
+            /* DASHBOARD OVERVIEW (Obsidian & Gold) */
             <div className="space-y-7">
               <div>
-                <h1 className="text-2xl sm:text-3xl font-bold text-[#1F2421] tracking-tight">
+                <h1 className="font-serif text-3xl sm:text-4xl text-white tracking-wide">
                   Dashboard
                 </h1>
-                <p className="text-sm text-[#6B746E] mt-1">
+                <p className="text-sm text-white/60 mt-1">
                   Overview of your website content and enquiries.
                 </p>
               </div>
@@ -1101,7 +1113,7 @@ export default function AdminDashboard() {
                     title: "Total Blog Posts",
                     sub: "articles in the system",
                     icon: FileText,
-                    tint: "bg-emerald-50 text-[#1B6B44]",
+                    tint: "bg-gold/15 text-gold border border-gold/25",
                     onClick: () => navigateTo("blog", "blogPosts"),
                   },
                   {
@@ -1109,7 +1121,7 @@ export default function AdminDashboard() {
                     title: "Published Blogs",
                     sub: "live on the website",
                     icon: FileCheck2,
-                    tint: "bg-amber-50 text-amber-600",
+                    tint: "bg-emerald-500/15 text-emerald-300 border border-emerald-500/25",
                     onClick: () => navigateTo("blog", "blogPosts"),
                   },
                   {
@@ -1117,7 +1129,7 @@ export default function AdminDashboard() {
                     title: "Draft Blogs",
                     sub: "drafts, hidden from site",
                     icon: FilePenLine,
-                    tint: "bg-stone-100 text-stone-600",
+                    tint: "bg-white/10 text-white/75 border border-white/15",
                     onClick: () => navigateTo("blog", "blogPosts"),
                   },
                   {
@@ -1125,7 +1137,7 @@ export default function AdminDashboard() {
                     title: "Gallery Photos",
                     sub: `across ${portfolioData.categories.length} categories`,
                     icon: Images,
-                    tint: "bg-amber-50 text-amber-600",
+                    tint: "bg-gold/15 text-gold border border-gold/25",
                     onClick: () => navigateTo("portfolio", "portfolioImages"),
                   },
                   {
@@ -1133,7 +1145,7 @@ export default function AdminDashboard() {
                     title: "Video Gallery",
                     sub: "videos published",
                     icon: Video,
-                    tint: "bg-indigo-50 text-indigo-600",
+                    tint: "bg-amber-500/15 text-amber-300 border border-amber-500/25",
                     onClick: () => navigateTo("videos", "videosList"),
                   },
                   {
@@ -1141,7 +1153,7 @@ export default function AdminDashboard() {
                     title: "Recipes",
                     sub: recipesData.comingSoonMode ? "coming soon mode" : "live recipe cards",
                     icon: UtensilsCrossed,
-                    tint: "bg-emerald-50 text-[#1B6B44]",
+                    tint: "bg-gold/15 text-gold border border-gold/25",
                     onClick: () => navigateTo("recipes", "recipesList"),
                   },
                   {
@@ -1149,7 +1161,7 @@ export default function AdminDashboard() {
                     title: "Contact Enquiries",
                     sub: "from contact & homepage",
                     icon: Inbox,
-                    tint: "bg-emerald-50 text-[#1B6B44]",
+                    tint: "bg-emerald-500/15 text-emerald-300 border border-emerald-500/25",
                     onClick: () => navigateTo("inquiries"),
                   },
                   {
@@ -1157,7 +1169,7 @@ export default function AdminDashboard() {
                     title: "Hero Banners",
                     sub: "homepage slider slides",
                     icon: LayoutGrid,
-                    tint: "bg-rose-50 text-rose-600",
+                    tint: "bg-gold/15 text-gold border border-gold/25",
                     onClick: () => navigateTo("homepage", "hero"),
                   },
                   {
@@ -1165,7 +1177,7 @@ export default function AdminDashboard() {
                     title: "Social Links",
                     sub: "menu & footer icons",
                     icon: Share2,
-                    tint: "bg-teal-50 text-teal-600",
+                    tint: "bg-amber-500/15 text-amber-300 border border-amber-500/25",
                     onClick: () => navigateTo("social"),
                   },
                   {
@@ -1173,7 +1185,7 @@ export default function AdminDashboard() {
                     title: "Career Roles",
                     sub: "timeline milestones",
                     icon: Award,
-                    tint: "bg-stone-100 text-stone-700",
+                    tint: "bg-gold/15 text-gold border border-gold/25",
                     onClick: () => navigateTo("about", "aboutTimeline"),
                   },
                 ].map((stat) => {
@@ -1183,7 +1195,7 @@ export default function AdminDashboard() {
                       key={stat.title}
                       type="button"
                       onClick={stat.onClick}
-                      className="text-left p-5 rounded-2xl bg-white border border-[#E6E2D8] hover:border-[#1B6B44]/40 hover:shadow-[0_6px_22px_rgba(27,107,68,0.08)] transition-all duration-200 cursor-pointer flex flex-col justify-between gap-4"
+                      className="text-left p-5 rounded-2xl bg-[#141413] border border-white/10 hover:border-gold/50 hover:bg-[#191917] transition-all duration-200 cursor-pointer flex flex-col justify-between gap-4"
                     >
                       <div
                         className={`w-9 h-9 rounded-xl flex items-center justify-center ${stat.tint}`}
@@ -1191,13 +1203,13 @@ export default function AdminDashboard() {
                         <Icon className="w-4 h-4" />
                       </div>
                       <div>
-                        <p className="text-2xl font-bold text-[#1F2421] leading-none">
+                        <p className="text-2xl font-bold text-white leading-none">
                           {stat.count}
                         </p>
-                        <p className="text-xs font-semibold text-[#1F2421] mt-2">
+                        <p className="text-xs font-semibold text-gold mt-2">
                           {stat.title}
                         </p>
-                        <p className="text-[11px] text-[#7A837D] mt-0.5 leading-snug">
+                        <p className="text-[11px] text-white/55 mt-0.5 leading-snug">
                           {stat.sub}
                         </p>
                       </div>
@@ -1207,10 +1219,10 @@ export default function AdminDashboard() {
               </div>
 
               {/* Quick Actions Card */}
-              <div className="p-6 rounded-2xl bg-white border border-[#E6E2D8] space-y-4">
+              <div className="p-6 rounded-2xl bg-[#141413] border border-white/10 space-y-4">
                 <div>
-                  <h2 className="text-base font-bold text-[#1F2421]">Quick actions</h2>
-                  <p className="text-xs text-[#6B746E] mt-0.5">
+                  <h2 className="font-serif text-xl text-white">Quick Actions</h2>
+                  <p className="text-xs text-white/60 mt-0.5">
                     Jump straight into adding or updating website content.
                   </p>
                 </div>
@@ -1249,7 +1261,7 @@ export default function AdminDashboard() {
                       key={act.label}
                       type="button"
                       onClick={act.onClick}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#DCD8CE] bg-[#FAF9F6] hover:bg-[#1B6B44] hover:border-[#1B6B44] hover:text-white text-xs font-medium text-[#2D3430] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-white/15 bg-white/5 hover:bg-gold hover:border-gold hover:text-[#0B0B0A] text-xs font-medium text-white/85 transition-colors cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>{act.label}</span>
@@ -1259,14 +1271,14 @@ export default function AdminDashboard() {
               </div>
             </div>
           ) : (
-            /* EDITOR WORKSPACE VIEW (Matching Reference Screenshots 2 & 3) */
+            /* EDITOR WORKSPACE VIEW (Obsidian & Gold) */
             <div className="space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h1 className="text-2xl font-bold text-[#1F2421] tracking-tight">
+                  <h1 className="font-serif text-2xl sm:text-3xl text-white tracking-wide">
                     {activeSubLabel || activePageLabel}
                   </h1>
-                  <p className="text-xs sm:text-sm text-[#6B746E] mt-0.5">
+                  <p className="text-xs sm:text-sm text-white/60 mt-0.5">
                     {pageMode === "inquiries"
                       ? `${inquiries.length} submitted enquiries from your website.`
                       : `Manage ${activePageLabel.toLowerCase()} content and publish live updates.`}
@@ -1279,7 +1291,7 @@ export default function AdminDashboard() {
                       type="button"
                       onClick={handleReset}
                       disabled={resetting}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#DCD8CE] bg-white hover:bg-[#F3F1EC] text-xs font-semibold text-[#3C443F] transition-colors cursor-pointer disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-medium text-white/80 transition-colors cursor-pointer disabled:opacity-50"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       <span>{resetting ? "Resetting..." : "Reset Defaults"}</span>
@@ -1289,7 +1301,7 @@ export default function AdminDashboard() {
                       type="button"
                       onClick={handleSave}
                       disabled={saving}
-                      className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#1B6B44] hover:bg-[#155636] text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60 shadow-sm"
+                      className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-gold hover:bg-[#d8b779] text-[#0B0B0A] text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-60"
                     >
                       {saving ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -1302,7 +1314,7 @@ export default function AdminDashboard() {
                 )}
               </div>
 
-              <section className="p-5 sm:p-6 rounded-2xl bg-white border border-[#E6E2D8] shadow-[0_1px_4px_rgba(0,0,0,0.03)] admin-editor-surface">
+              <section className="p-5 sm:p-6 rounded-2xl bg-[#141413] border border-white/10">
                 {pageMode === "inquiries" ? (
                   <InquiriesViewer inquiries={inquiries} />
                 ) : pageMode === "social" ? (
