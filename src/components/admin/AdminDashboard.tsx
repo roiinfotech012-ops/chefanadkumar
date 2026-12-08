@@ -114,6 +114,16 @@ import {
   ContactPageHeaderAndDetailsEditor,
 } from "./ContactPageEditors";
 import { SocialMediaEditor } from "./SocialEditors";
+import {
+  FeaturedVideoAddForm,
+  ForkTheoryAddCardForm,
+  HeroAddSlideForm,
+  IntroAddPortraitForm,
+  LatestWorkAddForm,
+  PlateAddSlideForm,
+  TimelineAddMilestoneForm,
+  WorksMarqueeAddForm,
+} from "./SectionAddForms";
 
 type PageMode =
   | "dashboard"
@@ -128,17 +138,29 @@ type PageMode =
   | "inquiries";
 
 type HomeSectionTab =
+  | "heroAdd"
   | "hero"
+  | "introAdd"
   | "intro"
   | "categories"
+  | "latestWorkAdd"
   | "latestWork"
+  | "plateShowcaseAdd"
   | "plateShowcase"
+  | "featuredVideosAdd"
   | "featuredVideos"
+  | "worksMarqueeAdd"
   | "worksMarquee"
+  | "forkTheoryAdd"
   | "forkTheory"
   | "enquiry";
 
-type AboutSectionTab = "aboutHero" | "aboutBio" | "aboutTimeline" | "aboutPhilosophy";
+type AboutSectionTab =
+  | "aboutHero"
+  | "aboutBio"
+  | "aboutTimelineAdd"
+  | "aboutTimeline"
+  | "aboutPhilosophy";
 type PortfolioSectionTab = "portfolioAdd" | "portfolioImages" | "portfolioCategories" | "portfolioHeader";
 type RecipesSectionTab = "recipesAdd" | "recipesList" | "recipesSettings";
 type VideosSectionTab = "videosAdd" | "videosList" | "videosHeader";
@@ -146,30 +168,97 @@ type BlogSectionTab = "blogAdd" | "blogPosts" | "blogHeader";
 type ContactSectionTab = "contactDetails" | "contactForm";
 type SocialSectionTab = "socialAdd" | "socialList";
 
-const HOME_TABS: {
-  id: HomeSectionTab;
+interface SidebarSubItem {
+  id: string;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
-}[] = [
-  { id: "hero", label: "Hero Banner Slides", icon: LayoutGrid },
-  { id: "intro", label: "About Me & Portraits", icon: User },
+  children?: {
+    id: string;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }[];
+}
+
+const HOME_TABS: SidebarSubItem[] = [
+  {
+    id: "hero",
+    label: "Hero Banner Slides",
+    icon: LayoutGrid,
+    children: [
+      { id: "heroAdd", label: "Add New Slide", icon: Plus },
+      { id: "hero", label: "View Existing Slides", icon: LayoutGrid },
+    ],
+  },
+  {
+    id: "intro",
+    label: "About Me & Portraits",
+    icon: User,
+    children: [
+      { id: "introAdd", label: "Add New Portrait", icon: Plus },
+      { id: "intro", label: "View Existing & Text", icon: User },
+    ],
+  },
   { id: "categories", label: "4-Category Showcase", icon: Sparkles },
-  { id: "latestWork", label: "Latest Work Coverflow", icon: Layers },
-  { id: "plateShowcase", label: "Signature Plate Slider", icon: Disc },
-  { id: "featuredVideos", label: "Story in Motion Videos", icon: Video },
-  { id: "worksMarquee", label: "Works 4-Col Gallery", icon: Images },
-  { id: "forkTheory", label: "Prowess / ForkTheory", icon: Briefcase },
+  {
+    id: "latestWork",
+    label: "Latest Work Coverflow",
+    icon: Layers,
+    children: [
+      { id: "latestWorkAdd", label: "Add New Work", icon: Plus },
+      { id: "latestWork", label: "View Existing Works", icon: Layers },
+    ],
+  },
+  {
+    id: "plateShowcase",
+    label: "Signature Plate Slider",
+    icon: Disc,
+    children: [
+      { id: "plateShowcaseAdd", label: "Add New Plate", icon: Plus },
+      { id: "plateShowcase", label: "View Existing Plates", icon: Disc },
+    ],
+  },
+  {
+    id: "featuredVideos",
+    label: "Story in Motion Videos",
+    icon: Video,
+    children: [
+      { id: "featuredVideosAdd", label: "Add New Video", icon: Plus },
+      { id: "featuredVideos", label: "View Existing Videos", icon: Video },
+    ],
+  },
+  {
+    id: "worksMarquee",
+    label: "Works 4-Col Gallery",
+    icon: Images,
+    children: [
+      { id: "worksMarqueeAdd", label: "Add New Image", icon: Plus },
+      { id: "worksMarquee", label: "View Existing Images", icon: Images },
+    ],
+  },
+  {
+    id: "forkTheory",
+    label: "Prowess / ForkTheory",
+    icon: Briefcase,
+    children: [
+      { id: "forkTheoryAdd", label: "Add New Card", icon: Plus },
+      { id: "forkTheory", label: "View Existing Cards", icon: Briefcase },
+    ],
+  },
   { id: "enquiry", label: "Enquiry & Contact Info", icon: Mail },
 ];
 
-const ABOUT_TABS: {
-  id: AboutSectionTab;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-}[] = [
+const ABOUT_TABS: SidebarSubItem[] = [
   { id: "aboutHero", label: "Editorial Hero & Portrait", icon: User },
   { id: "aboutBio", label: "Biography & Banner", icon: BookOpen },
-  { id: "aboutTimeline", label: "Career Timeline", icon: Clock },
+  {
+    id: "aboutTimeline",
+    label: "Career Timeline",
+    icon: Clock,
+    children: [
+      { id: "aboutTimelineAdd", label: "Add New Milestone", icon: Plus },
+      { id: "aboutTimeline", label: "View Existing Milestones", icon: Clock },
+    ],
+  },
   { id: "aboutPhilosophy", label: "Philosophy & Pillars", icon: Award },
 ];
 
@@ -280,6 +369,14 @@ export default function AdminDashboard() {
     type: "success" | "error";
     text: string;
   } | null>(null);
+
+  const [expandedSubGroups, setExpandedSubGroups] = useState<Record<string, boolean>>({
+    "homepage:hero": true,
+  });
+
+  const toggleSubGroup = (key: string) => {
+    setExpandedSubGroups((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
 
   const toggleGroup = (key: string) => {
     setExpandedGroups((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -726,11 +823,22 @@ export default function AdminDashboard() {
       ? "Enquiries"
       : "Homepage";
 
+  const findSubLabel = (tabs: SidebarSubItem[], activeId: string): string | undefined => {
+    for (const tab of tabs) {
+      if (tab.children) {
+        const match = tab.children.find((c) => c.id === activeId);
+        if (match) return `${tab.label} — ${match.label}`;
+      }
+      if (tab.id === activeId) return tab.label;
+    }
+    return undefined;
+  };
+
   const activeSubLabel =
     pageMode === "homepage"
-      ? HOME_TABS.find((t) => t.id === homeTab)?.label
+      ? findSubLabel(HOME_TABS, homeTab)
       : pageMode === "about"
-      ? ABOUT_TABS.find((t) => t.id === aboutTab)?.label
+      ? findSubLabel(ABOUT_TABS, aboutTab)
       : pageMode === "portfolio"
       ? PORTFOLIO_TABS.find((t) => t.id === portfolioTab)?.label
       : pageMode === "recipes"
@@ -760,7 +868,7 @@ export default function AdminDashboard() {
     key: PageMode;
     label: string;
     icon: React.ComponentType<{ className?: string }>;
-    subTabs: { id: string; label: string; icon: React.ComponentType<{ className?: string }> }[];
+    subTabs: SidebarSubItem[];
     activeSub: string;
   }[] = [
     {
@@ -925,6 +1033,61 @@ export default function AdminDashboard() {
                 <div className="ml-4 pl-2.5 border-l border-white/10 space-y-0.5 py-0.5">
                   {group.subTabs.map((sub) => {
                     const SubIcon = sub.icon;
+                    if (sub.children && sub.children.length > 0) {
+                      const subKey = `${group.key}:${sub.id}`;
+                      const isSubOpen = Boolean(expandedSubGroups[subKey]);
+                      const hasActiveChild =
+                        isGroupActive && sub.children.some((c) => c.id === group.activeSub);
+                      return (
+                        <div key={sub.id} className="space-y-0.5">
+                          <button
+                            type="button"
+                            onClick={() => toggleSubGroup(subKey)}
+                            className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs transition-colors cursor-pointer text-left ${
+                              hasActiveChild
+                                ? "bg-gold/15 text-gold font-semibold"
+                                : "text-white/70 hover:bg-white/5 hover:text-white"
+                            }`}
+                          >
+                            <span className="flex items-center gap-2 min-w-0">
+                              <SubIcon className="w-3.5 h-3.5 shrink-0" />
+                              <span className="truncate">{sub.label}</span>
+                            </span>
+                            {isSubOpen ? (
+                              <ChevronDown className="w-3 h-3 shrink-0 opacity-70" />
+                            ) : (
+                              <ChevronRight className="w-3 h-3 shrink-0 opacity-70" />
+                            )}
+                          </button>
+
+                          {isSubOpen && (
+                            <div className="ml-3.5 pl-2 border-l border-white/10 space-y-0.5 py-0.5">
+                              {sub.children.map((child) => {
+                                const ChildIcon = child.icon;
+                                const isChildActive =
+                                  isGroupActive && group.activeSub === child.id;
+                                return (
+                                  <button
+                                    key={child.id}
+                                    type="button"
+                                    onClick={() => navigateTo(group.key, child.id)}
+                                    className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-[11px] transition-colors cursor-pointer text-left ${
+                                      isChildActive
+                                        ? "bg-gold text-[#0B0B0A] font-semibold"
+                                        : "text-white/60 hover:bg-white/5 hover:text-white"
+                                    }`}
+                                  >
+                                    <ChildIcon className="w-3 h-3 shrink-0" />
+                                    <span className="truncate">{child.label}</span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    }
+
                     const isSubActive = isGroupActive && group.activeSub === sub.id;
                     return (
                       <button
@@ -1335,10 +1498,36 @@ export default function AdminDashboard() {
                   />
                 ) : pageMode === "homepage" ? (
                   <>
+                    {homeTab === "heroAdd" && (
+                      <HeroAddSlideForm
+                        data={homeData.hero}
+                        onChange={(hero) => setHomeData({ ...homeData, hero })}
+                        onAdded={() => {
+                          setHomeTab("hero");
+                          setStatusBanner({
+                            type: "success",
+                            text: 'Banner slide added! Click "Publish Homepage" to save live.',
+                          });
+                        }}
+                      />
+                    )}
                     {homeTab === "hero" && (
                       <HeroEditor
                         data={homeData.hero}
                         onChange={(hero) => setHomeData({ ...homeData, hero })}
+                      />
+                    )}
+                    {homeTab === "introAdd" && (
+                      <IntroAddPortraitForm
+                        data={homeData.intro}
+                        onChange={(intro) => setHomeData({ ...homeData, intro })}
+                        onAdded={() => {
+                          setHomeTab("intro");
+                          setStatusBanner({
+                            type: "success",
+                            text: 'Portrait slide added! Click "Publish Homepage" to save live.',
+                          });
+                        }}
                       />
                     )}
                     {homeTab === "intro" && (
@@ -1355,12 +1544,42 @@ export default function AdminDashboard() {
                         }
                       />
                     )}
+                    {homeTab === "latestWorkAdd" && (
+                      <LatestWorkAddForm
+                        data={homeData.latestWork}
+                        onChange={(latestWork) =>
+                          setHomeData({ ...homeData, latestWork })
+                        }
+                        onAdded={() => {
+                          setHomeTab("latestWork");
+                          setStatusBanner({
+                            type: "success",
+                            text: 'Latest work item added! Click "Publish Homepage" to save live.',
+                          });
+                        }}
+                      />
+                    )}
                     {homeTab === "latestWork" && (
                       <LatestWorkEditor
                         data={homeData.latestWork}
                         onChange={(latestWork) =>
                           setHomeData({ ...homeData, latestWork })
                         }
+                      />
+                    )}
+                    {homeTab === "plateShowcaseAdd" && (
+                      <PlateAddSlideForm
+                        data={homeData.plateShowcase}
+                        onChange={(plateShowcase) =>
+                          setHomeData({ ...homeData, plateShowcase })
+                        }
+                        onAdded={() => {
+                          setHomeTab("plateShowcase");
+                          setStatusBanner({
+                            type: "success",
+                            text: 'Plate slide added! Click "Publish Homepage" to save live.',
+                          });
+                        }}
                       />
                     )}
                     {homeTab === "plateShowcase" && (
@@ -1371,6 +1590,21 @@ export default function AdminDashboard() {
                         }
                       />
                     )}
+                    {homeTab === "featuredVideosAdd" && (
+                      <FeaturedVideoAddForm
+                        data={homeData.featuredVideos}
+                        onChange={(featuredVideos) =>
+                          setHomeData({ ...homeData, featuredVideos })
+                        }
+                        onAdded={() => {
+                          setHomeTab("featuredVideos");
+                          setStatusBanner({
+                            type: "success",
+                            text: 'Featured video added! Click "Publish Homepage" to save live.',
+                          });
+                        }}
+                      />
+                    )}
                     {homeTab === "featuredVideos" && (
                       <FeaturedVideosEditor
                         data={homeData.featuredVideos}
@@ -1379,12 +1613,42 @@ export default function AdminDashboard() {
                         }
                       />
                     )}
+                    {homeTab === "worksMarqueeAdd" && (
+                      <WorksMarqueeAddForm
+                        data={homeData.worksMarquee}
+                        onChange={(worksMarquee) =>
+                          setHomeData({ ...homeData, worksMarquee })
+                        }
+                        onAdded={() => {
+                          setHomeTab("worksMarquee");
+                          setStatusBanner({
+                            type: "success",
+                            text: 'Gallery image added! Click "Publish Homepage" to save live.',
+                          });
+                        }}
+                      />
+                    )}
                     {homeTab === "worksMarquee" && (
                       <WorksMarqueeEditor
                         data={homeData.worksMarquee}
                         onChange={(worksMarquee) =>
                           setHomeData({ ...homeData, worksMarquee })
                         }
+                      />
+                    )}
+                    {homeTab === "forkTheoryAdd" && (
+                      <ForkTheoryAddCardForm
+                        data={homeData.forkTheory}
+                        onChange={(forkTheory) =>
+                          setHomeData({ ...homeData, forkTheory })
+                        }
+                        onAdded={() => {
+                          setHomeTab("forkTheory");
+                          setStatusBanner({
+                            type: "success",
+                            text: 'Prowess card added! Click "Publish Homepage" to save live.',
+                          });
+                        }}
                       />
                     )}
                     {homeTab === "forkTheory" && (
@@ -1416,6 +1680,21 @@ export default function AdminDashboard() {
                         onChange={(biography) =>
                           setAboutData({ ...aboutData, biography })
                         }
+                      />
+                    )}
+                    {aboutTab === "aboutTimelineAdd" && (
+                      <TimelineAddMilestoneForm
+                        data={aboutData.timeline}
+                        onChange={(timeline) =>
+                          setAboutData({ ...aboutData, timeline })
+                        }
+                        onAdded={() => {
+                          setAboutTab("aboutTimeline");
+                          setStatusBanner({
+                            type: "success",
+                            text: 'Career milestone added! Click "Publish About Us" to save live.',
+                          });
+                        }}
                       />
                     )}
                     {aboutTab === "aboutTimeline" && (
