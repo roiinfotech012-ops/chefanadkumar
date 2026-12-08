@@ -266,9 +266,13 @@ export function PortfolioCategoriesEditor({
 export function PortfolioImagesEditor({
   data,
   onChange,
+  viewMode = "all",
+  onAdded,
 }: {
   data: PortfolioPageData;
   onChange: (next: PortfolioPageData) => void;
+  viewMode?: "add" | "list" | "all";
+  onAdded?: () => void;
 }) {
   const [filterCat, setFilterCat] = useState<string>("All");
   const [newSrc, setNewSrc] = useState("");
@@ -292,6 +296,7 @@ export function PortfolioImagesEditor({
     });
     setNewSrc("");
     setNewTitle("");
+    if (onAdded) onAdded();
   };
 
   const filteredItems =
@@ -320,6 +325,7 @@ export function PortfolioImagesEditor({
   return (
     <div className="space-y-6">
       {/* Add New Portfolio Image */}
+      {viewMode !== "list" && (
       <form
         onSubmit={handleAddImage}
         className="p-5 rounded-2xl bg-white/[0.03] border border-gold/25 space-y-4"
@@ -370,7 +376,10 @@ export function PortfolioImagesEditor({
           <span>Add Image to Portfolio</span>
         </button>
       </form>
+      )}
 
+      {viewMode !== "add" && (
+      <>
       {/* Filter Bar */}
       <div className="flex flex-wrap items-center gap-2">
         {["All", ...data.categories].map((cat) => {
@@ -465,6 +474,8 @@ export function PortfolioImagesEditor({
           </div>
         ))}
       </div>
+      </>
+      )}
     </div>
   );
 }

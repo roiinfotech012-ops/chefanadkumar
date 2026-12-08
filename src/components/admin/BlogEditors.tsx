@@ -68,6 +68,160 @@ export function BlogHeaderEditor({
   );
 }
 
+export function BlogAddPostEditor({
+  data,
+  onChange,
+  onAdded,
+}: {
+  data: BlogPageData;
+  onChange: (next: BlogPageData) => void;
+  onAdded?: () => void;
+}) {
+  const today = new Date().toISOString().slice(0, 10);
+  const [title, setTitle] = useState("");
+  const [slug, setSlug] = useState("");
+  const [category, setCategory] = useState("FOOD");
+  const [date, setDate] = useState(today);
+  const [featuredImage, setFeaturedImage] = useState("/images/blog/post-366-featured.jpg");
+  const [excerpt, setExcerpt] = useState("");
+  const [body, setBody] = useState("");
+  const [published, setPublished] = useState(true);
+  const [addedMsg, setAddedMsg] = useState<string | null>(null);
+
+  const handleCreate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) return;
+    const paragraphs = body
+      .split(/\n\s*\n/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const newPost: BlogPostCmsItem = {
+      id: `post-${Date.now()}`,
+      slug: slugifyBlogTitle(slug.trim() || title.trim()),
+      title: title.trim(),
+      date: date || today,
+      category: (category || "FOOD").trim().toUpperCase(),
+      featuredImage: featuredImage.trim() || "/images/blog/post-366-featured.jpg",
+      excerpt: excerpt.trim() || paragraphs[0] || "",
+      paragraphs: paragraphs.length > 0 ? paragraphs : [excerpt.trim() || title.trim()],
+      published,
+    };
+
+    onChange({
+      ...data,
+      posts: [newPost, ...data.posts],
+    });
+    setAddedMsg(`"${newPost.title}" added! Click "Publish Blog" in the top bar to save live.`);
+    setTitle("");
+    setSlug("");
+    setExcerpt("");
+    setBody("");
+    if (onAdded) onAdded();
+  };
+
+  return (
+    <form onSubmit={handleCreate} className="space-y-5">
+      {addedMsg && (
+        <div className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-xs text-emerald-200">
+          {addedMsg}
+        </div>
+      )}
+
+      <ImageField
+        label="Featured Blog Image"
+        value={featuredImage}
+        aspectClass="aspect-video"
+        onChange={setFeaturedImage}
+      />
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label className={labelCls}>Article Title *</label>
+          <input
+            required
+            className={inputCls}
+            value={title}
+            placeholder="e.g. Modern Coastal Gastronomy"
+            onChange={(e) => {
+              setTitle(e.target.value);
+              if (!slug) setSlug(slugifyBlogTitle(e.target.value));
+            }}
+          />
+        </div>
+        <div>
+          <label className={labelCls}>URL Slug (/blog/...)</label>
+          <input
+            className={inputCls}
+            value={slug}
+            placeholder="modern-coastal-gastronomy"
+            onChange={(e) => setSlug(slugifyBlogTitle(e.target.value))}
+          />
+        </div>
+        <div>
+          <label className={labelCls}>Category</label>
+          <input
+            className={inputCls}
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+          />
+        </div>
+        <div>
+          <label className={labelCls}>Publish Date (YYYY-MM-DD)</label>
+          <input
+            type="date"
+            className={inputCls}
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+          />
+        </div>
+      </div>
+
+      <div>
+        <label className={labelCls}>Short Excerpt / Card Summary</label>
+        <textarea
+          rows={2}
+          className={inputCls}
+          value={excerpt}
+          placeholder="Brief summary shown on the blog card..."
+          onChange={(e) => setExcerpt(e.target.value)}
+        />
+      </div>
+
+      <div>
+        <label className={labelCls}>Full Article Body (Separate paragraphs with a blank line)</label>
+        <textarea
+          rows={7}
+          className={inputCls}
+          value={body}
+          placeholder="Write your article paragraphs here..."
+          onChange={(e) => setBody(e.target.value)}
+        />
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-white/10">
+        <label className="inline-flex items-center gap-2 text-xs text-white/80 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={published}
+            onChange={(e) => setPublished(e.target.checked)}
+            className="w-4 h-4 accent-[#C8A76B] cursor-pointer"
+          />
+          <span>Publish immediately (visible on website)</span>
+        </label>
+
+        <button
+          type="submit"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gold hover:bg-[#d8b779] text-[#0B0B0A] text-xs font-bold uppercase tracking-wider cursor-pointer"
+        >
+          <Plus className="w-4 h-4" />
+          <span>Add Blog Post</span>
+        </button>
+      </div>
+    </form>
+  );
+}
+
 export function BlogPostsEditor({
   data,
   onChange,

@@ -52,9 +52,13 @@ const SIZE_OPTIONS: { value: SocialIconSize; label: string }[] = [
 export function SocialMediaEditor({
   data,
   onChange,
+  viewMode = "all",
+  onAdded,
 }: {
   data: SocialMediaData;
   onChange: (next: SocialMediaData) => void;
+  viewMode?: "add" | "list" | "all";
+  onAdded?: () => void;
 }) {
   const [newPlatform, setNewPlatform] = useState<SocialPlatform>("instagram");
   const [newUrl, setNewUrl] = useState("");
@@ -79,6 +83,7 @@ export function SocialMediaEditor({
       links: [...data.links, item],
     });
     setNewUrl("");
+    if (onAdded) onAdded();
   };
 
   const updateLink = (id: string, patch: Partial<SocialLinkItem>) => {
@@ -107,6 +112,7 @@ export function SocialMediaEditor({
   return (
     <div className="space-y-6">
       {/* Live Icon Style Preview & Style Controls */}
+      {viewMode !== "add" && (
       <div className="p-5 rounded-2xl bg-white/[0.03] border border-gold/25 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -184,8 +190,10 @@ export function SocialMediaEditor({
           </div>
         </div>
       </div>
+      )}
 
       {/* Add New Social Media Link */}
+      {viewMode !== "list" && (
       <form
         onSubmit={handleAddLink}
         className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-4"
@@ -230,8 +238,10 @@ export function SocialMediaEditor({
           </div>
         </div>
       </form>
+      )}
 
       {/* Manage Existing Social Links */}
+      {viewMode !== "add" && (
       <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-4">
         <h3 className="text-base font-semibold text-white uppercase tracking-wider">
           Active Social Media Links ({data.links.length})
@@ -317,6 +327,7 @@ export function SocialMediaEditor({
           ))}
         </div>
       </div>
+      )}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { Plus, Trash2, ExternalLink } from "lucide-react";
 import {
@@ -105,6 +106,183 @@ export function RecipesSettingsEditor({
         </div>
       </div>
     </div>
+  );
+}
+
+export function RecipesAddEditor({
+  data,
+  onChange,
+  onAdded,
+}: {
+  data: RecipesPageData;
+  onChange: (next: RecipesPageData) => void;
+  onAdded?: () => void;
+}) {
+  const [name, setName] = useState("");
+  const [category, setCategory] = useState("Signature Dish");
+  const [image, setImage] = useState("/images/home-categories/signature-dishes.jpg");
+  const [prepTime, setPrepTime] = useState("20 mins");
+  const [cookTime, setCookTime] = useState("25 mins");
+  const [servings, setServings] = useState("2 Servings");
+  const [difficulty, setDifficulty] = useState("Intermediate");
+  const [description, setDescription] = useState("");
+  const [ingredientsText, setIngredientsText] = useState("");
+  const [instructionsText, setInstructionsText] = useState("");
+  const [chefNotes, setChefNotes] = useState("");
+  const [published, setPublished] = useState(true);
+
+  const handleCreate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) return;
+    const newRecipe: RecipeItem = {
+      id: `recipe-${Date.now()}`,
+      slug: slugifyRecipeName(name.trim()),
+      name: name.trim(),
+      image: image.trim() || "/images/home-categories/signature-dishes.jpg",
+      category: category.trim() || "Signature Dish",
+      prepTime: prepTime.trim() || "20 mins",
+      cookTime: cookTime.trim() || "25 mins",
+      servings: servings.trim() || "2 Servings",
+      difficulty: difficulty.trim() || "Intermediate",
+      description: description.trim(),
+      ingredients: ingredientsText
+        .split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean),
+      instructions: instructionsText
+        .split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean),
+      chefNotes: chefNotes.trim(),
+      published,
+    };
+
+    onChange({
+      ...data,
+      comingSoonMode: false,
+      recipes: [newRecipe, ...data.recipes],
+    });
+    setName("");
+    setDescription("");
+    setIngredientsText("");
+    setInstructionsText("");
+    setChefNotes("");
+    if (onAdded) onAdded();
+  };
+
+  return (
+    <form onSubmit={handleCreate} className="space-y-5">
+      <ImageField
+        label="Recipe Cover Image"
+        value={image}
+        aspectClass="aspect-video"
+        onChange={setImage}
+      />
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label className={labelCls}>Recipe Name *</label>
+          <input
+            required
+            className={inputCls}
+            value={name}
+            placeholder="e.g. Saffron Truffle Risotto"
+            onChange={(e) => setName(e.target.value)}
+          />
+        </div>
+        <div>
+          <label className={labelCls}>Category</label>
+          <input
+            className={inputCls}
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div>
+          <label className={labelCls}>Prep Time</label>
+          <input className={inputCls} value={prepTime} onChange={(e) => setPrepTime(e.target.value)} />
+        </div>
+        <div>
+          <label className={labelCls}>Cook Time</label>
+          <input className={inputCls} value={cookTime} onChange={(e) => setCookTime(e.target.value)} />
+        </div>
+        <div>
+          <label className={labelCls}>Servings</label>
+          <input className={inputCls} value={servings} onChange={(e) => setServings(e.target.value)} />
+        </div>
+        <div>
+          <label className={labelCls}>Difficulty</label>
+          <input className={inputCls} value={difficulty} onChange={(e) => setDifficulty(e.target.value)} />
+        </div>
+      </div>
+
+      <div>
+        <label className={labelCls}>Short Description</label>
+        <textarea
+          rows={2}
+          className={inputCls}
+          value={description}
+          placeholder="Describe the dish..."
+          onChange={(e) => setDescription(e.target.value)}
+        />
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label className={labelCls}>Ingredients (One per line)</label>
+          <textarea
+            rows={5}
+            className={inputCls}
+            value={ingredientsText}
+            placeholder="200g Arborio rice&#10;1 pinch Kashmiri saffron"
+            onChange={(e) => setIngredientsText(e.target.value)}
+          />
+        </div>
+        <div>
+          <label className={labelCls}>Instructions (One step per line)</label>
+          <textarea
+            rows={5}
+            className={inputCls}
+            value={instructionsText}
+            placeholder="Toast the rice gently in butter&#10;Add warm stock ladle by ladle"
+            onChange={(e) => setInstructionsText(e.target.value)}
+          />
+        </div>
+      </div>
+
+      <div>
+        <label className={labelCls}>Chef&apos;s Notes (Optional)</label>
+        <textarea
+          rows={2}
+          className={inputCls}
+          value={chefNotes}
+          onChange={(e) => setChefNotes(e.target.value)}
+        />
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-white/10">
+        <label className="inline-flex items-center gap-2 text-xs text-white/80 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={published}
+            onChange={(e) => setPublished(e.target.checked)}
+            className="w-4 h-4 accent-[#C8A76B] cursor-pointer"
+          />
+          <span>Publish immediately (visible on /recipes)</span>
+        </label>
+
+        <button
+          type="submit"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gold hover:bg-[#d8b779] text-[#0B0B0A] text-xs font-bold uppercase tracking-wider cursor-pointer"
+        >
+          <Plus className="w-4 h-4" />
+          <span>Add Recipe</span>
+        </button>
+      </div>
+    </form>
   );
 }
 

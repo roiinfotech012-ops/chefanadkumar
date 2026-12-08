@@ -96,6 +96,7 @@ import {
   PortfolioImagesEditor,
 } from "./PortfolioEditors";
 import {
+  RecipesAddEditor,
   RecipesListEditor,
   RecipesSettingsEditor,
 } from "./RecipesEditors";
@@ -104,6 +105,7 @@ import {
   VideosListEditor,
 } from "./VideosEditors";
 import {
+  BlogAddPostEditor,
   BlogHeaderEditor,
   BlogPostsEditor,
 } from "./BlogEditors";
@@ -137,11 +139,12 @@ type HomeSectionTab =
   | "enquiry";
 
 type AboutSectionTab = "aboutHero" | "aboutBio" | "aboutTimeline" | "aboutPhilosophy";
-type PortfolioSectionTab = "portfolioImages" | "portfolioCategories" | "portfolioHeader";
-type RecipesSectionTab = "recipesList" | "recipesSettings";
-type VideosSectionTab = "videosList" | "videosHeader";
-type BlogSectionTab = "blogPosts" | "blogHeader";
+type PortfolioSectionTab = "portfolioAdd" | "portfolioImages" | "portfolioCategories" | "portfolioHeader";
+type RecipesSectionTab = "recipesAdd" | "recipesList" | "recipesSettings";
+type VideosSectionTab = "videosAdd" | "videosList" | "videosHeader";
+type BlogSectionTab = "blogAdd" | "blogPosts" | "blogHeader";
 type ContactSectionTab = "contactDetails" | "contactForm";
+type SocialSectionTab = "socialAdd" | "socialList";
 
 const HOME_TABS: {
   id: HomeSectionTab;
@@ -175,7 +178,8 @@ const PORTFOLIO_TABS: {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { id: "portfolioImages", label: "Gallery Photos", icon: Images },
+  { id: "portfolioAdd", label: "Add New Photo", icon: Plus },
+  { id: "portfolioImages", label: "View Existing Photos", icon: Images },
   { id: "portfolioCategories", label: "Categories", icon: Layers },
   { id: "portfolioHeader", label: "Page Header & Text", icon: LayoutGrid },
 ];
@@ -185,7 +189,8 @@ const RECIPES_TABS: {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { id: "recipesList", label: "Manage Recipes", icon: UtensilsCrossed },
+  { id: "recipesAdd", label: "Add New Recipe", icon: Plus },
+  { id: "recipesList", label: "View Existing Recipes", icon: UtensilsCrossed },
   { id: "recipesSettings", label: "Header & Coming Soon", icon: LayoutGrid },
 ];
 
@@ -194,7 +199,8 @@ const VIDEOS_TABS: {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { id: "videosList", label: "YouTube Videos", icon: Video },
+  { id: "videosAdd", label: "Add New Video", icon: Plus },
+  { id: "videosList", label: "View Existing Videos", icon: Video },
   { id: "videosHeader", label: "Page Header & Text", icon: LayoutGrid },
 ];
 
@@ -203,8 +209,18 @@ const BLOG_TABS: {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { id: "blogPosts", label: "Blog Posts", icon: BookOpen },
+  { id: "blogAdd", label: "Add New Blog", icon: Plus },
+  { id: "blogPosts", label: "View Existing Blogs", icon: BookOpen },
   { id: "blogHeader", label: "Page Header & Text", icon: LayoutGrid },
+];
+
+const SOCIAL_TABS: {
+  id: SocialSectionTab;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  { id: "socialAdd", label: "Add Social Link", icon: Plus },
+  { id: "socialList", label: "View Links & Icon Style", icon: Share2 },
 ];
 
 const CONTACT_TABS: {
@@ -234,6 +250,7 @@ export default function AdminDashboard() {
     videos: false,
     blog: true,
     contact: false,
+    social: false,
   });
 
   const [pageMode, setPageMode] = useState<PageMode>("dashboard");
@@ -244,6 +261,7 @@ export default function AdminDashboard() {
   const [videosTab, setVideosTab] = useState<VideosSectionTab>("videosList");
   const [blogTab, setBlogTab] = useState<BlogSectionTab>("blogPosts");
   const [contactTab, setContactTab] = useState<ContactSectionTab>("contactDetails");
+  const [socialTab, setSocialTab] = useState<SocialSectionTab>("socialList");
 
   const [homeData, setHomeData] = useState<HomepageData>(DEFAULT_HOMEPAGE_DATA);
   const [aboutData, setAboutData] = useState<AboutPageData>(DEFAULT_ABOUT_DATA);
@@ -278,7 +296,8 @@ export default function AdminDashboard() {
     if (mode === "videos" && subTab) setVideosTab(subTab as VideosSectionTab);
     if (mode === "blog" && subTab) setBlogTab(subTab as BlogSectionTab);
     if (mode === "contact" && subTab) setContactTab(subTab as ContactSectionTab);
-    if (mode !== "dashboard" && mode !== "social" && mode !== "inquiries") {
+    if (mode === "social" && subTab) setSocialTab(subTab as SocialSectionTab);
+    if (mode !== "dashboard" && mode !== "inquiries") {
       setExpandedGroups((prev) => ({ ...prev, [mode]: true }));
     }
   };
@@ -722,6 +741,8 @@ export default function AdminDashboard() {
       ? BLOG_TABS.find((t) => t.id === blogTab)?.label
       : pageMode === "contact"
       ? CONTACT_TABS.find((t) => t.id === contactTab)?.label
+      : pageMode === "social"
+      ? SOCIAL_TABS.find((t) => t.id === socialTab)?.label
       : null;
 
   const breadcrumb = activeSubLabel
@@ -790,6 +811,13 @@ export default function AdminDashboard() {
       icon: Mail,
       subTabs: CONTACT_TABS,
       activeSub: contactTab,
+    },
+    {
+      key: "social",
+      label: "Social Media",
+      icon: Share2,
+      subTabs: SOCIAL_TABS,
+      activeSub: socialTab,
     },
   ];
 
@@ -919,31 +947,6 @@ export default function AdminDashboard() {
             </div>
           );
         })}
-
-        {/* Social Media */}
-        <button
-          type="button"
-          onClick={() => navigateTo("social")}
-          className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors cursor-pointer ${
-            pageMode === "social"
-              ? "bg-gold text-[#0B0B0A] font-semibold"
-              : "text-white/75 hover:bg-white/5 hover:text-white"
-          }`}
-        >
-          <span className="flex items-center gap-2.5">
-            <Share2 className="w-4 h-4 shrink-0" />
-            <span>Social Media</span>
-          </span>
-          <span
-            className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-              pageMode === "social"
-                ? "bg-black/20 text-[#0B0B0A]"
-                : "bg-white/10 text-white/70"
-            }`}
-          >
-            {enabledSocialCount}
-          </span>
-        </button>
       </nav>
 
       {/* Bottom Profile & Logout Card */}
@@ -1229,28 +1232,28 @@ export default function AdminDashboard() {
                 <div className="flex flex-wrap gap-2.5">
                   {[
                     {
-                      label: "Manage Blog Posts",
-                      onClick: () => navigateTo("blog", "blogPosts"),
+                      label: "Add New Blog",
+                      onClick: () => navigateTo("blog", "blogAdd"),
                     },
                     {
-                      label: "Manage Gallery Photos",
-                      onClick: () => navigateTo("portfolio", "portfolioImages"),
+                      label: "Add New Photo",
+                      onClick: () => navigateTo("portfolio", "portfolioAdd"),
+                    },
+                    {
+                      label: "Add New Recipe",
+                      onClick: () => navigateTo("recipes", "recipesAdd"),
+                    },
+                    {
+                      label: "Add New Video",
+                      onClick: () => navigateTo("videos", "videosAdd"),
+                    },
+                    {
+                      label: "Add Social Link",
+                      onClick: () => navigateTo("social", "socialAdd"),
                     },
                     {
                       label: "Edit Hero Banner",
                       onClick: () => navigateTo("homepage", "hero"),
-                    },
-                    {
-                      label: "Manage Recipes",
-                      onClick: () => navigateTo("recipes", "recipesList"),
-                    },
-                    {
-                      label: "Manage YouTube Videos",
-                      onClick: () => navigateTo("videos", "videosList"),
-                    },
-                    {
-                      label: "Social Links & Icon Style",
-                      onClick: () => navigateTo("social"),
                     },
                     {
                       label: "View Enquiries",
@@ -1318,7 +1321,18 @@ export default function AdminDashboard() {
                 {pageMode === "inquiries" ? (
                   <InquiriesViewer inquiries={inquiries} />
                 ) : pageMode === "social" ? (
-                  <SocialMediaEditor data={socialData} onChange={setSocialData} />
+                  <SocialMediaEditor
+                    data={socialData}
+                    onChange={setSocialData}
+                    viewMode={socialTab === "socialAdd" ? "add" : "list"}
+                    onAdded={() => {
+                      setSocialTab("socialList");
+                      setStatusBanner({
+                        type: "success",
+                        text: 'Social link added! Click "Publish Social Media" to save live.',
+                      });
+                    }}
+                  />
                 ) : pageMode === "homepage" ? (
                   <>
                     {homeTab === "hero" && (
@@ -1423,10 +1437,25 @@ export default function AdminDashboard() {
                   </>
                 ) : pageMode === "portfolio" ? (
                   <>
+                    {portfolioTab === "portfolioAdd" && (
+                      <PortfolioImagesEditor
+                        data={portfolioData}
+                        onChange={setPortfolioData}
+                        viewMode="add"
+                        onAdded={() => {
+                          setPortfolioTab("portfolioImages");
+                          setStatusBanner({
+                            type: "success",
+                            text: 'Photo added! Click "Publish Portfolio" to save live.',
+                          });
+                        }}
+                      />
+                    )}
                     {portfolioTab === "portfolioImages" && (
                       <PortfolioImagesEditor
                         data={portfolioData}
                         onChange={setPortfolioData}
+                        viewMode="list"
                       />
                     )}
                     {portfolioTab === "portfolioCategories" && (
@@ -1444,6 +1473,19 @@ export default function AdminDashboard() {
                   </>
                 ) : pageMode === "recipes" ? (
                   <>
+                    {recipesTab === "recipesAdd" && (
+                      <RecipesAddEditor
+                        data={recipesData}
+                        onChange={setRecipesData}
+                        onAdded={() => {
+                          setRecipesTab("recipesList");
+                          setStatusBanner({
+                            type: "success",
+                            text: 'Recipe added! Click "Publish Recipes" to save live.',
+                          });
+                        }}
+                      />
+                    )}
                     {recipesTab === "recipesList" && (
                       <RecipesListEditor
                         data={recipesData}
@@ -1459,10 +1501,25 @@ export default function AdminDashboard() {
                   </>
                 ) : pageMode === "videos" ? (
                   <>
+                    {videosTab === "videosAdd" && (
+                      <VideosListEditor
+                        data={videosData}
+                        onChange={setVideosData}
+                        viewMode="add"
+                        onAdded={() => {
+                          setVideosTab("videosList");
+                          setStatusBanner({
+                            type: "success",
+                            text: 'YouTube video added! Click "Publish Video Archive" to save live.',
+                          });
+                        }}
+                      />
+                    )}
                     {videosTab === "videosList" && (
                       <VideosListEditor
                         data={videosData}
                         onChange={setVideosData}
+                        viewMode="list"
                       />
                     )}
                     {videosTab === "videosHeader" && (
@@ -1474,6 +1531,19 @@ export default function AdminDashboard() {
                   </>
                 ) : pageMode === "blog" ? (
                   <>
+                    {blogTab === "blogAdd" && (
+                      <BlogAddPostEditor
+                        data={blogData}
+                        onChange={setBlogData}
+                        onAdded={() => {
+                          setBlogTab("blogPosts");
+                          setStatusBanner({
+                            type: "success",
+                            text: 'Blog post added! Click "Publish Blog" to save live.',
+                          });
+                        }}
+                      />
+                    )}
                     {blogTab === "blogPosts" && (
                       <BlogPostsEditor data={blogData} onChange={setBlogData} />
                     )}

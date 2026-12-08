@@ -70,9 +70,13 @@ export function VideosHeaderEditor({
 export function VideosListEditor({
   data,
   onChange,
+  viewMode = "all",
+  onAdded,
 }: {
   data: VideoArchivePageData;
   onChange: (next: VideoArchivePageData) => void;
+  viewMode?: "add" | "list" | "all";
+  onAdded?: () => void;
 }) {
   const [newUrl, setNewUrl] = useState("");
   const [newTitle, setNewTitle] = useState("");
@@ -102,6 +106,7 @@ export function VideosListEditor({
     });
     setNewUrl("");
     setNewTitle("");
+    if (onAdded) onAdded();
   };
 
   const updateVideo = (uid: string, patch: Partial<ArchiveVideoItem>) => {
@@ -134,6 +139,7 @@ export function VideosListEditor({
   return (
     <div className="space-y-6">
       {/* Add New YouTube Video Form */}
+      {viewMode !== "list" && (
       <form
         onSubmit={handleAddVideo}
         className="p-5 rounded-2xl bg-white/[0.03] border border-gold/25 space-y-4"
@@ -191,8 +197,10 @@ export function VideosListEditor({
           <span>Add Video to Archive</span>
         </button>
       </form>
+      )}
 
       {/* All Stored Videos */}
+      {viewMode !== "add" && (
       <div className="space-y-4">
         <h3 className="text-sm font-semibold text-white uppercase tracking-wider">
           Stored Videos ({data.videos.length})
@@ -284,6 +292,7 @@ export function VideosListEditor({
           ))}
         </div>
       </div>
+      )}
     </div>
   );
 }
