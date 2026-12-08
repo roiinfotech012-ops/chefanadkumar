@@ -117,7 +117,7 @@ export function SocialMediaEditor({
               Applies to both the Full-Screen Menu and Website Footer.
             </p>
           </div>
-          <div className="p-3.5 rounded-2xl bg-[#0B0B0A] border border-white/10">
+          <div className="p-3.5 rounded-2xl bg-[#0B0B0A] border border-white/10 social-preview-dark">
             <SocialIconsBar previewData={data} />
           </div>
         </div>

@@ -1,10 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
-import SmoothScroll from "@/components/motion/SmoothScroll";
-import CustomCursor from "@/components/motion/CustomCursor";
-import ScrollProgress from "@/components/motion/ScrollProgress";
+import SiteChrome from "@/components/layout/SiteChrome";
 import { constructMetadata, generatePersonSchema, generateWebSiteSchema } from "@/lib/seo";
 
 export const metadata: Metadata = constructMetadata();
@@ -36,13 +32,7 @@ export default function RootLayout({
         />
       </head>
       <body className="bg-obsidian text-ivory-light font-sans antialiased selection:bg-gold selection:text-obsidian flex flex-col min-h-screen">
-        <SmoothScroll>
-          <CustomCursor />
-          <ScrollProgress />
-          <Header />
-          <main className="flex-1 relative">{children}</main>
-          <Footer />
-        </SmoothScroll>
+        <SiteChrome>{children}</SiteChrome>
       </body>
     </html>
   );
