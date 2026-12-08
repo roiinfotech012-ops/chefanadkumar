@@ -19,6 +19,7 @@ import {
   type BlogPostCmsItem,
 } from "@/lib/blog-types";
 import ImageField from "./ImageField";
+import AdminDataTable from "./AdminDataTable";
 
 const inputCls =
   "w-full rounded-lg bg-black/50 border border-white/15 px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-gold focus:outline-none";
@@ -444,131 +445,36 @@ export function BlogPostsEditor({
     );
   }
 
-  // VIEW 1: Clean Blog Cards Overview First — Click "Edit" on Any Blog to Open Editor
+  // VIEW 1: Clean Table Overview (Matches Reference Screenshot 2) — Click Edit to Open Full Editor
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h3 className="text-base font-semibold text-white uppercase tracking-wider">
-            All Blog Posts ({data.posts.length})
-          </h3>
-          <p className="text-xs text-white/60 mt-0.5">
-            Select any blog below and click &ldquo;Edit&rdquo; to open its full editor, or add a new blog post.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleAddPost}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gold hover:bg-[#d8b779] text-[#0B0B0A] text-xs font-bold uppercase tracking-wider cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add New Blog Post</span>
-        </button>
-      </div>
-
-      {data.posts.length === 0 ? (
-        <div className="p-10 rounded-2xl bg-white/[0.03] border border-dashed border-white/15 text-center text-sm text-white/60">
-          No blog posts yet. Click &ldquo;Add New Blog Post&rdquo; to create your first article.
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {data.posts.map((post, idx) => (
-            <div
-              key={post.id}
-              className="rounded-2xl overflow-hidden bg-white/[0.03] border border-white/10 hover:border-gold/40 transition-all flex flex-col"
-            >
-              <div className="relative w-full h-48 bg-black overflow-hidden">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={post.featuredImage}
-                  alt={post.title}
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20" />
-                <div className="absolute top-3 left-3 flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/75 border border-gold/40 text-[10px] font-semibold uppercase tracking-wider text-gold">
-                    <Tag className="w-3 h-3" />
-                    {post.category}
-                  </span>
-                  <span
-                    className={`px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider ${
-                      post.published
-                        ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/35"
-                        : "bg-amber-500/20 text-amber-300 border border-amber-500/35"
-                    }`}
-                  >
-                    {post.published ? "Published" : "Draft"}
-                  </span>
-                </div>
-              </div>
-
-              <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
-                <div className="space-y-2">
-                  <div className="flex items-center gap-1.5 text-[11px] text-white/55 uppercase tracking-wider">
-                    <Calendar className="w-3.5 h-3.5 text-gold" />
-                    <span>{post.date}</span>
-                  </div>
-                  <h4 className="text-base font-semibold text-white uppercase tracking-wide line-clamp-2">
-                    {post.title}
-                  </h4>
-                  <p className="text-xs text-white/65 line-clamp-2 leading-relaxed">
-                    {post.excerpt || post.paragraphs[0]}
-                  </p>
-                </div>
-
-                <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setEditingPostId(post.id)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gold hover:bg-[#d8b779] text-[#0B0B0A] text-xs font-bold uppercase tracking-wider cursor-pointer"
-                  >
-                    <Pencil className="w-3.5 h-3.5" />
-                    <span>Edit</span>
-                  </button>
-
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      disabled={idx === 0}
-                      onClick={() => movePost(idx, -1)}
-                      className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-white/75 cursor-pointer disabled:opacity-30"
-                      aria-label="Move up"
-                    >
-                      <ArrowUp className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={idx === data.posts.length - 1}
-                      onClick={() => movePost(idx, 1)}
-                      className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-white/75 cursor-pointer disabled:opacity-30"
-                      aria-label="Move down"
-                    >
-                      <ArrowDown className="w-3.5 h-3.5" />
-                    </button>
-                    <Link
-                      href={`/blog/${post.slug}`}
-                      target="_blank"
-                      className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-gold"
-                      aria-label="View live post"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => deletePost(post.id, post.title)}
-                      className="p-2 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-300 cursor-pointer"
-                      aria-label="Delete post"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
+    <AdminDataTable
+      rows={data.posts.map((post) => ({
+        id: post.id,
+        image: post.featuredImage,
+        title: post.title,
+        subtitle: post.slug,
+        meta: `${post.date} • ${post.category}`,
+        statusLabel: post.published ? "Published" : "Draft",
+        statusTone: post.published ? "green" : "amber",
+        filterValue: post.published ? "Published" : "Draft",
+        viewHref: `/blog/${post.slug}`,
+      }))}
+      metaHeader="DATE & CATEGORY"
+      searchPlaceholder="Search by title or slug..."
+      filterOptions={["Published", "Draft"]}
+      filterAllLabel="All statuses"
+      addButtonLabel="Add New Blog"
+      onAdd={handleAddPost}
+      onEdit={(id) => setEditingPostId(id)}
+      onDelete={(id) => {
+        const p = data.posts.find((x) => x.id === id);
+        if (p) deletePost(p.id, p.title);
+      }}
+      onMove={(id, delta) => {
+        const idx = data.posts.findIndex((x) => x.id === id);
+        if (idx !== -1) movePost(idx, delta);
+      }}
+      emptyText="No blog posts found."
+    />
   );
 }

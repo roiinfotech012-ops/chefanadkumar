@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Trash2, Tag, Pencil, Check, X } from "lucide-react";
+import { Plus, Trash2, Tag, Pencil, Check, X, ArrowLeft } from "lucide-react";
 import type {
   PortfolioImageItem,
   PortfolioPageData,
 } from "@/lib/portfolio-types";
 import ImageField from "./ImageField";
+import AdminDataTable from "./AdminDataTable";
 
 const inputCls =
   "w-full rounded-lg bg-black/50 border border-white/15 px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-gold focus:outline-none";
@@ -274,12 +275,15 @@ export function PortfolioImagesEditor({
   viewMode?: "add" | "list" | "all";
   onAdded?: () => void;
 }) {
-  const [filterCat, setFilterCat] = useState<string>("All");
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [newSrc, setNewSrc] = useState("");
   const [newTitle, setNewTitle] = useState("");
   const [newCategory, setNewCategory] = useState(
     data.categories[0] || "Signature dishes"
   );
+  const editingItem = editingId
+    ? data.items.find((i) => i.id === editingId) || null
+    : null;
 
   const handleAddImage = (e: React.FormEvent) => {
     e.preventDefault();
@@ -298,13 +302,6 @@ export function PortfolioImagesEditor({
     setNewTitle("");
     if (onAdded) onAdded();
   };
-
-  const filteredItems =
-    filterCat === "All"
-      ? data.items
-      : data.items.filter(
-          (i) => i.category.toLowerCase() === filterCat.toLowerCase()
-        );
 
   const updateItem = (id: string, patch: Partial<PortfolioImageItem>) => {
     onChange({
@@ -379,102 +376,75 @@ export function PortfolioImagesEditor({
       )}
 
       {viewMode !== "add" && (
-      <>
-      {/* Filter Bar */}
-      <div className="flex flex-wrap items-center gap-2">
-        {["All", ...data.categories].map((cat) => {
-          const isActive = filterCat.toLowerCase() === cat.toLowerCase();
-          const count =
-            cat === "All"
-              ? data.items.length
-              : data.items.filter(
-                  (i) => i.category.toLowerCase() === cat.toLowerCase()
-                ).length;
-
-          return (
+        editingItem ? (
+          <div className="space-y-4">
             <button
-              key={cat}
               type="button"
-              onClick={() => setFilterCat(cat)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
-                isActive
-                  ? "bg-gold text-[#0B0B0A] font-semibold"
-                  : "bg-white/5 text-white/75 hover:bg-white/10"
-              }`}
+              onClick={() => setEditingId(null)}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-white cursor-pointer"
             >
-              {cat} ({count})
+              <ArrowLeft className="w-3.5 h-3.5 text-gold" />
+              <span>Back to All Photos</span>
             </button>
-          );
-        })}
-      </div>
-
-      {/* Existing Portfolio Images Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {filteredItems.map((item) => (
-          <div
-            key={item.id}
-            className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-gold uppercase truncate">
-                {item.category}
-              </span>
-              <button
-                type="button"
-                onClick={() => deleteItem(item.id)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-xs text-red-300 cursor-pointer shrink-0"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>Delete</span>
-              </button>
-            </div>
-
-            <ImageField
-              label="Photo"
-              value={item.src}
-              aspectClass="aspect-[4/3]"
-              onChange={(src) => updateItem(item.id, { src })}
-            />
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className={labelCls}>Category</label>
-                <select
-                  className={inputCls}
-                  value={item.category}
-                  onChange={(e) =>
-                    updateItem(item.id, { category: e.target.value })
-                  }
-                >
-                  {data.categories.map((cat) => (
-                    <option key={cat} value={cat} className="bg-[#141413]">
-                      {cat}
-                    </option>
-                  ))}
-                  {!data.categories.some(
-                    (c) => c.toLowerCase() === item.category.toLowerCase()
-                  ) && (
-                    <option value={item.category} className="bg-[#141413]">
-                      {item.category}
-                    </option>
-                  )}
-                </select>
-              </div>
-              <div>
-                <label className={labelCls}>Title / Alt Text</label>
-                <input
-                  className={inputCls}
-                  value={item.title}
-                  onChange={(e) =>
-                    updateItem(item.id, { title: e.target.value })
-                  }
-                />
+            <div className="p-5 rounded-2xl bg-white/[0.03] border border-gold/30 space-y-4">
+              <ImageField
+                label="Photo"
+                value={editingItem.src}
+                aspectClass="aspect-[4/3]"
+                onChange={(src) => updateItem(editingItem.id, { src })}
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className={labelCls}>Category</label>
+                  <select
+                    className={inputCls}
+                    value={editingItem.category}
+                    onChange={(e) =>
+                      updateItem(editingItem.id, { category: e.target.value })
+                    }
+                  >
+                    {data.categories.map((cat) => (
+                      <option key={cat} value={cat} className="bg-[#141413]">
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className={labelCls}>Title / Alt Text</label>
+                  <input
+                    className={inputCls}
+                    value={editingItem.title}
+                    onChange={(e) =>
+                      updateItem(editingItem.id, { title: e.target.value })
+                    }
+                  />
+                </div>
               </div>
             </div>
           </div>
-        ))}
-      </div>
-      </>
+        ) : (
+          <AdminDataTable
+            rows={data.items.map((item) => ({
+              id: item.id,
+              image: item.src,
+              title: item.title,
+              subtitle: item.src,
+              statusLabel: item.category,
+              statusTone: "gold",
+              filterValue: item.category,
+            }))}
+            statusHeader="CATEGORY"
+            searchPlaceholder="Search photos by title..."
+            filterOptions={data.categories}
+            filterAllLabel="All categories"
+            onEdit={(id) => setEditingId(id)}
+            onDelete={(id) => {
+              if (window.confirm("Delete this portfolio photo?")) deleteItem(id);
+            }}
+            emptyText="No portfolio photos found."
+          />
+        )
       )}
     </div>
   );

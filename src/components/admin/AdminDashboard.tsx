@@ -124,6 +124,16 @@ import {
   TimelineAddMilestoneForm,
   WorksMarqueeAddForm,
 } from "./SectionAddForms";
+import {
+  AboutTimelineTableView,
+  FeaturedVideosTableView,
+  ForkTheoryTableView,
+  HeroSlidesTableView,
+  IntroPortraitsTableView,
+  LatestWorkTableView,
+  PlateShowcaseTableView,
+  WorksMarqueeTableView,
+} from "./SectionTableViews";
 
 type PageMode =
   | "dashboard"
@@ -1512,9 +1522,10 @@ export default function AdminDashboard() {
                       />
                     )}
                     {homeTab === "hero" && (
-                      <HeroEditor
+                      <HeroSlidesTableView
                         data={homeData.hero}
                         onChange={(hero) => setHomeData({ ...homeData, hero })}
+                        onAdd={() => setHomeTab("heroAdd")}
                       />
                     )}
                     {homeTab === "introAdd" && (
@@ -1531,9 +1542,10 @@ export default function AdminDashboard() {
                       />
                     )}
                     {homeTab === "intro" && (
-                      <IntroEditor
+                      <IntroPortraitsTableView
                         data={homeData.intro}
                         onChange={(intro) => setHomeData({ ...homeData, intro })}
+                        onAdd={() => setHomeTab("introAdd")}
                       />
                     )}
                     {homeTab === "categories" && (
@@ -1560,11 +1572,12 @@ export default function AdminDashboard() {
                       />
                     )}
                     {homeTab === "latestWork" && (
-                      <LatestWorkEditor
+                      <LatestWorkTableView
                         data={homeData.latestWork}
                         onChange={(latestWork) =>
                           setHomeData({ ...homeData, latestWork })
                         }
+                        onAdd={() => setHomeTab("latestWorkAdd")}
                       />
                     )}
                     {homeTab === "plateShowcaseAdd" && (
@@ -1583,11 +1596,12 @@ export default function AdminDashboard() {
                       />
                     )}
                     {homeTab === "plateShowcase" && (
-                      <PlateShowcaseEditor
+                      <PlateShowcaseTableView
                         data={homeData.plateShowcase}
                         onChange={(plateShowcase) =>
                           setHomeData({ ...homeData, plateShowcase })
                         }
+                        onAdd={() => setHomeTab("plateShowcaseAdd")}
                       />
                     )}
                     {homeTab === "featuredVideosAdd" && (
@@ -1606,11 +1620,12 @@ export default function AdminDashboard() {
                       />
                     )}
                     {homeTab === "featuredVideos" && (
-                      <FeaturedVideosEditor
+                      <FeaturedVideosTableView
                         data={homeData.featuredVideos}
                         onChange={(featuredVideos) =>
                           setHomeData({ ...homeData, featuredVideos })
                         }
+                        onAdd={() => setHomeTab("featuredVideosAdd")}
                       />
                     )}
                     {homeTab === "worksMarqueeAdd" && (
@@ -1629,11 +1644,12 @@ export default function AdminDashboard() {
                       />
                     )}
                     {homeTab === "worksMarquee" && (
-                      <WorksMarqueeEditor
+                      <WorksMarqueeTableView
                         data={homeData.worksMarquee}
                         onChange={(worksMarquee) =>
                           setHomeData({ ...homeData, worksMarquee })
                         }
+                        onAdd={() => setHomeTab("worksMarqueeAdd")}
                       />
                     )}
                     {homeTab === "forkTheoryAdd" && (
@@ -1652,11 +1668,12 @@ export default function AdminDashboard() {
                       />
                     )}
                     {homeTab === "forkTheory" && (
-                      <ForkTheoryEditor
+                      <ForkTheoryTableView
                         data={homeData.forkTheory}
                         onChange={(forkTheory) =>
                           setHomeData({ ...homeData, forkTheory })
                         }
+                        onAdd={() => setHomeTab("forkTheoryAdd")}
                       />
                     )}
                     {homeTab === "enquiry" && (
@@ -1698,11 +1715,12 @@ export default function AdminDashboard() {
                       />
                     )}
                     {aboutTab === "aboutTimeline" && (
-                      <AboutTimelineEditor
+                      <AboutTimelineTableView
                         data={aboutData.timeline}
                         onChange={(timeline) =>
                           setAboutData({ ...aboutData, timeline })
                         }
+                        onAdd={() => setAboutTab("aboutTimelineAdd")}
                       />
                     )}
                     {aboutTab === "aboutPhilosophy" && (

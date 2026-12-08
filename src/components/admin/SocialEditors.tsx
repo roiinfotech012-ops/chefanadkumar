@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Trash2, ArrowUp, ArrowDown } from "lucide-react";
+import { Plus, Trash2, ArrowUp, ArrowDown, ArrowLeft } from "lucide-react";
 import type {
   SocialIconShape,
   SocialIconSize,
@@ -11,6 +11,7 @@ import type {
   SocialPlatform,
 } from "@/lib/social-types";
 import SocialIconsBar from "../layout/SocialIconsBar";
+import AdminDataTable from "./AdminDataTable";
 
 const inputCls =
   "w-full rounded-lg bg-black/50 border border-white/15 px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-gold focus:outline-none";
@@ -60,8 +61,12 @@ export function SocialMediaEditor({
   viewMode?: "add" | "list" | "all";
   onAdded?: () => void;
 }) {
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [newPlatform, setNewPlatform] = useState<SocialPlatform>("instagram");
   const [newUrl, setNewUrl] = useState("");
+  const editingItem = editingId
+    ? data.links.find((l) => l.id === editingId) || null
+    : null;
 
   const handleAddLink = (e: React.FormEvent) => {
     e.preventDefault();
@@ -242,28 +247,28 @@ export function SocialMediaEditor({
 
       {/* Manage Existing Social Links */}
       {viewMode !== "add" && (
-      <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-4">
-        <h3 className="text-base font-semibold text-white uppercase tracking-wider">
-          Active Social Media Links ({data.links.length})
-        </h3>
-
-        <div className="space-y-3">
-          {data.links.map((item, idx) => (
-            <div
-              key={item.id}
-              className="p-4 rounded-xl bg-black/40 border border-white/10 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center"
+        editingItem ? (
+          <div className="space-y-4">
+            <button
+              type="button"
+              onClick={() => setEditingId(null)}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-white cursor-pointer"
             >
-              <div className="sm:col-span-3">
+              <ArrowLeft className="w-3.5 h-3.5 text-gold" />
+              <span>Back to Social Links</span>
+            </button>
+            <div className="p-5 rounded-2xl bg-white/[0.03] border border-gold/30 grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
+              <div className="sm:col-span-4">
                 <label className={labelCls}>Platform</label>
                 <select
                   className={inputCls}
-                  value={item.platform}
+                  value={editingItem.platform}
                   onChange={(e) => {
                     const platform = e.target.value as SocialPlatform;
                     const label =
                       PLATFORM_OPTIONS.find((p) => p.value === platform)?.label ||
                       platform;
-                    updateLink(item.id, { platform, label });
+                    updateLink(editingItem.id, { platform, label });
                   }}
                 >
                   {PLATFORM_OPTIONS.map((opt) => (
@@ -273,60 +278,57 @@ export function SocialMediaEditor({
                   ))}
                 </select>
               </div>
-
-              <div className="sm:col-span-5">
-                <label className={labelCls}>Link URL</label>
+              <div className="sm:col-span-6">
+                <label className={labelCls}>Profile URL</label>
                 <input
                   className={inputCls}
-                  value={item.url}
-                  onChange={(e) => updateLink(item.id, { url: e.target.value })}
+                  value={editingItem.url}
+                  onChange={(e) => updateLink(editingItem.id, { url: e.target.value })}
                 />
               </div>
-
-              <div className="sm:col-span-4 flex flex-wrap items-center justify-end gap-2 pt-4 sm:pt-5">
-                <label className="inline-flex items-center gap-1.5 text-xs text-white/80 cursor-pointer mr-1">
+              <div className="sm:col-span-2 pb-2">
+                <label className="inline-flex items-center gap-2 text-xs text-white/80 cursor-pointer">
                   <input
                     type="checkbox"
-                    checked={item.enabled}
+                    checked={editingItem.enabled}
                     onChange={(e) =>
-                      updateLink(item.id, { enabled: e.target.checked })
+                      updateLink(editingItem.id, { enabled: e.target.checked })
                     }
                     className="accent-[#C8A76B]"
                   />
-                  <span>{item.enabled ? "Show" : "Hide"}</span>
+                  <span>{editingItem.enabled ? "Visible" : "Hidden"}</span>
                 </label>
-
-                <button
-                  type="button"
-                  disabled={idx === 0}
-                  onClick={() => moveLink(idx, -1)}
-                  className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-white/75 cursor-pointer disabled:opacity-30"
-                  aria-label="Move up"
-                >
-                  <ArrowUp className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  disabled={idx === data.links.length - 1}
-                  onClick={() => moveLink(idx, 1)}
-                  className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-white/75 cursor-pointer disabled:opacity-30"
-                  aria-label="Move down"
-                >
-                  <ArrowDown className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => deleteLink(item.id)}
-                  className="p-2 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-300 cursor-pointer"
-                  aria-label="Delete link"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
               </div>
             </div>
-          ))}
-        </div>
-      </div>
+          </div>
+        ) : (
+          <AdminDataTable
+            rows={data.links.map((item) => ({
+              id: item.id,
+              title: item.label,
+              subtitle: item.url,
+              meta: item.platform.toUpperCase(),
+              statusLabel: item.enabled ? "Visible" : "Hidden",
+              statusTone: item.enabled ? "green" : "muted",
+              filterValue: item.enabled ? "Visible" : "Hidden",
+              viewHref: item.url,
+            }))}
+            titleHeader="PLATFORM & LINK"
+            metaHeader="NETWORK"
+            searchPlaceholder="Search social links..."
+            filterOptions={["Visible", "Hidden"]}
+            filterAllLabel="All statuses"
+            onEdit={(id) => setEditingId(id)}
+            onDelete={(id) => {
+              if (window.confirm("Remove this social link?")) deleteLink(id);
+            }}
+            onMove={(id, delta) => {
+              const idx = data.links.findIndex((x) => x.id === id);
+              if (idx !== -1) moveLink(idx, delta);
+            }}
+            emptyText="No social media links added."
+          />
+        )
       )}
     </div>
   );

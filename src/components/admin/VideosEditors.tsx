@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Trash2, ArrowUp, ArrowDown, ExternalLink } from "lucide-react";
+import { Plus, Trash2, ArrowUp, ArrowDown, ExternalLink, ArrowLeft } from "lucide-react";
 import {
   extractYouTubeVideoId,
   type ArchiveVideoItem,
   type VideoArchivePageData,
 } from "@/lib/videos-types";
 import ImageField from "./ImageField";
+import AdminDataTable from "./AdminDataTable";
 
 const inputCls =
   "w-full rounded-lg bg-black/50 border border-white/15 px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-gold focus:outline-none";
@@ -78,9 +79,13 @@ export function VideosListEditor({
   viewMode?: "add" | "list" | "all";
   onAdded?: () => void;
 }) {
+  const [editingUid, setEditingUid] = useState<string | null>(null);
   const [newUrl, setNewUrl] = useState("");
   const [newTitle, setNewTitle] = useState("");
   const previewId = newUrl.trim() ? extractYouTubeVideoId(newUrl) : "";
+  const editingVideo = editingUid
+    ? data.videos.find((v) => v.uid === editingUid) || null
+    : null;
 
   const handleAddVideo = (e: React.FormEvent) => {
     e.preventDefault();
@@ -201,69 +206,25 @@ export function VideosListEditor({
 
       {/* All Stored Videos */}
       {viewMode !== "add" && (
-      <div className="space-y-4">
-        <h3 className="text-sm font-semibold text-white uppercase tracking-wider">
-          Stored Videos ({data.videos.length})
-        </h3>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {data.videos.map((vid, idx) => (
-            <div
-              key={vid.uid}
-              className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3"
+        editingVideo ? (
+          <div className="space-y-4">
+            <button
+              type="button"
+              onClick={() => setEditingUid(null)}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-white cursor-pointer"
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-gold uppercase">
-                  Video #{idx + 1}
-                </span>
-
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    disabled={idx === 0}
-                    onClick={() => moveVideo(idx, -1)}
-                    className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white/75 cursor-pointer disabled:opacity-30"
-                    aria-label="Move up"
-                  >
-                    <ArrowUp className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={idx === data.videos.length - 1}
-                    onClick={() => moveVideo(idx, 1)}
-                    className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white/75 cursor-pointer disabled:opacity-30"
-                    aria-label="Move down"
-                  >
-                    <ArrowDown className="w-3.5 h-3.5" />
-                  </button>
-                  <a
-                    href={`https://www.youtube.com/watch?v=${vid.youtubeId}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gold"
-                    aria-label="Open on YouTube"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => deleteVideo(vid.uid, vid.title)}
-                    className="p-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-300 cursor-pointer"
-                    aria-label="Delete video"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-3">
+              <ArrowLeft className="w-3.5 h-3.5 text-gold" />
+              <span>Back to All Videos</span>
+            </button>
+            <div className="p-5 rounded-2xl bg-white/[0.03] border border-gold/30 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className={labelCls}>Title</label>
                   <input
                     className={inputCls}
-                    value={vid.title}
+                    value={editingVideo.title}
                     onChange={(e) =>
-                      updateVideo(vid.uid, { title: e.target.value })
+                      updateVideo(editingVideo.uid, { title: e.target.value })
                     }
                   />
                 </div>
@@ -271,10 +232,10 @@ export function VideosListEditor({
                   <label className={labelCls}>YouTube URL or Video ID</label>
                   <input
                     className={inputCls}
-                    value={vid.youtubeId}
+                    value={editingVideo.youtubeId}
                     onChange={(e) => {
                       const youtubeId = extractYouTubeVideoId(e.target.value);
-                      updateVideo(vid.uid, {
+                      updateVideo(editingVideo.uid, {
                         youtubeId,
                         thumbnail: `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg`,
                       });
@@ -282,16 +243,39 @@ export function VideosListEditor({
                   />
                 </div>
               </div>
-
               <ImageField
                 label="Thumbnail (Auto from YouTube or Upload Custom)"
-                value={vid.thumbnail}
-                onChange={(thumbnail) => updateVideo(vid.uid, { thumbnail })}
+                value={editingVideo.thumbnail}
+                onChange={(thumbnail) => updateVideo(editingVideo.uid, { thumbnail })}
               />
             </div>
-          ))}
-        </div>
-      </div>
+          </div>
+        ) : (
+          <AdminDataTable
+            rows={data.videos.map((vid, idx) => ({
+              id: vid.uid,
+              image: vid.thumbnail,
+              title: vid.title,
+              subtitle: `youtube.com/watch?v=${vid.youtubeId}`,
+              meta: `Order #${idx + 1}`,
+              statusLabel: "Published",
+              statusTone: "green",
+              viewHref: `https://www.youtube.com/watch?v=${vid.youtubeId}`,
+            }))}
+            metaHeader="ORDER"
+            searchPlaceholder="Search videos by title or ID..."
+            onEdit={(id) => setEditingUid(id)}
+            onDelete={(id) => {
+              const v = data.videos.find((x) => x.uid === id);
+              if (v) deleteVideo(v.uid, v.title);
+            }}
+            onMove={(id, delta) => {
+              const idx = data.videos.findIndex((x) => x.uid === id);
+              if (idx !== -1) moveVideo(idx, delta);
+            }}
+            emptyText="No videos found."
+          />
+        )
       )}
     </div>
   );
