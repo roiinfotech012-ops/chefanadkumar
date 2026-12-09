@@ -82,16 +82,20 @@ export default async function BlogPostDetailPage({
         </div>
 
         <header className="space-y-5">
-          <div className="flex flex-wrap items-center gap-4">
-            <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#DCA54C]/15 border border-[#DCA54C]/40 font-sans text-xs uppercase tracking-[0.2em] text-[#DCA54C] font-semibold">
-              <Tag className="w-3.5 h-3.5" />
-              {post.category}
-            </span>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-4">
+              <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#DCA54C]/15 border border-[#DCA54C]/40 font-sans text-xs uppercase tracking-[0.2em] text-[#DCA54C] font-semibold">
+                <Tag className="w-3.5 h-3.5" />
+                {post.category}
+              </span>
 
-            <div className="flex items-center gap-2 font-sans text-xs text-ivory/60 tracking-widest uppercase">
-              <Calendar className="w-3.5 h-3.5 text-[#DCA54C]" />
-              <time dateTime={post.date}>{formatBlogDate(post.date)}</time>
+              <div className="flex items-center gap-2 font-sans text-xs text-ivory/60 tracking-widest uppercase">
+                <Calendar className="w-3.5 h-3.5 text-[#DCA54C]" />
+                <time dateTime={post.date}>{formatBlogDate(post.date)}</time>
+              </div>
             </div>
+
+            <BlogShareBar title={post.title} slug={post.slug} size="md" />
           </div>
 
           <h1 className="font-sans text-2xl sm:text-4xl md:text-5xl font-semibold text-white uppercase tracking-[0.1em] leading-tight">
@@ -118,12 +122,9 @@ export default async function BlogPostDetailPage({
             <p key={idx}>{para}</p>
           ))}
 
-          <div className="pt-6 mt-6 border-t border-white/10 space-y-5">
-            <BlogShareBar title={post.title} slug={post.slug} variant="full" />
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs uppercase tracking-[0.2em] text-[#DCA54C]">
-              <span>Written by Executive Chef Anand Kumar</span>
-              <span>Official Culinary Chronicle</span>
-            </div>
+          <div className="pt-6 mt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs uppercase tracking-[0.2em] text-[#DCA54C]">
+            <span>Written by Executive Chef Anand Kumar</span>
+            <span>Official Culinary Chronicle</span>
           </div>
         </div>
 

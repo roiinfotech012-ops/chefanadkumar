@@ -113,9 +113,12 @@ export default function BlogGallery({
 
               <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between space-y-6">
                 <div className="space-y-3.5">
-                  <div className="flex items-center gap-2 font-sans text-xs text-ivory/55 tracking-wider uppercase">
-                    <Calendar className="w-3.5 h-3.5 text-[#DCA54C]" />
-                    <time dateTime={post.date}>{formatBlogDate(post.date)}</time>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 font-sans text-xs text-ivory/55 tracking-wider uppercase">
+                      <Calendar className="w-3.5 h-3.5 text-[#DCA54C]" />
+                      <time dateTime={post.date}>{formatBlogDate(post.date)}</time>
+                    </div>
+                    <BlogShareBar title={post.title} slug={post.slug} size="sm" />
                   </div>
 
                   <Link href={`/blog/${post.slug}`} className="block">
@@ -131,26 +134,22 @@ export default function BlogGallery({
                   </p>
                 </div>
 
-                <div className="pt-3 border-t border-white/10 space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <Link
-                      href={`/blog/${post.slug}`}
-                      className="inline-flex items-center gap-2 font-sans text-xs uppercase tracking-[0.2em] text-[#DCA54C] hover:text-white font-semibold transition-colors group/btn"
-                    >
-                      <span>READ ARTICLE</span>
-                      <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover/btn:translate-x-1" />
-                    </Link>
+                <div className="pt-2 flex items-center justify-between border-t border-white/10">
+                  <Link
+                    href={`/blog/${post.slug}`}
+                    className="inline-flex items-center gap-2 font-sans text-xs uppercase tracking-[0.2em] text-[#DCA54C] hover:text-white font-semibold transition-colors group/btn"
+                  >
+                    <span>READ ARTICLE</span>
+                    <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover/btn:translate-x-1" />
+                  </Link>
 
-                    <button
-                      type="button"
-                      onClick={() => setSelectedPost(post)}
-                      className="font-sans text-[11px] uppercase tracking-widest text-ivory/50 hover:text-[#DCA54C] transition-colors cursor-pointer"
-                    >
-                      Quick View
-                    </button>
-                  </div>
-
-                  <BlogShareBar title={post.title} slug={post.slug} variant="compact" />
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPost(post)}
+                    className="font-sans text-[11px] uppercase tracking-widest text-ivory/50 hover:text-[#DCA54C] transition-colors cursor-pointer"
+                  >
+                    Quick View
+                  </button>
                 </div>
               </div>
             </motion.article>
@@ -202,9 +201,16 @@ export default function BlogGallery({
                     <h2 className="font-sans text-2xl sm:text-3xl md:text-4xl font-semibold text-white uppercase tracking-[0.1em]">
                       {selectedPost.title}
                     </h2>
-                    <p className="font-sans text-xs text-ivory/70 uppercase tracking-widest">
-                      {formatBlogDate(selectedPost.date)} &bull; By Executive Chef Anand Kumar
-                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <p className="font-sans text-xs text-ivory/70 uppercase tracking-widest">
+                        {formatBlogDate(selectedPost.date)} &bull; By Executive Chef Anand Kumar
+                      </p>
+                      <BlogShareBar
+                        title={selectedPost.title}
+                        slug={selectedPost.slug}
+                        size="sm"
+                      />
+                    </div>
                   </div>
                 </div>
 
@@ -212,13 +218,6 @@ export default function BlogGallery({
                   {selectedPost.paragraphs.map((para, i) => (
                     <p key={i}>{para}</p>
                   ))}
-                  <div className="pt-4">
-                    <BlogShareBar
-                      title={selectedPost.title}
-                      slug={selectedPost.slug}
-                      variant="full"
-                    />
-                  </div>
                 </div>
               </div>
             </motion.div>
