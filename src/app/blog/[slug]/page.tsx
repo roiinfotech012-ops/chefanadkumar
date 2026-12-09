@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Calendar, Tag } from "lucide-react";
 import { getBlogData } from "@/lib/blog-store";
 import { constructMetadata } from "@/lib/seo";
+import BlogShareBar from "@/components/blog/BlogShareBar";
 
 export const dynamic = "force-dynamic";
 
@@ -117,9 +118,12 @@ export default async function BlogPostDetailPage({
             <p key={idx}>{para}</p>
           ))}
 
-          <div className="pt-6 mt-6 border-t border-white/10 flex items-center justify-between text-xs uppercase tracking-[0.2em] text-[#DCA54C]">
-            <span>Written by Executive Chef Anand Kumar</span>
-            <span>Official Culinary Chronicle</span>
+          <div className="pt-6 mt-6 border-t border-white/10 space-y-5">
+            <BlogShareBar title={post.title} slug={post.slug} variant="full" />
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs uppercase tracking-[0.2em] text-[#DCA54C]">
+              <span>Written by Executive Chef Anand Kumar</span>
+              <span>Official Culinary Chronicle</span>
+            </div>
           </div>
         </div>
 

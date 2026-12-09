@@ -9,6 +9,7 @@ import {
   DEFAULT_BLOG_DATA,
   type BlogPostCmsItem,
 } from "@/lib/blog-types";
+import BlogShareBar from "./BlogShareBar";
 
 function formatBlogDate(dateStr: string) {
   try {
@@ -130,22 +131,26 @@ export default function BlogGallery({
                   </p>
                 </div>
 
-                <div className="pt-2 flex items-center justify-between border-t border-white/10">
-                  <Link
-                    href={`/blog/${post.slug}`}
-                    className="inline-flex items-center gap-2 font-sans text-xs uppercase tracking-[0.2em] text-[#DCA54C] hover:text-white font-semibold transition-colors group/btn"
-                  >
-                    <span>READ ARTICLE</span>
-                    <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover/btn:translate-x-1" />
-                  </Link>
+                <div className="pt-3 border-t border-white/10 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <Link
+                      href={`/blog/${post.slug}`}
+                      className="inline-flex items-center gap-2 font-sans text-xs uppercase tracking-[0.2em] text-[#DCA54C] hover:text-white font-semibold transition-colors group/btn"
+                    >
+                      <span>READ ARTICLE</span>
+                      <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover/btn:translate-x-1" />
+                    </Link>
 
-                  <button
-                    type="button"
-                    onClick={() => setSelectedPost(post)}
-                    className="font-sans text-[11px] uppercase tracking-widest text-ivory/50 hover:text-[#DCA54C] transition-colors cursor-pointer"
-                  >
-                    Quick View
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedPost(post)}
+                      className="font-sans text-[11px] uppercase tracking-widest text-ivory/50 hover:text-[#DCA54C] transition-colors cursor-pointer"
+                    >
+                      Quick View
+                    </button>
+                  </div>
+
+                  <BlogShareBar title={post.title} slug={post.slug} variant="compact" />
                 </div>
               </div>
             </motion.article>
@@ -207,6 +212,13 @@ export default function BlogGallery({
                   {selectedPost.paragraphs.map((para, i) => (
                     <p key={i}>{para}</p>
                   ))}
+                  <div className="pt-4">
+                    <BlogShareBar
+                      title={selectedPost.title}
+                      slug={selectedPost.slug}
+                      variant="full"
+                    />
+                  </div>
                 </div>
               </div>
             </motion.div>
