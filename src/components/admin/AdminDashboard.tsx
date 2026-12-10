@@ -368,7 +368,7 @@ export default function AdminDashboard() {
     portfolio: false,
     recipes: false,
     videos: false,
-    blog: true,
+    blog: false,
     forkTheory: false,
     contact: false,
     social: false,
