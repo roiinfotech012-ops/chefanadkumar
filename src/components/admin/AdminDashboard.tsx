@@ -409,6 +409,9 @@ export default function AdminDashboard() {
     if (mode === "blog" && subTab) setBlogTab(subTab as BlogSectionTab);
     if (mode === "contact" && subTab) setContactTab(subTab as ContactSectionTab);
     if (mode === "social" && subTab) setSocialTab(subTab as SocialSectionTab);
+    if (mode === "inquiries") {
+      void loadAllCmsData();
+    }
     if (mode !== "dashboard" && mode !== "inquiries") {
       setExpandedGroups((prev) => ({ ...prev, [mode]: true }));
     }

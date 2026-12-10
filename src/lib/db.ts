@@ -1,4 +1,12 @@
+import fs from "node:fs";
+import path from "node:path";
 import { Pool, type PoolConfig, type QueryResult, type QueryResultRow } from "pg";
+
+const LOCAL_INQUIRIES_PATH = path.join(
+  process.cwd(),
+  "content",
+  "contact-inquiries.json"
+);
 
 // Global declaration for singleton pool in development/server environments
 declare global {
@@ -148,29 +156,82 @@ export interface ContactInquiryRecord {
   message: string;
 }
 
+function readLocalInquiries(): StoredContactInquiry[] {
+  try {
+    if (!fs.existsSync(LOCAL_INQUIRIES_PATH)) return [];
+    const raw = fs.readFileSync(LOCAL_INQUIRIES_PATH, "utf8");
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as StoredContactInquiry[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function appendLocalInquiry(record: StoredContactInquiry): boolean {
+  try {
+    const dir = path.dirname(LOCAL_INQUIRIES_PATH);
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+    const existing = readLocalInquiries();
+    const updated = [record, ...existing].slice(0, 500);
+    fs.writeFileSync(LOCAL_INQUIRIES_PATH, JSON.stringify(updated, null, 2), "utf8");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function saveContactInquiry(
   inquiry: ContactInquiryRecord
-): Promise<{ saved: boolean; id?: number; error?: string }> {
-  try {
-    await ensureAppTables();
-    const result = await query<{ id: number }>(
-      `INSERT INTO contact_inquiries (name, email, phone, enquiry_type, message)
-       VALUES ($1, $2, $3, $4, $5)
-       RETURNING id`,
-      [
-        inquiry.name,
-        inquiry.email,
-        inquiry.phone,
-        inquiry.enquiryType,
-        inquiry.message,
-      ]
-    );
-    return { saved: true, id: result.rows[0]?.id };
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Unknown database error";
-    console.error("[DB] Failed to save contact inquiry:", message);
-    return { saved: false, error: message };
+): Promise<{ saved: boolean; id?: number; fileSaved?: boolean; error?: string }> {
+  const nowIso = new Date().toISOString();
+  let dbSaved = false;
+  let dbId: number | undefined;
+  let dbError: string | undefined;
+
+  if (Date.now() >= dbUnavailableUntil) {
+    try {
+      await ensureAppTables();
+      const result = await query<{ id: number }>(
+        `INSERT INTO contact_inquiries (name, email, phone, enquiry_type, message)
+         VALUES ($1, $2, $3, $4, $5)
+         RETURNING id`,
+        [
+          inquiry.name,
+          inquiry.email,
+          inquiry.phone,
+          inquiry.enquiryType,
+          inquiry.message,
+        ]
+      );
+      dbSaved = true;
+      dbId = result.rows[0]?.id;
+    } catch (err: unknown) {
+      dbUnavailableUntil = Date.now() + DB_FAILURE_COOLDOWN_MS;
+      dbError = err instanceof Error ? err.message : "Unknown database error";
+      console.error("[DB] Failed to save contact inquiry:", dbError);
+    }
   }
+
+  // Always save to local JSON fallback so enquiries appear in /admin even when PostgreSQL is offline locally
+  const localRecord: StoredContactInquiry = {
+    id: dbId ?? Date.now(),
+    name: inquiry.name,
+    email: inquiry.email,
+    phone: inquiry.phone,
+    enquiry_type: inquiry.enquiryType,
+    message: inquiry.message,
+    created_at: nowIso,
+  };
+  const fileSaved = appendLocalInquiry(localRecord);
+
+  return {
+    saved: dbSaved || fileSaved,
+    id: localRecord.id,
+    fileSaved,
+    error: dbError,
+  };
 }
 
 export interface StoredContactInquiry {
@@ -184,19 +245,48 @@ export interface StoredContactInquiry {
 }
 
 export async function listContactInquiries(limit = 50): Promise<StoredContactInquiry[]> {
-  try {
-    await ensureAppTables();
-    const result = await query<StoredContactInquiry>(
-      `SELECT id, name, email, phone, enquiry_type, message, created_at
-       FROM contact_inquiries
-       ORDER BY created_at DESC
-       LIMIT $1`,
-      [limit]
-    );
-    return result.rows;
-  } catch {
-    return [];
+  let dbRows: StoredContactInquiry[] = [];
+
+  if (Date.now() >= dbUnavailableUntil) {
+    try {
+      await ensureAppTables();
+      const result = await query<StoredContactInquiry>(
+        `SELECT id, name, email, phone, enquiry_type, message, created_at
+         FROM contact_inquiries
+         ORDER BY created_at DESC
+         LIMIT $1`,
+        [limit]
+      );
+      dbRows = result.rows;
+    } catch {
+      dbUnavailableUntil = Date.now() + DB_FAILURE_COOLDOWN_MS;
+    }
   }
+
+  const localRows = readLocalInquiries();
+  if (dbRows.length === 0) {
+    return localRows.slice(0, limit);
+  }
+
+  // Merge DB + local rows without duplicates (match by id or email+message)
+  const seen = new Set(
+    dbRows.map((r) => `${r.email.toLowerCase()}|${r.message.trim()}`)
+  );
+  const merged = [...dbRows];
+  for (const lr of localRows) {
+    const key = `${lr.email.toLowerCase()}|${lr.message.trim()}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      merged.push(lr);
+    }
+  }
+
+  return merged
+    .sort(
+      (a, b) =>
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    )
+    .slice(0, limit);
 }
 
 const SETTING_CACHE_TTL_MS = 30_000;
