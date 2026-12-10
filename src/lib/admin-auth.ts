@@ -1,19 +1,30 @@
 import crypto from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 export const ADMIN_COOKIE_NAME = "chefanand_admin_session";
 
+function cleanEnvValue(raw: string | undefined, fallback: string): string {
+  const val = (raw ?? fallback).trim();
+  if (
+    (val.startsWith('"') && val.endsWith('"')) ||
+    (val.startsWith("'") && val.endsWith("'"))
+  ) {
+    return val.slice(1, -1).trim();
+  }
+  return val;
+}
+
 function getSecret(): string {
-  return (
-    process.env.ADMIN_SESSION_SECRET ||
+  return cleanEnvValue(
+    process.env.ADMIN_SESSION_SECRET,
     "chefanandkumar-admin-session-secret-fallback-2026"
   );
 }
 
 export function getAdminCredentials(): { username: string; password: string } {
   return {
-    username: (process.env.ADMIN_USERNAME || "admin").trim(),
-    password: (process.env.ADMIN_PASSWORD || "ChefAnand@2026").trim(),
+    username: cleanEnvValue(process.env.ADMIN_USERNAME, "admin"),
+    password: cleanEnvValue(process.env.ADMIN_PASSWORD, "ChefAnand@2026"),
   };
 }
 
@@ -66,11 +77,35 @@ export async function isAdminAuthenticated(): Promise<{
   authenticated: boolean;
   username?: string;
 }> {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
-  const result = verifyAdminSessionToken(token);
-  return {
-    authenticated: result.valid,
-    username: result.username,
-  };
+  // 1. Check HttpOnly session cookie first
+  try {
+    const cookieStore = await cookies();
+    const cookieToken = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
+    const cookieResult = verifyAdminSessionToken(cookieToken);
+    if (cookieResult.valid) {
+      return { authenticated: true, username: cookieResult.username };
+    }
+  } catch {
+    // ignore and fall through to header auth
+  }
+
+  // 2. Fallback: Check Authorization: Bearer <token> or X-Admin-Token header
+  // (guarantees login works even behind proxies/cPanel/CDN that strip Set-Cookie)
+  try {
+    const hdrs = await headers();
+    const authHeader = hdrs.get("authorization") || "";
+    const bearerToken = authHeader.toLowerCase().startsWith("bearer ")
+      ? authHeader.slice(7).trim()
+      : undefined;
+    const customToken = hdrs.get("x-admin-token")?.trim();
+    const headerToken = bearerToken || customToken;
+    const headerResult = verifyAdminSessionToken(headerToken);
+    if (headerResult.valid) {
+      return { authenticated: true, username: headerResult.username };
+    }
+  } catch {
+    // ignore
+  }
+
+  return { authenticated: false };
 }

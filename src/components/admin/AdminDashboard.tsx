@@ -70,6 +70,11 @@ import {
   DEFAULT_SOCIAL_DATA,
   type SocialMediaData,
 } from "@/lib/social-types";
+import {
+  adminFetch,
+  clearClientAdminToken,
+  saveClientAdminToken,
+} from "@/lib/admin-client-auth";
 import type { StoredContactInquiry } from "@/lib/db";
 import { HeroEditor, IntroEditor } from "./HeroAndIntroEditors";
 import {
@@ -422,14 +427,14 @@ export default function AdminDashboard() {
         contactRes,
         socialRes,
       ] = await Promise.all([
-        fetch("/api/admin/homepage", { cache: "no-store" }),
-        fetch("/api/admin/about", { cache: "no-store" }),
-        fetch("/api/admin/portfolio", { cache: "no-store" }),
-        fetch("/api/admin/recipes", { cache: "no-store" }),
-        fetch("/api/admin/videos", { cache: "no-store" }),
-        fetch("/api/admin/blog", { cache: "no-store" }),
-        fetch("/api/admin/contact", { cache: "no-store" }),
-        fetch("/api/admin/social", { cache: "no-store" }),
+        adminFetch("/api/admin/homepage"),
+        adminFetch("/api/admin/about"),
+        adminFetch("/api/admin/portfolio"),
+        adminFetch("/api/admin/recipes"),
+        adminFetch("/api/admin/videos"),
+        adminFetch("/api/admin/blog"),
+        adminFetch("/api/admin/contact"),
+        adminFetch("/api/admin/social"),
       ]);
 
       if (
@@ -442,6 +447,7 @@ export default function AdminDashboard() {
         contactRes.status === 401 ||
         socialRes.status === 401
       ) {
+        clearClientAdminToken();
         setAuthenticated(false);
         return;
       }
@@ -500,11 +506,13 @@ export default function AdminDashboard() {
   useEffect(() => {
     (async () => {
       try {
-        const res = await fetch("/api/admin/session", { cache: "no-store" });
+        const res = await adminFetch("/api/admin/session");
         const json = (await res.json()) as { authenticated?: boolean };
         if (json.authenticated) {
           setAuthenticated(true);
           await loadAllCmsData();
+        } else {
+          clearClientAdminToken();
         }
       } finally {
         setCheckingAuth(false);
@@ -519,14 +527,21 @@ export default function AdminDashboard() {
     try {
       const res = await fetch("/api/admin/login", {
         method: "POST",
+        credentials: "include",
+        cache: "no-store",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
       });
-      const json = (await res.json()) as { success?: boolean; message?: string };
+      const json = (await res.json()) as {
+        success?: boolean;
+        message?: string;
+        token?: string;
+      };
       if (!res.ok || !json.success) {
         setLoginError(json.message || "Invalid credentials.");
         return;
       }
+      saveClientAdminToken(json.token);
       setAuthenticated(true);
       setPassword("");
       await loadAllCmsData();
@@ -538,7 +553,8 @@ export default function AdminDashboard() {
   };
 
   const handleLogout = async () => {
-    await fetch("/api/admin/logout", { method: "POST" });
+    clearClientAdminToken();
+    await adminFetch("/api/admin/logout", { method: "POST" }).catch(() => {});
     setAuthenticated(false);
     setStatusBanner(null);
   };
@@ -582,7 +598,7 @@ export default function AdminDashboard() {
         : contactData;
 
     try {
-      const res = await fetch(endpoint, {
+      const res = await adminFetch(endpoint, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -655,7 +671,7 @@ export default function AdminDashboard() {
         : "/api/admin/contact";
 
     try {
-      const res = await fetch(endpoint, { method: "DELETE" });
+      const res = await adminFetch(endpoint, { method: "DELETE" });
       const json = (await res.json()) as {
         success?: boolean;
         data?:

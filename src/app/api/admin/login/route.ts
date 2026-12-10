@@ -12,7 +12,10 @@ export async function POST(req: NextRequest) {
     const body = (await req.json()) as { username?: string; password?: string };
     const { username, password } = getAdminCredentials();
 
-    if ((body.username || "").trim() !== username || (body.password || "") !== password) {
+    if (
+      (body.username || "").trim() !== username ||
+      (body.password || "").trim() !== password
+    ) {
       return NextResponse.json(
         { success: false, message: "Invalid admin username or password." },
         { status: 401 }
@@ -20,19 +23,30 @@ export async function POST(req: NextRequest) {
     }
 
     const token = createAdminSessionToken(username);
-    const res = NextResponse.json({
-      success: true,
-      username,
-    });
+    const res = NextResponse.json(
+      {
+        success: true,
+        username,
+        token,
+      },
+      {
+        headers: {
+          "Cache-Control": "no-store, no-cache, must-revalidate",
+        },
+      }
+    );
 
-    // Respect reverse proxy headers (Nginx, Apache, cPanel, Cloudflare, Vercel)
+    // Only set Secure flag when the client's actual browser request is over HTTPS
     const forwardedProto = req.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
-    const isHttps = forwardedProto === "https" || req.nextUrl.protocol === "https:";
+    const origin = req.headers.get("origin") || req.headers.get("referer") || "";
+    const isBrowserHttps =
+      origin.startsWith("https://") ||
+      (origin === "" && (forwardedProto === "https" || req.nextUrl.protocol === "https:"));
 
     res.cookies.set(ADMIN_COOKIE_NAME, token, {
       httpOnly: true,
       sameSite: "lax",
-      secure: isHttps,
+      secure: isBrowserHttps,
       path: "/",
       maxAge: 60 * 60 * 24 * 7,
     });

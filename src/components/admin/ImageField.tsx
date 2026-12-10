@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Upload, Loader2, ImageIcon } from "lucide-react";
+import { adminFetch } from "@/lib/admin-client-auth";
 
 interface ImageFieldProps {
   label: string;
@@ -26,7 +27,7 @@ export default function ImageField({
     try {
       const formData = new FormData();
       formData.append("file", file);
-      const res = await fetch("/api/admin/upload", {
+      const res = await adminFetch("/api/admin/upload", {
         method: "POST",
         body: formData,
       });
