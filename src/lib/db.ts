@@ -187,6 +187,8 @@ function appendLocalInquiry(record: StoredContactInquiry): boolean {
   }
 }
 
+const INQUIRIES_BLOB_PATH = "cms/contact-inquiries.json";
+
 export async function saveContactInquiry(
   inquiry: ContactInquiryRecord
 ): Promise<{ saved: boolean; id?: number; fileSaved?: boolean; error?: string }> {
@@ -195,7 +197,7 @@ export async function saveContactInquiry(
   let dbId: number | undefined;
   let dbError: string | undefined;
 
-  if (Date.now() >= getDbUnavailableUntil()) {
+  if (canAttemptDatabase()) {
     try {
       await ensureAppTables();
       const result = await query<{ id: number }>(
@@ -231,10 +233,26 @@ export async function saveContactInquiry(
   };
   const fileSaved = appendLocalInquiry(localRecord);
 
+  // Also persist to Vercel Blob when configured (for serverless deployments without PG)
+  let blobSaved = false;
+  if (hasVercelBlob()) {
+    const existingBlob =
+      (await getVercelBlobJson<StoredContactInquiry[]>(INQUIRIES_BLOB_PATH)) ||
+      [];
+    const updatedBlob = [localRecord, ...existingBlob].slice(0, 500);
+    const putRes = await putVercelBlob(
+      INQUIRIES_BLOB_PATH,
+      JSON.stringify(updatedBlob),
+      "application/json",
+      { cacheMaxAgeSeconds: 0 }
+    );
+    blobSaved = putRes.ok;
+  }
+
   return {
-    saved: dbSaved || fileSaved,
+    saved: dbSaved || fileSaved || blobSaved,
     id: localRecord.id,
-    fileSaved,
+    fileSaved: fileSaved || blobSaved,
     error: dbError,
   };
 }
@@ -252,7 +270,7 @@ export interface StoredContactInquiry {
 export async function listContactInquiries(limit = 50): Promise<StoredContactInquiry[]> {
   let dbRows: StoredContactInquiry[] = [];
 
-  if (Date.now() >= getDbUnavailableUntil()) {
+  if (canAttemptDatabase()) {
     try {
       await ensureAppTables();
       const result = await query<StoredContactInquiry>(
@@ -269,20 +287,23 @@ export async function listContactInquiries(limit = 50): Promise<StoredContactInq
   }
 
   const localRows = readLocalInquiries();
-  if (dbRows.length === 0) {
-    return localRows.slice(0, limit);
+  const blobRows = hasVercelBlob()
+    ? (await getVercelBlobJson<StoredContactInquiry[]>(INQUIRIES_BLOB_PATH)) || []
+    : [];
+
+  const allFallback = [...blobRows, ...localRows];
+  if (dbRows.length === 0 && allFallback.length === 0) {
+    return [];
   }
 
-  // Merge DB + local rows without duplicates (match by id or email+message)
-  const seen = new Set(
-    dbRows.map((r) => `${r.email.toLowerCase()}|${r.message.trim()}`)
-  );
-  const merged = [...dbRows];
-  for (const lr of localRows) {
-    const key = `${lr.email.toLowerCase()}|${lr.message.trim()}`;
+  // Merge DB + Blob + local rows without duplicates
+  const seen = new Set<string>();
+  const merged: StoredContactInquiry[] = [];
+  for (const row of [...dbRows, ...allFallback]) {
+    const key = `${row.email.toLowerCase()}|${row.message.trim()}`;
     if (!seen.has(key)) {
       seen.add(key);
-      merged.push(lr);
+      merged.push(row);
     }
   }
 
@@ -294,24 +315,24 @@ export async function listContactInquiries(limit = 50): Promise<StoredContactInq
     .slice(0, limit);
 }
 
-const SETTING_CACHE_TTL_MS = 2_000;
+function isDatabaseConfigured(): boolean {
+  return Boolean(
+    process.env.DATABASE_URL ||
+      process.env.POSTGRES_URL ||
+      process.env.POSTGRESQL_URL ||
+      process.env.DB_HOST ||
+      process.env.PGHOST ||
+      process.env.DB_PASSWORD ||
+      process.env.PGPASSWORD
+  );
+}
+
 const DB_FAILURE_COOLDOWN_MS = 60_000;
 
 declare global {
   // eslint-disable-next-line no-var
-  var __siteSettingsCache:
-    | Map<string, { value: unknown; expiresAt: number }>
-    | undefined;
-  // eslint-disable-next-line no-var
   var __dbUnavailableUntil: number | undefined;
 }
-
-const siteSettingsCache =
-  globalThis.__siteSettingsCache ??
-  (globalThis.__siteSettingsCache = new Map<
-    string,
-    { value: unknown; expiresAt: number }
-  >());
 
 function getDbUnavailableUntil(): number {
   return globalThis.__dbUnavailableUntil ?? 0;
@@ -321,49 +342,38 @@ function setDbUnavailableUntil(ts: number): void {
   globalThis.__dbUnavailableUntil = ts;
 }
 
+function canAttemptDatabase(): boolean {
+  if (!isDatabaseConfigured()) return false;
+  return Date.now() >= getDbUnavailableUntil();
+}
+
 export async function getSiteSetting<T>(key: string): Promise<T | null> {
   // Never attempt live DB sockets during `next build` static generation
   if (process.env.NEXT_PHASE === "phase-production-build") {
     return null;
   }
 
-  const now = Date.now();
-  const cached = siteSettingsCache.get(key);
-  if (cached && cached.expiresAt > now) {
-    return cached.value as T | null;
-  }
-
-  // Fast-path fallback if PostgreSQL recently failed to connect (avoids stalling page loads)
-  if (now < getDbUnavailableUntil()) {
-    if (hasVercelBlob()) {
-      const blobVal = await getVercelBlobJson<T>(`cms/${key}.json`);
-      if (blobVal !== null) {
-        siteSettingsCache.set(key, { value: blobVal, expiresAt: now + SETTING_CACHE_TTL_MS });
-        return blobVal;
+  // Try PostgreSQL first if configured and reachable
+  if (canAttemptDatabase()) {
+    try {
+      await ensureAppTables();
+      const result = await query<{ value: T }>(
+        `SELECT value FROM site_settings WHERE key = $1 LIMIT 1`,
+        [key]
+      );
+      const val = result.rows[0]?.value ?? null;
+      if (val !== null) {
+        return val;
       }
+    } catch {
+      setDbUnavailableUntil(Date.now() + DB_FAILURE_COOLDOWN_MS);
     }
-    return null;
   }
 
-  try {
-    await ensureAppTables();
-    const result = await query<{ value: T }>(
-      `SELECT value FROM site_settings WHERE key = $1 LIMIT 1`,
-      [key]
-    );
-    const val = result.rows[0]?.value ?? null;
-    if (val !== null) {
-      siteSettingsCache.set(key, { value: val, expiresAt: now + SETTING_CACHE_TTL_MS });
-      return val;
-    }
-  } catch {
-    setDbUnavailableUntil(Date.now() + DB_FAILURE_COOLDOWN_MS);
-  }
-
+  // Fallback / serverless persistence via Vercel Blob (fresh cache-busted read across all lambdas)
   if (hasVercelBlob()) {
     const blobVal = await getVercelBlobJson<T>(`cms/${key}.json`);
     if (blobVal !== null) {
-      siteSettingsCache.set(key, { value: blobVal, expiresAt: now + SETTING_CACHE_TTL_MS });
       return blobVal;
     }
   }
@@ -375,26 +385,26 @@ export async function setSiteSetting<T>(
   key: string,
   value: T
 ): Promise<{ saved: boolean; error?: string }> {
-  // Always update/invalidate shared globalThis cache immediately so CMS saves reflect instantly across all routes
-  siteSettingsCache.set(key, { value, expiresAt: Date.now() + SETTING_CACHE_TTL_MS });
   setDbUnavailableUntil(0);
 
   let dbSaved = false;
   let dbError: string | undefined;
 
-  try {
-    await ensureAppTables();
-    await query(
-      `INSERT INTO site_settings (key, value, updated_at)
-       VALUES ($1, $2::jsonb, NOW())
-       ON CONFLICT (key)
-       DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`,
-      [key, JSON.stringify(value)]
-    );
-    dbSaved = true;
-  } catch (err: unknown) {
-    dbError = err instanceof Error ? err.message : "Unknown database error";
-    setDbUnavailableUntil(Date.now() + DB_FAILURE_COOLDOWN_MS);
+  if (isDatabaseConfigured()) {
+    try {
+      await ensureAppTables();
+      await query(
+        `INSERT INTO site_settings (key, value, updated_at)
+         VALUES ($1, $2::jsonb, NOW())
+         ON CONFLICT (key)
+         DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`,
+        [key, JSON.stringify(value)]
+      );
+      dbSaved = true;
+    } catch (err: unknown) {
+      dbError = err instanceof Error ? err.message : "Unknown database error";
+      setDbUnavailableUntil(Date.now() + DB_FAILURE_COOLDOWN_MS);
+    }
   }
 
   // Persist to Vercel Blob when configured (survives serverless restarts/redeploys even without PG)
@@ -412,7 +422,6 @@ export async function setSiteSetting<T>(
   }
 
   if (!dbSaved && !blobSaved) {
-    siteSettingsCache.delete(key);
     return { saved: false, error: dbError || blobError };
   }
 
@@ -424,6 +433,9 @@ export async function saveUploadedMedia(
   contentType: string,
   data: Buffer
 ): Promise<{ saved: boolean; error?: string }> {
+  if (!isDatabaseConfigured()) {
+    return { saved: false, error: "PostgreSQL not configured" };
+  }
   try {
     await ensureAppTables();
     await query(
@@ -443,7 +455,7 @@ export async function saveUploadedMedia(
 export async function getUploadedMedia(
   filename: string
 ): Promise<{ contentType: string; data: Buffer } | null> {
-  if (Date.now() < getDbUnavailableUntil()) {
+  if (!canAttemptDatabase()) {
     return null;
   }
   try {

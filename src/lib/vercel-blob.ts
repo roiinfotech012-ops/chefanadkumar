@@ -96,7 +96,15 @@ export async function getVercelBlobJson<T>(pathname: string): Promise<T | null> 
   try {
     const url = await findVercelBlobUrl(pathname);
     if (!url) return null;
-    const res = await fetch(url, { cache: "no-store" });
+    const sep = url.includes("?") ? "&" : "?";
+    const freshUrl = `${url}${sep}t=${Date.now()}`;
+    const res = await fetch(freshUrl, {
+      cache: "no-store",
+      headers: {
+        "Cache-Control": "no-cache, no-store, must-revalidate",
+        Pragma: "no-cache",
+      },
+    });
     if (!res.ok) return null;
     return (await res.json()) as T;
   } catch {
