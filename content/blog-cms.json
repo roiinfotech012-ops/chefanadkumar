@@ -1,0 +1,83 @@
+{
+  "eyebrow": "CULINARY & TRAVEL CHRONICLES",
+  "heading": "PERSONAL BLOG",
+  "subheading": "Reflections on global gastronomy, luxury hospitality journeys, cultural traditions, and signature dining experiences by Executive Chef Anand Kumar.",
+  "posts": [
+    {
+      "id": "post-366",
+      "slug": "superfood-afternoon-tea-a-wholesome-indulgence",
+      "title": "Superfood Afternoon Tea — A Wholesome Indulgence",
+      "date": "2025-10-28",
+      "category": "FOOD",
+      "featuredImage": "/images/blog/post-366-featured.jpg",
+      "excerpt": "Reimagine your afternoon ritual with a nourishing twist. Our Superfood Afternoon Tea celebrates mindful indulgence — where wellness meets exquisite flavor. Savor an artful selection of treats infused with nature’s most powerful ingredients: matcha-kissed scones, chia-seed parfaits layered with tropical fruits, and beetroot hummus canapés crowned with avocado and microgreens. Sip on antioxidant-rich teas, from […]",
+      "paragraphs": [
+        "Reimagine your afternoon ritual with a nourishing twist. Our Superfood Afternoon Tea celebrates mindful indulgence — where wellness meets exquisite flavor.",
+        "Savor an artful selection of treats infused with nature’s most powerful ingredients: matcha-kissed scones, chia-seed parfaits layered with tropical fruits, and beetroot hummus canapés crowned with avocado and microgreens. Sip on antioxidant-rich teas, from jasmine and hibiscus to turmeric-ginger elixirs that awaken your senses.",
+        "Each bite is thoughtfully crafted to energize, uplift, and delight — a guilt-free journey of vibrant colors, wholesome textures, and botanical aromas.",
+        "Experience tea time that nourishes the body, soothes the soul, and elevates the everyday into something beautifully balanced."
+      ],
+      "published": true
+    },
+    {
+      "id": "post-362",
+      "slug": "super-food-afternoon-tea",
+      "title": "Super Food Afternoon Tea",
+      "date": "2025-05-03",
+      "category": "FOOD",
+      "featuredImage": "/images/blog/post-362-featured.jpg",
+      "excerpt": "Nourish Your Soul – Indulge in a delightful afternoon tea experience, featuring superfoods that will leave you feeling radiant and refreshed. Treat yourself to a nourishing escape, where flavor meets wellness and delight in every bite!",
+      "paragraphs": [
+        "Nourish Your Soul – Indulge in a delightful afternoon tea experience, featuring superfoods that will leave you feeling radiant and refreshed. Treat yourself to a nourishing escape, where flavor meets wellness and delight in every bite!"
+      ],
+      "published": true
+    },
+    {
+      "id": "post-352",
+      "slug": "eid-morning-a-feast-of-flavors-and-love",
+      "title": "Eid Morning: A Feast of Flavors and Love",
+      "date": "2025-03-30",
+      "category": "CULINARY & TRAVEL",
+      "featuredImage": "/images/blog/post-352-featured.jpg",
+      "excerpt": "As the sun rises over the golden mosques and bustling streets of the Middle East, the air is filled with the sweet scent of cardamom and rosewater. It’s Eid al-Fitr, the Festival of Breaking the Fast, and families are gathering for a traditional breakfast feast. In the United Arab Emirates, Oman, and Qatar, the Eid […]",
+      "paragraphs": [
+        "As the sun rises over the golden mosques and bustling streets of the Middle East, the air is filled with the sweet scent of cardamom and rosewater. It’s Eid al-Fitr, the Festival of Breaking the Fast, and families are gathering for a traditional breakfast feast.",
+        "In the United Arab Emirates, Oman, and Qatar, the Eid breakfast table is spread with an array of delicious dishes. There’s Luqaimat, sweet dumplings filled with dates, nuts, and spices, drizzled with honey and rosewater. Machboos, a flavorful rice dish with meat or seafood, is served alongside Shuwa, a slow-cooked stew made with lamb or beef.",
+        "In Saudi Arabia and Kuwait, Gormeh Sabzi, a hearty herb and lamb stew, is a staple of Eid breakfast. Kunafeh, a dessert made with shredded phyllo dough, cheese, and syrup, is a sweet treat that’s hard to resist.",
+        "As families gather around the breakfast table, they share stories, laughter, and tears of joy. The Eid breakfast is a time for bonding, gratitude, and new beginnings. It’s a celebration of the values of Ramadan – compassion, generosity, and community.",
+        "As the morning sun rises higher in the sky, the Eid breakfast feast comes to an end, but the memories and traditions linger on. It’s a truly special time of year, filled with love, laughter, and the warmth of family and friends."
+      ],
+      "published": true
+    },
+    {
+      "id": "post-250",
+      "slug": "international-chefs-day",
+      "title": "International Chefs Day",
+      "date": "2024-11-16",
+      "category": "AFFECTION",
+      "featuredImage": "/images/blog/post-250-featured.jpg",
+      "excerpt": "Join Chef Anand in celebrating International Chefs Day on October 20th! This special day honors chefs worldwide for their culinary mastery and creativity. To mark the occasion, Chef Anand invites you to: Gather friends and family for a flavorful get-together Share appreciation for the chefs in your life Recognize the impact chefs have on […]",
+      "paragraphs": [
+        "Join Chef Anand in celebrating International Chefs Day on October 20th!",
+        "This special day honors chefs worldwide for their culinary mastery and creativity. To mark the occasion, Chef Anand invites you to:",
+        "Gather friends and family for a flavorful get-together Share appreciation for the chefs in your life Recognize the impact chefs have on our communities",
+        "By celebrating International Chefs Day, Chef Anand inspires the next generation of culinary artists and food lovers to pursue their passions!",
+        "Let’s come together to thank and celebrate the chefs who bring joy and nourishment to our tables. #InternationalChefsDay #CelebrateChefs #ChefAnand”"
+      ],
+      "published": true
+    },
+    {
+      "id": "post-161",
+      "slug": "flavorful-tribute",
+      "title": "Flavorful Tribute",
+      "date": "2024-11-11",
+      "category": "FOOD",
+      "featuredImage": "/images/blog/post-161-featured.jpg",
+      "excerpt": "“Celebrate Breast Cancer Awareness Month with our exclusive Arrival Macaroon. This delicate treat combines the sweetness of strawberry and hibiscus with the tanginess of mixed berry jam, representing the beauty and complexity of life. Every macaroon sold supports our commitment to awareness and research.”",
+      "paragraphs": [
+        "“Celebrate Breast Cancer Awareness Month with our exclusive Arrival Macaroon. This delicate treat combines the sweetness of strawberry and hibiscus with the tanginess of mixed berry jam, representing the beauty and complexity of life. Every macaroon sold supports our commitment to awareness and research.”"
+      ],
+      "published": true
+    }
+  ]
+}
