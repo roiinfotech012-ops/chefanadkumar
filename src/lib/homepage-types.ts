@@ -280,6 +280,7 @@ export const DEFAULT_HOMEPAGE_DATA: HomepageData = {
       { id: "lw-3", title: "Artisanal Tiers", src: "/images/latest-work/latest-hd-3.jpg" },
       { id: "lw-4", title: "Kataifi King Prawns", src: "/images/latest-work/latest-hd-4.jpg" },
       { id: "lw-5", title: "Open-Fire Asado", src: "/images/latest-work/latest-hd-5.jpg" },
+      { id: "lw-6", title: "Smoked Salmon & Poached Egg Croissant", src: "/images/latest-work/latest-hd-6.jpg" },
     ],
   },
   plateShowcase: {
