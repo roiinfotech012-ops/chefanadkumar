@@ -1,0 +1,151 @@
+{
+  "hero": {
+    "subheading": "Passion. Leadership. Global Excellence.",
+    "titleFirst": "The Man Behind",
+    "titleHighlight": "The Craft",
+    "description": "Executive Chef Anand Kumar brings over two decades of culinary mastery, pre-opening experience, and international hotel kitchen leadership to modern gastronomy.",
+    "portrait": "/api/uploads/1796876227011-img_6071.jpg",
+    "portraitName": "Chef Anand Kumar",
+    "portraitRole": "Executive Chef • International Hospitality"
+  },
+  "biography": {
+    "eyebrow": "Authentic Biography",
+    "heading": "A LIFE DEDICATED TO CULINARY EXCELLENCE",
+    "paragraphs": [
+      "Every chef has a story, but some journeys are defined not only by the dishes they create but by the lives they inspire, the teams they build, and the cultures they embrace. My journey in the culinary world is one such story — a journey that began with a dream and evolved into a lifelong pursuit of excellence.",
+      "Born with a passion for food and hospitality, I laid the foundation of my career at the prestigious Institute of Hotel Management, Catering Technology & Applied Nutrition in Kolkata. While many saw cooking as a profession, I saw it as an art form capable of bringing people together, creating memories, and telling stories through flavors.",
+      "My professional journey began in 2002 as a Kitchen Management Trainee at JW Marriott Mumbai. Those early years taught me the fundamentals of discipline, consistency, and the relentless pursuit of perfection. Long hours in the kitchen, learning from experienced chefs, and understanding the intricacies of luxury hospitality shaped my character and strengthened my commitment to the craft.",
+      "Driven by an unwavering desire to grow, I joined Hyatt Regency Mumbai, where I spent nearly a decade progressing through the ranks — from Chef de Partie to Sous Chef, Chef de Cuisine, and ultimately Executive Sous Chef. These years were transformative. Beyond mastering culinary techniques, I learned the art of leadership, team development, cost management, and operational excellence. It was here that I discovered that great kitchens are built not only on recipes but on people.",
+      "In 2014, I stepped into my first Executive Chef role at Hyatt Hyderabad. This was a defining milestone in my career. Leading large culinary teams and overseeing multi-outlet operations challenged me to think beyond the kitchen. I became responsible for shaping dining experiences, driving business performance, and mentoring future culinary leaders.",
+      "The following years took me across continents and cultures. From Hilton Bengaluru to the pristine islands of the Maldives at VARU by Atmosphere, I embraced opportunities to create innovative dining concepts while celebrating local ingredients and traditions. Every destination offered new lessons, new flavors, and new perspectives on hospitality.",
+      "My passion for pre-opening projects led me to some of the most exciting assignments of my career. I played key leadership roles in launching Emerald Zanzibar Resort & Spa in Tanzania, JW Marriott Goa in India, and later supported Melia Ngorongoro Lodge in Tanzania. Building a culinary operation from the ground up requires vision, resilience, and attention to detail. These projects allowed me to create culinary identities that reflected the spirit of each destination while delivering world-class guest experiences.",
+      "In 2023, I joined Melia Desert Palm Dubai as Executive Chef, where I led luxury culinary operations in one of the world's most competitive hospitality markets. Here, I focused on innovation, sustainability, team development, and creating memorable dining experiences that aligned with the highest international standards.",
+      "Today, as Executive Chef of The George Hotel in Lagos, Nigeria, I continue to push boundaries and redefine excellence. My role extends far beyond menu creation. I am a mentor, strategist, innovator, and leader committed to building strong culinary teams, driving business growth, and delivering unforgettable guest experiences.",
+      "Throughout my journey, I have remained a lifelong student of food. Whether exploring ancient cuisines, traveling to understand different cultures, hosting unique dining experiences, or sharing knowledge through cooking shows, podcasts, and industry forums, I believe learning never stops.",
+      "Looking back, my career has never been solely about reaching the next position. It has been about creating impact — on guests, colleagues, businesses, and the culinary industry itself. From a young trainee in Mumbai to leading luxury hotel kitchens across four continents, every step has reinforced one belief:",
+      "Food is more than nourishment. It is culture, emotion, memory, and connection.",
+      "And my journey is far from over."
+    ],
+    "quoteAttribution": "— Executive Chef Anand Kumar",
+    "editorialImage": "/images/original/fullwidth/model3.jpg",
+    "editorialCaption": "Culinary Craftsmanship • Global Kitchen Operations"
+  },
+  "timeline": {
+    "eyebrow": "Professional Milestones",
+    "headingFirst": "Career",
+    "headingHighlight": "Progression",
+    "subtitle": "Two decades of culinary leadership, pre-opening hotel launches, brigade mentorship, and five-star luxury directorship across five global regions.",
+    "milestones": [
+      {
+        "id": "milestone-1",
+        "period": "Foundational Education",
+        "role": "Culinary & Hospitality Education",
+        "organization": "Institute of Hotel Management, Catering Technology & Applied Nutrition",
+        "location": "Kolkata, India",
+        "description": "Comprehensive formal culinary arts and hospitality administration training, establishing rigorous foundational French and international classical culinary techniques."
+      },
+      {
+        "id": "milestone-2",
+        "period": "2002 - Early Professional Training",
+        "role": "Kitchen Operations & Culinary Craft",
+        "organization": "JW Marriott Mumbai",
+        "location": "Mumbai, India",
+        "description": "Intensive culinary operations at one of India's premier luxury flagship hotels, mastering high-volume banquet excellence and fine dining precision."
+      },
+      {
+        "id": "milestone-3",
+        "period": "Progression through Senior Kitchen Roles",
+        "role": "Sous Chef & Senior Kitchen Operations",
+        "organization": "Hyatt Regency Mumbai",
+        "location": "Mumbai, India",
+        "description": "Advanced through culinary leadership tiers, supervising kitchen brigades, specialty restaurant conceptualization, and international culinary standards."
+      },
+      {
+        "id": "milestone-4",
+        "period": "2014 - First Executive Chef Role",
+        "role": "Executive Chef",
+        "organization": "Hyatt Hyderabad",
+        "location": "Hyderabad, India",
+        "description": "Assumed full culinary directorship as Executive Chef in 2014, steering kitchen brigade leadership, signature menus, VIP banquets, and operational profitability."
+      },
+      {
+        "id": "milestone-5",
+        "period": "Executive Leadership",
+        "role": "Executive Chef",
+        "organization": "Hilton Bengaluru Embassy GolfLinks",
+        "location": "Bengaluru, India",
+        "description": "Led culinary direction and high-end restaurant concepts in Bengaluru's prominent luxury business and lifestyle precinct."
+      },
+      {
+        "id": "milestone-6",
+        "period": "International Island Resort Luxury",
+        "role": "Executive Chef",
+        "organization": "VARU by Atmosphere",
+        "location": "Maldives",
+        "description": "Orchestrated premium multi-outlet culinary programs at the luxury private island resort, catering to discerning global travelers and sustainable oceanfront gastronomy."
+      },
+      {
+        "id": "milestone-7",
+        "period": "Five-Star Luxury Resort Directorship",
+        "role": "Executive Chef",
+        "organization": "Emerald Zanzibar Resort & Spa",
+        "location": "Zanzibar, Tanzania",
+        "description": "Directed high-end multi-concept resort dining, fusing East African coastal flavors with global fine dining standards across multiple signature restaurants."
+      },
+      {
+        "id": "milestone-8",
+        "period": "Luxury Destination Resort Operations",
+        "role": "Executive Chef",
+        "organization": "JW Marriott Goa",
+        "location": "Goa, India",
+        "description": "Curated coastal culinary luxury, farm-to-table partnerships, and signature dining venues in India's leading luxury leisure destination."
+      },
+      {
+        "id": "milestone-9",
+        "period": "Bespoke Wilderness Luxury",
+        "role": "Executive Chef",
+        "organization": "Meliá Ngorongoro Lodge",
+        "location": "Ngorongoro Conservation Area, Tanzania",
+        "description": "Engineered extraordinary wilderness dining experiences overlooking the UNESCO World Heritage crater, integrating local tribal harvests with world-class fine dining."
+      },
+      {
+        "id": "milestone-10",
+        "period": "Polo Club & Boutique Luxury",
+        "role": "Executive Chef",
+        "organization": "Meliá Desert Palm",
+        "location": "Dubai, United Arab Emirates",
+        "description": "Spearheaded premier equestrian estate dining, Argentine asado steakhouse traditions, and contemporary international gastronomy in Dubai."
+      },
+      {
+        "id": "milestone-11",
+        "period": "International Executive Directorship",
+        "role": "Executive Chef",
+        "organization": "The George Hotel",
+        "location": "Lagos, Nigeria",
+        "description": "Executive culinary leader steering Lagos' renowned luxury boutique hotel, driving culinary prestige, diplomatic dining, and benchmark hospitality excellence."
+      }
+    ]
+  },
+  "philosophy": {
+    "eyebrow": "Kitchen Leadership & Operations",
+    "heading": "THE PHILOSOPHY OF LEADERSHIP",
+    "mantraEyebrow": "Leadership Core Belief",
+    "mantra": "CARE FOR THE TEAM SO THEY CAN BE THEIR BEST.",
+    "mantraDescription": "With more than two decades in luxury hospitality across India, the Maldives, Tanzania, the UAE, and Nigeria, Chef Anand balances culinary creativity with unwavering operational discipline. A successful kitchen is not driven by one chef alone, but by an empowered brigade striving towards a shared standard of excellence.",
+    "pillarsHeading": "Foundations of My Work Style",
+    "pillars": [
+      "Hands-on culinary leadership that leads by example during busy services, pre-openings, and VIP banquets.",
+      "People-first mentorship focused on developing young chefs and empowering future executive culinary leaders.",
+      "Process-driven kitchen operations with strict discipline in food safety, cost control, and sustainability.",
+      "Pre-opening systems architecture built on clear communication channels and accountability at every station.",
+      "Creative menu engineering that blends regional heritage ingredients with contemporary global gastronomy.",
+      "Positive, respectful, and collaborative brigade culture that stays calm and solution-oriented under pressure.",
+      "Lifelong culinary curiosity through international travel, industry forums, cooking demonstrations, and media.",
+      "Guest-centric dining craftsmanship designed to create lasting emotional memories beyond the plate."
+    ],
+    "ctaHeading": "Seeking Executive Culinary Leadership or Advisory?",
+    "ctaSubtitle": "Collaborate on hotel pre-openings, menu revamps, or brigade training.",
+    "ctaLabel": "Connect With Chef Anand",
+    "ctaHref": "/contact"
+  }
+}
