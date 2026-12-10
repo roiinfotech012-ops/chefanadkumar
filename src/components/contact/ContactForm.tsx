@@ -80,7 +80,7 @@ export default function ContactForm({
   };
 
   return (
-    <div className="bg-obsidian-100 border border-white/10 p-6 sm:p-10 rounded-2xl shadow-2xl relative">
+    <div className="h-full flex flex-col bg-obsidian-100 border border-white/10 p-6 sm:p-10 rounded-2xl shadow-2xl relative">
       <h3 className="font-serif text-2xl sm:text-3xl text-ivory-light font-light mb-6">
         {config.headingFirst}{" "}
         <span className="italic text-gold">{config.headingHighlight}</span>
@@ -106,7 +106,7 @@ export default function ContactForm({
         </div>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={handleSubmit(onSubmit)} className="flex-1 flex flex-col gap-5">
         <div>
           <label className="block text-xs uppercase tracking-widest text-ivory/70 font-sans mb-2">
             Your Name *
@@ -173,7 +173,7 @@ export default function ContactForm({
           )}
         </div>
 
-        <div>
+        <div className="flex-1 flex flex-col">
           <label className="block text-xs uppercase tracking-widest text-ivory/70 font-sans mb-2">
             Your Message *
           </label>
@@ -181,7 +181,7 @@ export default function ContactForm({
             rows={5}
             {...register("message")}
             placeholder="Tell Chef Anand Kumar about your vision, restaurant project, or consultation needs..."
-            className="w-full px-4 py-3 bg-obsidian border border-white/10 rounded-xl text-ivory placeholder-ivory/30 focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold transition-colors font-sans text-sm resize-none"
+            className="w-full flex-1 min-h-[150px] px-4 py-3 bg-obsidian border border-white/10 rounded-xl text-ivory placeholder-ivory/30 focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold transition-colors font-sans text-sm resize-none"
           />
           {errors.message && (
             <p className="text-xs text-red-400 mt-1 font-sans">{errors.message.message}</p>

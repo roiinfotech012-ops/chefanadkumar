@@ -12,7 +12,7 @@ export default function ContactDetails({
   data = DEFAULT_HOMEPAGE_DATA.enquiry.contact,
 }: ContactDetailsProps) {
   return (
-    <div className="space-y-8">
+    <div className="h-full flex flex-col justify-between gap-6">
       <div>
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-gold/30 bg-gold/5 text-gold text-xs uppercase tracking-widest mb-4">
           <Compass className="w-3.5 h-3.5" />

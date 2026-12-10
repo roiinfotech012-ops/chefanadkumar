@@ -33,12 +33,12 @@ export default function HomeEnquirySection({
           <div className="h-[3px] w-24 sm:w-28 bg-[#DCA54C] mt-3 rounded-full" />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          <div className="lg:col-span-5">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-stretch">
+          <div className="h-full">
             <ContactDetails data={data.contact} />
           </div>
 
-          <div className="lg:col-span-7">
+          <div className="h-full">
             <ContactForm />
           </div>
         </div>
