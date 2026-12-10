@@ -10,25 +10,84 @@ interface BlogShareBarProps {
 }
 
 function getPostUrl(slug: string): string {
+  const safeSlug = encodeURIComponent(slug.trim());
   if (typeof window !== "undefined") {
-    return `${window.location.origin}/blog/${slug}`;
+    return `${window.location.origin}/blog/${safeSlug}`;
   }
-  const base = process.env.NEXT_PUBLIC_SITE_URL || "https://www.chefanandkumar.com";
-  return `${base.replace(/\/$/, "")}/blog/${slug}`;
+  const base =
+    process.env.NEXT_PUBLIC_SITE_URL || "https://www.chefanandkumar.com";
+  return `${base.replace(/\/+$/, "")}/blog/${safeSlug}`;
 }
 
-async function copyText(text: string): Promise<boolean> {
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+async function copyRichLink(url: string): Promise<boolean> {
+  const escaped = escapeHtml(url);
+  const htmlLink = `<a href="${escaped}">${escaped}</a>`;
+
+  // 1. Modern Clipboard API writing BOTH HTML hyperlink (<a href>) and plain URL text
   try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
+    if (navigator.clipboard?.write && typeof ClipboardItem !== "undefined") {
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          "text/plain": new Blob([url], { type: "text/plain" }),
+          "text/html": new Blob([htmlLink], { type: "text/html" }),
+        }),
+      ]);
       return true;
     }
   } catch {
     // fallback below
   }
+
+  // 2. Plain text Clipboard API
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(url);
+      return true;
+    }
+  } catch {
+    // fallback below
+  }
+
+  // 3. Rich anchor selection copy fallback (works over plain HTTP & legacy browsers)
+  try {
+    const container = document.createElement("div");
+    container.style.position = "fixed";
+    container.style.left = "-9999px";
+    container.style.top = "0";
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.textContent = url;
+    container.appendChild(anchor);
+    document.body.appendChild(container);
+
+    const selection = window.getSelection();
+    if (selection) {
+      const range = document.createRange();
+      range.selectNodeContents(container);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      const ok = document.execCommand("copy");
+      selection.removeAllRanges();
+      document.body.removeChild(container);
+      if (ok) return true;
+    } else {
+      document.body.removeChild(container);
+    }
+  } catch {
+    // fallback to plain textarea below
+  }
+
   try {
     const ta = document.createElement("textarea");
-    ta.value = text;
+    ta.value = url;
     ta.style.position = "fixed";
     ta.style.opacity = "0";
     document.body.appendChild(ta);
@@ -60,7 +119,7 @@ export default function BlogShareBar({
 
   const handleWhatsApp = () => {
     const url = getPostUrl(slug);
-    const text = encodeURIComponent(`${title}\n\nRead more: ${url}`);
+    const text = encodeURIComponent(url);
     window.open(`https://wa.me/?text=${text}`, "_blank", "noopener,noreferrer");
   };
 
@@ -75,14 +134,14 @@ export default function BlogShareBar({
 
   const handleInstagram = async () => {
     const url = getPostUrl(slug);
-    await copyText(url);
-    showToast("Copied for Instagram!");
+    await copyRichLink(url);
+    showToast("Link copied for Instagram!");
     window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
   };
 
   const handleCopyLink = async () => {
     const url = getPostUrl(slug);
-    const ok = await copyText(url);
+    const ok = await copyRichLink(url);
     if (ok) {
       showToast("Link copied!", true);
     }
@@ -92,7 +151,10 @@ export default function BlogShareBar({
   const iconSize = size === "sm" ? "w-3.5 h-3.5" : "w-4 h-4";
 
   return (
-    <div className="relative inline-flex items-center gap-1.5 sm:gap-2 shrink-0">
+    <div
+      className="relative inline-flex items-center gap-1.5 sm:gap-2 shrink-0"
+      aria-label={`Share ${title}`}
+    >
       {feedback && (
         <span className="absolute -top-8 right-0 whitespace-nowrap px-2.5 py-1 rounded-md bg-black/90 border border-emerald-500/40 text-[10px] font-sans font-medium text-emerald-300 shadow-lg z-30 pointer-events-none">
           {feedback}
