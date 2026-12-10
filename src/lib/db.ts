@@ -2,9 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { Pool, type PoolConfig, type QueryResult, type QueryResultRow } from "pg";
 import {
-  getVercelBlobJson,
+  getVersionedCmsBlob,
   hasVercelBlob,
-  putVercelBlob,
+  putVersionedCmsBlob,
 } from "./vercel-blob";
 
 const LOCAL_INQUIRIES_PATH = path.join(
@@ -60,10 +60,7 @@ function createPool(): Pool {
 }
 
 export const pool: Pool = globalThis.__pgPoolInstance ?? createPool();
-
-if (process.env.NODE_ENV !== "production") {
-  globalThis.__pgPoolInstance = pool;
-}
+globalThis.__pgPoolInstance = pool;
 
 export async function query<R extends QueryResultRow = Record<string, unknown>>(
   text: string,
@@ -85,6 +82,14 @@ export async function testDatabaseConnection(): Promise<{
   version?: string;
   error?: string;
 }> {
+  if (!canAttemptDatabase()) {
+    return {
+      success: false,
+      error: isDatabaseConfigured()
+        ? "PostgreSQL unreachable (using Vercel Blob / local JSON fallback)."
+        : "PostgreSQL not configured (using Vercel Blob / local JSON fallback).",
+    };
+  }
   try {
     const client = await pool.connect();
     try {
@@ -106,8 +111,8 @@ export async function testDatabaseConnection(): Promise<{
       client.release();
     }
   } catch (err: unknown) {
+    setDbUnavailableUntil(Date.now() + DB_FAILURE_COOLDOWN_MS);
     const message = err instanceof Error ? err.message : "Unknown database error";
-    console.error("PostgreSQL connection check failed:", message);
     return {
       success: false,
       error: message,
@@ -187,7 +192,7 @@ function appendLocalInquiry(record: StoredContactInquiry): boolean {
   }
 }
 
-const INQUIRIES_BLOB_PATH = "cms/contact-inquiries.json";
+const INQUIRIES_BLOB_KEY = "contact_inquiries";
 
 export async function saveContactInquiry(
   inquiry: ContactInquiryRecord
@@ -237,15 +242,10 @@ export async function saveContactInquiry(
   let blobSaved = false;
   if (hasVercelBlob()) {
     const existingBlob =
-      (await getVercelBlobJson<StoredContactInquiry[]>(INQUIRIES_BLOB_PATH)) ||
+      (await getVersionedCmsBlob<StoredContactInquiry[]>(INQUIRIES_BLOB_KEY)) ||
       [];
     const updatedBlob = [localRecord, ...existingBlob].slice(0, 500);
-    const putRes = await putVercelBlob(
-      INQUIRIES_BLOB_PATH,
-      JSON.stringify(updatedBlob),
-      "application/json",
-      { cacheMaxAgeSeconds: 0 }
-    );
+    const putRes = await putVersionedCmsBlob(INQUIRIES_BLOB_KEY, updatedBlob);
     blobSaved = putRes.ok;
   }
 
@@ -288,7 +288,7 @@ export async function listContactInquiries(limit = 50): Promise<StoredContactInq
 
   const localRows = readLocalInquiries();
   const blobRows = hasVercelBlob()
-    ? (await getVercelBlobJson<StoredContactInquiry[]>(INQUIRIES_BLOB_PATH)) || []
+    ? (await getVersionedCmsBlob<StoredContactInquiry[]>(INQUIRIES_BLOB_KEY)) || []
     : [];
 
   const allFallback = [...blobRows, ...localRows];
@@ -370,9 +370,9 @@ export async function getSiteSetting<T>(key: string): Promise<T | null> {
     }
   }
 
-  // Fallback / serverless persistence via Vercel Blob (fresh cache-busted read across all lambdas)
+  // Fallback / serverless persistence via Vercel Blob (immutable versioned URLs = zero CDN staleness)
   if (hasVercelBlob()) {
-    const blobVal = await getVercelBlobJson<T>(`cms/${key}.json`);
+    const blobVal = await getVersionedCmsBlob<T>(key);
     if (blobVal !== null) {
       return blobVal;
     }
@@ -407,16 +407,11 @@ export async function setSiteSetting<T>(
     }
   }
 
-  // Persist to Vercel Blob when configured (survives serverless restarts/redeploys even without PG)
+  // Persist to Vercel Blob under immutable versioned URL so every lambda sees edits immediately
   let blobSaved = false;
   let blobError: string | undefined;
   if (hasVercelBlob()) {
-    const blobRes = await putVercelBlob(
-      `cms/${key}.json`,
-      JSON.stringify(value),
-      "application/json",
-      { cacheMaxAgeSeconds: 0 }
-    );
+    const blobRes = await putVersionedCmsBlob(key, value);
     blobSaved = blobRes.ok;
     blobError = blobRes.error;
   }
