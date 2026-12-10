@@ -9,6 +9,8 @@ import {
 import { listContactInquiries, testDatabaseConnection } from "@/lib/db";
 import type { HomepageData } from "@/lib/homepage-types";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const session = await isAdminAuthenticated();
   if (!session.authenticated) {

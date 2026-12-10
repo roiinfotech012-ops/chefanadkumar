@@ -4,6 +4,8 @@ import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { getBlogData, resetBlogData, saveBlogData } from "@/lib/blog-store";
 import type { BlogPageData } from "@/lib/blog-types";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const session = await isAdminAuthenticated();
   if (!session.authenticated) {

@@ -8,6 +8,8 @@ import {
 } from "@/lib/recipes-store";
 import type { RecipesPageData } from "@/lib/recipes-types";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const session = await isAdminAuthenticated();
   if (!session.authenticated) {

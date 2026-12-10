@@ -4,6 +4,8 @@ import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { getAboutData, resetAboutData, saveAboutData } from "@/lib/about-store";
 import type { AboutPageData } from "@/lib/about-types";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const session = await isAdminAuthenticated();
   if (!session.authenticated) {

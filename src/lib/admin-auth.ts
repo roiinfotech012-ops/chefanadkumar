@@ -1,30 +1,69 @@
 import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 import { cookies, headers } from "next/headers";
 
 export const ADMIN_COOKIE_NAME = "chefanand_admin_session";
 
-function cleanEnvValue(raw: string | undefined, fallback: string): string {
-  const val = (raw ?? fallback).trim();
+function stripQuotesAndBom(raw: string): string {
+  const cleaned = raw.replace(/^\uFEFF/, "").trim();
   if (
-    (val.startsWith('"') && val.endsWith('"')) ||
-    (val.startsWith("'") && val.endsWith("'"))
+    (cleaned.startsWith('"') && cleaned.endsWith('"')) ||
+    (cleaned.startsWith("'") && cleaned.endsWith("'"))
   ) {
-    return val.slice(1, -1).trim();
+    return cleaned.slice(1, -1).trim();
   }
-  return val;
+  return cleaned;
+}
+
+function readEnvKeyFromDisk(key: string): string | undefined {
+  const candidates = [
+    path.join(process.cwd(), ".env.local"),
+    path.join(process.cwd(), ".env"),
+  ];
+  for (const filePath of candidates) {
+    try {
+      if (!fs.existsSync(/*turbopackIgnore: true*/ filePath)) continue;
+      const content = fs.readFileSync(/*turbopackIgnore: true*/ filePath, "utf8");
+      for (const rawLine of content.split(/\r?\n/)) {
+        const line = rawLine.replace(/^\uFEFF/, "").trim();
+        if (!line || line.startsWith("#")) continue;
+        const eqIdx = line.indexOf("=");
+        if (eqIdx === -1) continue;
+        const k = line.slice(0, eqIdx).trim();
+        if (k !== key) continue;
+        const val = stripQuotesAndBom(line.slice(eqIdx + 1));
+        if (val) return val;
+      }
+    } catch {
+      // ignore read errors
+    }
+  }
+  return undefined;
+}
+
+function resolveEnvValue(key: string, fallback: string): string {
+  const fromProcess = process.env[key];
+  if (typeof fromProcess === "string") {
+    const cleaned = stripQuotesAndBom(fromProcess);
+    if (cleaned) return cleaned;
+  }
+  const fromDisk = readEnvKeyFromDisk(key);
+  if (fromDisk) return fromDisk;
+  return fallback;
 }
 
 function getSecret(): string {
-  return cleanEnvValue(
-    process.env.ADMIN_SESSION_SECRET,
+  return resolveEnvValue(
+    "ADMIN_SESSION_SECRET",
     "chefanandkumar-admin-session-secret-fallback-2026"
   );
 }
 
 export function getAdminCredentials(): { username: string; password: string } {
   return {
-    username: cleanEnvValue(process.env.ADMIN_USERNAME, "admin"),
-    password: cleanEnvValue(process.env.ADMIN_PASSWORD, "ChefAnand@2026"),
+    username: resolveEnvValue("ADMIN_USERNAME", "admin"),
+    password: resolveEnvValue("ADMIN_PASSWORD", "ChefAnand@2026"),
   };
 }
 
@@ -90,7 +129,7 @@ export async function isAdminAuthenticated(): Promise<{
   }
 
   // 2. Fallback: Check Authorization: Bearer <token> or X-Admin-Token header
-  // (guarantees login works even behind proxies/cPanel/CDN that strip Set-Cookie)
+  // (guarantees login works even behind proxies/cPanel/Apache/CDN that strip Set-Cookie)
   try {
     const hdrs = await headers();
     const authHeader = hdrs.get("authorization") || "";

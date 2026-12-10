@@ -8,6 +8,8 @@ import {
 } from "@/lib/portfolio-store";
 import type { PortfolioPageData } from "@/lib/portfolio-types";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const session = await isAdminAuthenticated();
   if (!session.authenticated) {

@@ -8,6 +8,8 @@ import {
 } from "@/lib/social-store";
 import type { SocialMediaData } from "@/lib/social-types";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const session = await isAdminAuthenticated();
   if (!session.authenticated) {

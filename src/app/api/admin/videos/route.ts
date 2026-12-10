@@ -8,6 +8,8 @@ import {
 } from "@/lib/videos-store";
 import type { VideoArchivePageData } from "@/lib/videos-types";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const session = await isAdminAuthenticated();
   if (!session.authenticated) {

@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
     const { username, password } = getAdminCredentials();
 
     if (
-      (body.username || "").trim() !== username ||
+      (body.username || "").trim().toLowerCase() !== username.toLowerCase() ||
       (body.password || "").trim() !== password
     ) {
       return NextResponse.json(

@@ -417,7 +417,7 @@ export default function AdminDashboard() {
     }
   };
 
-  const loadAllCmsData = useCallback(async () => {
+  const loadAllCmsData = useCallback(async (tokenOverride?: string) => {
     setLoadingData(true);
     try {
       const [
@@ -430,14 +430,14 @@ export default function AdminDashboard() {
         contactRes,
         socialRes,
       ] = await Promise.all([
-        adminFetch("/api/admin/homepage"),
-        adminFetch("/api/admin/about"),
-        adminFetch("/api/admin/portfolio"),
-        adminFetch("/api/admin/recipes"),
-        adminFetch("/api/admin/videos"),
-        adminFetch("/api/admin/blog"),
-        adminFetch("/api/admin/contact"),
-        adminFetch("/api/admin/social"),
+        adminFetch("/api/admin/homepage", {}, tokenOverride),
+        adminFetch("/api/admin/about", {}, tokenOverride),
+        adminFetch("/api/admin/portfolio", {}, tokenOverride),
+        adminFetch("/api/admin/recipes", {}, tokenOverride),
+        adminFetch("/api/admin/videos", {}, tokenOverride),
+        adminFetch("/api/admin/blog", {}, tokenOverride),
+        adminFetch("/api/admin/contact", {}, tokenOverride),
+        adminFetch("/api/admin/social", {}, tokenOverride),
       ]);
 
       if (
@@ -452,6 +452,9 @@ export default function AdminDashboard() {
       ) {
         clearClientAdminToken();
         setAuthenticated(false);
+        setLoginError(
+          "Session expired or rejected by server. Please sign in again."
+        );
         return;
       }
 
@@ -535,19 +538,28 @@ export default function AdminDashboard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
       });
-      const json = (await res.json()) as {
+      const rawText = await res.text();
+      let json: {
         success?: boolean;
         message?: string;
         token?: string;
-      };
+      } = {};
+      try {
+        json = JSON.parse(rawText);
+      } catch {
+        setLoginError(
+          `Authentication endpoint returned HTTP ${res.status} (non-JSON). Please verify Node.js proxy is running on this domain.`
+        );
+        return;
+      }
       if (!res.ok || !json.success) {
-        setLoginError(json.message || "Invalid credentials.");
+        setLoginError(json.message || `Invalid credentials (HTTP ${res.status}).`);
         return;
       }
       saveClientAdminToken(json.token);
       setAuthenticated(true);
       setPassword("");
-      await loadAllCmsData();
+      await loadAllCmsData(json.token);
     } catch {
       setLoginError("Unable to reach authentication server.");
     } finally {

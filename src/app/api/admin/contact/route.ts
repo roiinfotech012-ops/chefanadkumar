@@ -8,6 +8,8 @@ import {
 } from "@/lib/contact-store";
 import type { ContactPageData } from "@/lib/contact-types";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const session = await isAdminAuthenticated();
   if (!session.authenticated) {
