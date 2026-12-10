@@ -1,7 +1,8 @@
 import { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://www.chefanandkumar.com";
+  const baseUrl = SITE_URL;
   const currentDate = new Date().toISOString();
 
   return [
@@ -31,6 +32,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/video-archive`,
+      lastModified: currentDate,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/fork-theory`,
       lastModified: currentDate,
       changeFrequency: "monthly",
       priority: 0.8,

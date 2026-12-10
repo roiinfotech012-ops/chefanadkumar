@@ -296,6 +296,11 @@ const siteSettingsCache = new Map<string, { value: unknown; expiresAt: number }>
 let dbUnavailableUntil = 0;
 
 export async function getSiteSetting<T>(key: string): Promise<T | null> {
+  // Never attempt live DB sockets during `next build` static generation
+  if (process.env.NEXT_PHASE === "phase-production-build") {
+    return null;
+  }
+
   const now = Date.now();
   const cached = siteSettingsCache.get(key);
   if (cached && cached.expiresAt > now) {

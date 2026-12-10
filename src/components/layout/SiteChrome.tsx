@@ -6,8 +6,15 @@ import Footer from "@/components/layout/Footer";
 import SmoothScroll from "@/components/motion/SmoothScroll";
 import CustomCursor from "@/components/motion/CustomCursor";
 import ScrollProgress from "@/components/motion/ScrollProgress";
+import type { EnquiryContactDetailsData } from "@/lib/homepage-types";
 
-export default function SiteChrome({ children }: { children: React.ReactNode }) {
+export default function SiteChrome({
+  children,
+  contact,
+}: {
+  children: React.ReactNode;
+  contact?: EnquiryContactDetailsData;
+}) {
   const pathname = usePathname();
   const isAdmin = pathname?.startsWith("/admin");
 
@@ -21,7 +28,7 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
       <ScrollProgress />
       <Header />
       <main className="flex-1 relative">{children}</main>
-      <Footer />
+      <Footer contact={contact} />
     </SmoothScroll>
   );
 }

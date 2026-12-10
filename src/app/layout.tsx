@@ -2,16 +2,18 @@ import type { Metadata } from "next";
 import "./globals.css";
 import SiteChrome from "@/components/layout/SiteChrome";
 import { constructMetadata, generatePersonSchema, generateWebSiteSchema } from "@/lib/seo";
+import { getContactPageData } from "@/lib/contact-store";
 
 export const metadata: Metadata = constructMetadata();
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   const personJsonLd = generatePersonSchema();
   const webSiteJsonLd = generateWebSiteSchema();
+  const contactPageData = await getContactPageData();
 
   return (
     <html lang="en" className="dark">
@@ -32,7 +34,7 @@ export default function RootLayout({
         />
       </head>
       <body className="bg-obsidian text-ivory-light font-sans antialiased selection:bg-gold selection:text-obsidian flex flex-col min-h-screen">
-        <SiteChrome>{children}</SiteChrome>
+        <SiteChrome contact={contactPageData.contact}>{children}</SiteChrome>
       </body>
     </html>
   );

@@ -4,10 +4,20 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowUp, ArrowUpRight, Phone, Mail, MapPin } from "lucide-react";
 import { siteContent } from "@/lib/content";
+import {
+  DEFAULT_HOMEPAGE_DATA,
+  type EnquiryContactDetailsData,
+} from "@/lib/homepage-types";
 import MagneticButton from "../motion/MagneticButton";
 import SocialIconsBar from "./SocialIconsBar";
 
-export default function Footer() {
+interface FooterProps {
+  contact?: EnquiryContactDetailsData;
+}
+
+export default function Footer({
+  contact = DEFAULT_HOMEPAGE_DATA.enquiry.contact,
+}: FooterProps) {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -96,13 +106,14 @@ export default function Footer() {
               <div className="flex items-start gap-2.5 sm:gap-3">
                 <MapPin className="w-4 h-4 text-gold shrink-0 mt-0.5 sm:mt-1" />
                 <div className="text-xs sm:text-sm text-ivory/70 leading-relaxed">
-                  {siteContent.contact.address.building ? (
-                    <p className="font-medium text-ivory">{siteContent.contact.address.building}</p>
+                  {contact.building ? (
+                    <p className="font-medium text-ivory">{contact.building}</p>
                   ) : null}
-                  {siteContent.contact.address.street ? (
-                    <p>{siteContent.contact.address.street}</p>
-                  ) : null}
-                  <p>{siteContent.contact.address.city}, {siteContent.contact.address.state} {siteContent.contact.address.postalCode}, {siteContent.contact.address.country}</p>
+                  {contact.street ? <p>{contact.street}</p> : null}
+                  <p>
+                    {contact.city}, {contact.state} {contact.postalCode},{" "}
+                    {contact.country}
+                  </p>
                 </div>
               </div>
 
@@ -110,12 +121,16 @@ export default function Footer() {
                 <Phone className="w-4 h-4 text-gold shrink-0 mt-0.5" />
                 <div className="min-w-0">
                   <a
-                    href={`tel:${siteContent.contact.phone.replace(/\s+/g, "")}`}
+                    href={`tel:${contact.phone.replace(/\s+/g, "")}`}
                     className="hover:text-gold transition-colors font-medium block break-words"
                   >
-                    {siteContent.contact.phone}
+                    {contact.phone}
                   </a>
-                  <span className="text-[11px] sm:text-xs text-ivory/50 block">({siteContent.contact.phoneNote})</span>
+                  {contact.phoneNote ? (
+                    <span className="text-[11px] sm:text-xs text-ivory/50 block">
+                      ({contact.phoneNote})
+                    </span>
+                  ) : null}
                 </div>
               </div>
 
@@ -123,12 +138,16 @@ export default function Footer() {
                 <Mail className="w-4 h-4 text-gold shrink-0 mt-0.5" />
                 <div className="min-w-0">
                   <a
-                    href={`mailto:${siteContent.contact.email}`}
+                    href={`mailto:${contact.email}`}
                     className="hover:text-gold transition-colors font-medium break-all block"
                   >
-                    {siteContent.contact.email}
+                    {contact.email}
                   </a>
-                  <span className="text-[11px] sm:text-xs text-ivory/50 block">({siteContent.contact.emailNote})</span>
+                  {contact.emailNote ? (
+                    <span className="text-[11px] sm:text-xs text-ivory/50 block">
+                      ({contact.emailNote})
+                    </span>
+                  ) : null}
                 </div>
               </div>
             </div>

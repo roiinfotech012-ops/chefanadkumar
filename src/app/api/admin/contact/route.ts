@@ -30,6 +30,7 @@ export async function PUT(req: NextRequest) {
     const body = (await req.json()) as Partial<ContactPageData>;
     const result = await saveContactPageData(body);
     revalidatePath("/contact");
+    revalidatePath("/", "layout");
 
     return NextResponse.json({
       success: true,
@@ -56,6 +57,7 @@ export async function DELETE() {
 
   const result = await resetContactPageData();
   revalidatePath("/contact");
+  revalidatePath("/", "layout");
 
   return NextResponse.json({
     success: true,
