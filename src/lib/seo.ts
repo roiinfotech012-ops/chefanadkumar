@@ -24,6 +24,14 @@ export function constructMetadata({
     },
     description,
     metadataBase: new URL(SITE_URL),
+    icons: {
+      icon: [
+        { url: "/favicon.ico?v=2", sizes: "any" },
+        { url: "/favicon-32x32.png?v=2", type: "image/png", sizes: "32x32" },
+      ],
+      shortcut: "/favicon.ico?v=2",
+      apple: "/apple-touch-icon.png?v=2",
+    },
     alternates: {
       canonical: url,
     },
