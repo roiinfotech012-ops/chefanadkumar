@@ -1,7 +1,7 @@
 {
   "hero": {
     "slide1": {
-      "image": "/images/hero-slider/hero-hd-1.jpg",
+      "image": "/api/uploads/1796634668732-cf58a0c9-e324-455a-bf9b-9f41949448c2.png",
       "eyebrow": "EXECUTIVE CHEF",
       "titleFirst": "Anand",
       "titleHighlight": "Kumar",
@@ -10,14 +10,14 @@
       "ctaHref": "/about"
     },
     "slide2": {
-      "image": "/images/hero-slider/hero-hd-2.jpg",
+      "image": "/api/uploads/1796634339867-928dc342-3547-448d-92b0-651e6c1e3187.png",
       "titleFirst": "Executive",
       "titleHighlight": "Chef",
       "ctaLabel": "EXPLORE PORTFOLIO",
       "ctaHref": "/portfolio"
     },
     "slide3": {
-      "image": "/images/hero-slider/hero-hd-3.jpg",
+      "image": "/api/uploads/1796634516079-e02f3890-788d-4c65-837c-6e2aa0ed6cf4.png",
       "links": [
         {
           "label": "ABOUT",
@@ -37,7 +37,18 @@
         }
       ]
     },
-    "extraSlides": []
+    "extraSlides": [
+      {
+        "id": "slide-1796897705189",
+        "image": "/api/uploads/1796897698041-latest-wotk-3.jpg",
+        "eyebrow": "EXECUTIVE CHEF",
+        "titleFirst": "test",
+        "titleHighlight": "Excellence",
+        "subtitle": "",
+        "ctaLabel": "EXPLORE",
+        "ctaHref": "/about"
+      }
+    ]
   },
   "intro": {
     "headingFirst": "About",
@@ -125,8 +136,8 @@
       },
       {
         "id": "lw-2",
-        "title": "Smoked Bamboo Fish",
-        "src": "/images/latest-work/latest-hd-2.jpg"
+        "title": "cake",
+        "src": "/api/uploads/1796876708671-latest-wotk-16.jpg"
       },
       {
         "id": "lw-3",
@@ -140,8 +151,8 @@
       },
       {
         "id": "lw-5",
-        "title": "Open-Fire Asado",
-        "src": "/images/latest-work/latest-hd-5.jpg"
+        "title": "fish",
+        "src": "/api/uploads/1796876677259-latest-wotk-3.jpg"
       },
       {
         "id": "lw-6",
@@ -157,13 +168,13 @@
         "id": "plate-01",
         "number": "01",
         "title": "Artisan Brie & Roasted Pistachio Slate",
-        "plateImage": "/images/plate-slider/plate-hd-1.png"
+        "plateImage": "/api/uploads/1796628088888-b08d7d28-926a-4e96-a39f-d9166533011d.png"
       },
       {
         "id": "plate-02",
         "number": "02",
         "title": "Smoked Salmon, Avocado & Trout Roe Tartines",
-        "plateImage": "/images/plate-slider/plate-hd-2.png"
+        "plateImage": "/api/uploads/1796628259909-307bcc5b-2965-4ab0-b9c8-7f33c522c22c.png"
       },
       {
         "id": "plate-03",
@@ -182,7 +193,7 @@
   "featuredVideos": {
     "eyebrow": "CULINARY STORIES IN MOTION",
     "heading": "THE STORY IN MOTION",
-    "backgroundImage": "/images/videos/story-motion-bg.jpg",
+    "backgroundImage": "/api/uploads/1796628665303-85a7289f-7f72-43e2-b8ea-831ff6edab15.png",
     "ctaLabel": "EXPLORE VIDEO ARCHIVE (22)",
     "ctaHref": "/video-archive",
     "videos": [
@@ -312,7 +323,7 @@
         "description": "ForkTheory is a strategy-led restaurant consultancy that transforms culinary ideas into high-performing, scalable food businesses. We specialize in concept development, menu engineering, kitchen systems, operational excellence, staff training, and growth strategy — combining creativity with data, discipline with design, and passion with performance. From startups to multi-unit brands, ForkTheory builds restaurants that launch stronger, operate smarter, and scale sustainably while delivering exceptional guest experiences and measurable financial results.",
         "image": "/images/fork-theory-slider/ft-card-1.jpg",
         "ctaText": "Learn More",
-        "ctaHref": "/fork-theory"
+        "ctaHref": "/contact"
       },
       {
         "id": "card-2",
@@ -320,7 +331,7 @@
         "title": "Cuisine",
         "peekLabel": "CUISINE",
         "description": "That sounds like an exciting and diverse concept for a restaurant! To create a menu that aligns with market needs and the restaurant's theme, we can start by conducting thorough market research to understand the preferences of potential customers. Based on this research, we can develop a menu that offers a mix of European, Asian, Oriental, and regional cuisines to cater to a wide range of tastes.",
-        "image": "/images/fork-theory-slider/ft-card-2.jpg",
+        "image": "/api/uploads/1796633869057-cuisine.jpg",
         "ctaText": "Learn More",
         "ctaHref": "/portfolio"
       },
@@ -340,7 +351,7 @@
         "title": "Restaurant designing",
         "peekLabel": "RESTAURANT DESIGNING",
         "description": "That's wonderful to hear! It sounds like you are delving deep into the creation process of your restaurant concept. Developing a clear and cohesive concept is key to establishing a distinct identity for your establishment. From the cuisine to be served, the type of food offered, serving style, packaging, and service rituals, each element plays a crucial role in shaping the overall experience for your guests.\n\nIf you need any assistance or guidance in brainstorming ideas, refining your concept, or mapping out the various elements of your concept, feel free to share more details or ask specific questions. I'm here to help you navigate through the creative process and bring your vision to life.",
-        "image": "/images/fork-theory-slider/ft-card-4.jpg",
+        "image": "/api/uploads/1796633724535-restaurant-designing.jpg",
         "ctaText": "Learn More",
         "ctaHref": "/contact"
       },
@@ -350,7 +361,7 @@
         "title": "Equipment procurement",
         "peekLabel": "EQUIPMENT PROCUREMENT",
         "description": "We will be offering a range of options for purchasing equipment, catering to different budget levels and quality preferences. Having access to a variety of suppliers can provide flexibility and ensure that you can find the right equipment to suit your needs and budget.\n\nIf you need any recommendations on specific types of equipment, guidance on evaluating different brands and models, or tips on negotiating competitive prices, please feel free to ask. I'm here to assist you in making informed decisions and finding the best equipment options for your back-of-house operations.",
-        "image": "/images/fork-theory-slider/ft-card-5.jpg",
+        "image": "/api/uploads/1796633891886-equipment-procurement.jpg",
         "ctaText": "Learn More",
         "ctaHref": "/contact"
       },
@@ -360,7 +371,7 @@
         "title": "Team training",
         "peekLabel": "TEAM TRAINING",
         "description": "We plan a comprehensive training program for your team, tailored to the concept, cuisine, and skill level required. Offering three levels of training - Basic, Mid, and Advanced - is a great way to ensure that each team member receives the necessary skills and knowledge to excel in their roles.\n\nIf you need any assistance in developing training materials, curriculum planning, or guidance on effective training strategies, please don't hesitate to reach out. I'm here to support you in creating a successful and well-trained team for your establishment.",
-        "image": "/images/fork-theory-slider/ft-card-6.jpg",
+        "image": "/api/uploads/1796633736920-training.jpg",
         "ctaText": "Learn More",
         "ctaHref": "/contact"
       },
@@ -370,7 +381,7 @@
         "title": "Hiring",
         "peekLabel": "HIRING",
         "description": "That sounds like a fantastic service you provide! Building a strong team is crucial for the success of any business, especially in the hospitality industry. Recommending candidates with experience in five-star hotels or luxury restaurants can truly elevate the level of service and expertise within a team. If there's anything specific you'd like assistance with or if you have any questions, feel free to let me know. I'm here to help!.",
-        "image": "/images/fork-theory-slider/ft-card-7.jpg",
+        "image": "/api/uploads/1796633902180-hirings.jpg",
         "ctaText": "Learn More",
         "ctaHref": "/contact"
       },
