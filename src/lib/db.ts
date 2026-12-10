@@ -190,7 +190,7 @@ export async function saveContactInquiry(
   let dbId: number | undefined;
   let dbError: string | undefined;
 
-  if (Date.now() >= dbUnavailableUntil) {
+  if (Date.now() >= getDbUnavailableUntil()) {
     try {
       await ensureAppTables();
       const result = await query<{ id: number }>(
@@ -208,7 +208,7 @@ export async function saveContactInquiry(
       dbSaved = true;
       dbId = result.rows[0]?.id;
     } catch (err: unknown) {
-      dbUnavailableUntil = Date.now() + DB_FAILURE_COOLDOWN_MS;
+      setDbUnavailableUntil(Date.now() + DB_FAILURE_COOLDOWN_MS);
       dbError = err instanceof Error ? err.message : "Unknown database error";
       console.error("[DB] Failed to save contact inquiry:", dbError);
     }
@@ -247,7 +247,7 @@ export interface StoredContactInquiry {
 export async function listContactInquiries(limit = 50): Promise<StoredContactInquiry[]> {
   let dbRows: StoredContactInquiry[] = [];
 
-  if (Date.now() >= dbUnavailableUntil) {
+  if (Date.now() >= getDbUnavailableUntil()) {
     try {
       await ensureAppTables();
       const result = await query<StoredContactInquiry>(
@@ -259,7 +259,7 @@ export async function listContactInquiries(limit = 50): Promise<StoredContactInq
       );
       dbRows = result.rows;
     } catch {
-      dbUnavailableUntil = Date.now() + DB_FAILURE_COOLDOWN_MS;
+      setDbUnavailableUntil(Date.now() + DB_FAILURE_COOLDOWN_MS);
     }
   }
 
@@ -292,8 +292,29 @@ export async function listContactInquiries(limit = 50): Promise<StoredContactInq
 const SETTING_CACHE_TTL_MS = 30_000;
 const DB_FAILURE_COOLDOWN_MS = 60_000;
 
-const siteSettingsCache = new Map<string, { value: unknown; expiresAt: number }>();
-let dbUnavailableUntil = 0;
+declare global {
+  // eslint-disable-next-line no-var
+  var __siteSettingsCache:
+    | Map<string, { value: unknown; expiresAt: number }>
+    | undefined;
+  // eslint-disable-next-line no-var
+  var __dbUnavailableUntil: number | undefined;
+}
+
+const siteSettingsCache =
+  globalThis.__siteSettingsCache ??
+  (globalThis.__siteSettingsCache = new Map<
+    string,
+    { value: unknown; expiresAt: number }
+  >());
+
+function getDbUnavailableUntil(): number {
+  return globalThis.__dbUnavailableUntil ?? 0;
+}
+
+function setDbUnavailableUntil(ts: number): void {
+  globalThis.__dbUnavailableUntil = ts;
+}
 
 export async function getSiteSetting<T>(key: string): Promise<T | null> {
   // Never attempt live DB sockets during `next build` static generation
@@ -308,7 +329,7 @@ export async function getSiteSetting<T>(key: string): Promise<T | null> {
   }
 
   // Fast-path fallback if PostgreSQL recently failed to connect (avoids stalling page loads)
-  if (now < dbUnavailableUntil) {
+  if (now < getDbUnavailableUntil()) {
     return null;
   }
 
@@ -322,7 +343,7 @@ export async function getSiteSetting<T>(key: string): Promise<T | null> {
     siteSettingsCache.set(key, { value: val, expiresAt: now + SETTING_CACHE_TTL_MS });
     return val;
   } catch {
-    dbUnavailableUntil = Date.now() + DB_FAILURE_COOLDOWN_MS;
+    setDbUnavailableUntil(Date.now() + DB_FAILURE_COOLDOWN_MS);
     return null;
   }
 }
@@ -331,9 +352,9 @@ export async function setSiteSetting<T>(
   key: string,
   value: T
 ): Promise<{ saved: boolean; error?: string }> {
-  // Always update/invalidate in-memory cache immediately so CMS saves reflect instantly
+  // Always update/invalidate shared globalThis cache immediately so CMS saves reflect instantly across all routes
   siteSettingsCache.set(key, { value, expiresAt: Date.now() + SETTING_CACHE_TTL_MS });
-  dbUnavailableUntil = 0;
+  setDbUnavailableUntil(0);
 
   try {
     await ensureAppTables();
@@ -347,7 +368,7 @@ export async function setSiteSetting<T>(
     return { saved: true };
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Unknown database error";
-    dbUnavailableUntil = Date.now() + DB_FAILURE_COOLDOWN_MS;
+    setDbUnavailableUntil(Date.now() + DB_FAILURE_COOLDOWN_MS);
     // Clear DB cache entry so fallback reads from updated local JSON
     siteSettingsCache.delete(key);
     return { saved: false, error: message };
@@ -378,7 +399,7 @@ export async function saveUploadedMedia(
 export async function getUploadedMedia(
   filename: string
 ): Promise<{ contentType: string; data: Buffer } | null> {
-  if (Date.now() < dbUnavailableUntil) {
+  if (Date.now() < getDbUnavailableUntil()) {
     return null;
   }
   try {
@@ -394,7 +415,7 @@ export async function getUploadedMedia(
       data: Buffer.isBuffer(row.data) ? row.data : Buffer.from(row.data),
     };
   } catch {
-    dbUnavailableUntil = Date.now() + DB_FAILURE_COOLDOWN_MS;
+    setDbUnavailableUntil(Date.now() + DB_FAILURE_COOLDOWN_MS);
     return null;
   }
 }
