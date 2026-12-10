@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ChevronLeft,
@@ -11,6 +12,8 @@ import {
   Volume2,
   VolumeX,
   ZoomIn,
+  ZoomOut,
+  FileText,
   X,
   Play,
   Pause,
@@ -505,9 +508,36 @@ export default function ForkTheoryBook() {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [autoPlay, setAutoPlay] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [desktopViewMode, setDesktopViewMode] = useState<"spread" | "single">("spread");
   const [zoomedPage, setZoomedPage] = useState<BookPageItem | null>(null);
+  const [zoomLarge, setZoomLarge] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const touchStartX = useRef<number | null>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!zoomedPage) {
+      setZoomLarge(false);
+      return;
+    }
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onZoomKey = (e: KeyboardEvent) => {
+      const idx = PAGES.findIndex((p) => p.number === zoomedPage.number);
+      if (e.key === "Escape") setZoomedPage(null);
+      if (e.key === "ArrowRight" && idx < PAGES.length - 1) setZoomedPage(PAGES[idx + 1]);
+      if (e.key === "ArrowLeft" && idx > 0) setZoomedPage(PAGES[idx - 1]);
+    };
+    window.addEventListener("keydown", onZoomKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onZoomKey);
+    };
+  }, [zoomedPage]);
 
   const totalSpreads = SPREADS.length;
 
@@ -653,20 +683,49 @@ export default function ForkTheoryBook() {
         />
       </div>
 
-      {/* Desktop / Tablet 2-Side Open Spiral Menu Book (>= 768px) */}
-      <div className="hidden md:flex w-full flex-col items-center justify-center space-y-6">
+      {/* Desktop / Tablet View (>= 768px): Supports 2-Page Spiral Book OR Large Single-Page Reader */}
+      <div className="hidden md:flex w-full flex-col items-center justify-center space-y-5">
       {/* Luxury Top Toolbar */}
-      <div className="w-full max-w-[1500px] flex flex-wrap items-center justify-between gap-3 px-1">
+      <div className="w-full max-w-[1680px] flex flex-wrap items-center justify-between gap-3 px-1">
         <div className="flex items-center gap-2.5 text-xs font-sans uppercase tracking-[0.2em] text-[#DCA54C]">
           <BookOpen className="w-4 h-4" />
-          <span className="font-semibold">{activeSpread.title}</span>
-          <span className="text-white/30">|</span>
-          <span className="text-white/70">
-            Spread {activeSpreadIdx + 1} of {totalSpreads}
+          <span className="font-semibold">
+            {desktopViewMode === "single" ? "Single-Page Reader Mode" : activeSpread.title}
           </span>
+          {desktopViewMode === "spread" && (
+            <>
+              <span className="text-white/30">|</span>
+              <span className="text-white/70">
+                Spread {activeSpreadIdx + 1} of {totalSpreads}
+              </span>
+            </>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              setDesktopViewMode((m) => (m === "spread" ? "single" : "spread"))
+            }
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border text-xs font-sans font-semibold transition-colors cursor-pointer ${
+              desktopViewMode === "single"
+                ? "bg-[#DCA54C] border-[#DCA54C] text-[#0B0B0A]"
+                : "bg-[#DCA54C]/15 hover:bg-[#DCA54C] border-[#DCA54C]/60 text-[#DCA54C] hover:text-[#0B0B0A]"
+            }`}
+          >
+            {desktopViewMode === "single" ? (
+              <>
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>2-Page Book</span>
+              </>
+            ) : (
+              <>
+                <FileText className="w-3.5 h-3.5" />
+                <span>Single Page (Large Text)</span>
+              </>
+            )}
+          </button>
           <button
             type="button"
             onClick={() => setAutoPlay((v) => !v)}
@@ -725,9 +784,20 @@ export default function ForkTheoryBook() {
         </div>
       </div>
 
+      {/* Large Single-Page Reader Mode on Desktop */}
+      {desktopViewMode === "single" ? (
+        <div className="w-full max-w-[1160px] mx-auto">
+          <MobileSinglePageBook
+            soundEnabled={soundEnabled}
+            setSoundEnabled={setSoundEnabled}
+            onZoom={setZoomedPage}
+          />
+        </div>
+      ) : (
+      <>
       {/* Book Presentation Table & 3D Perspective Stage */}
       <div
-        className="relative w-full max-w-[1500px] select-none flex flex-col items-center justify-center py-2 sm:py-4"
+        className="relative w-full max-w-[1680px] select-none flex flex-col items-center justify-center py-2 sm:py-4"
         style={{ perspective: "2800px" }}
         onTouchStart={(e) => {
           touchStartX.current = e.touches[0].clientX;
@@ -845,11 +915,12 @@ export default function ForkTheoryBook() {
                           e.stopPropagation();
                           setZoomedPage(leftStaticPage);
                         }}
-                        className="p-1 rounded bg-black/70 hover:bg-[#DCA54C] text-white/80 hover:text-[#0B0B0A] border border-white/10 transition-colors cursor-pointer"
-                        aria-label={`Zoom page ${leftStaticPage.number}`}
-                        title="Zoom page"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/80 hover:bg-[#DCA54C] text-[#DCA54C] hover:text-[#0B0B0A] border border-[#DCA54C]/50 text-[10px] font-sans font-semibold uppercase tracking-wider transition-colors cursor-pointer shadow-lg"
+                        aria-label={`Read page ${leftStaticPage.number} full screen`}
+                        title="Read page full screen"
                       >
                         <ZoomIn className="w-3 h-3" />
+                        <span>Read Page</span>
                       </button>
                     </div>
                   </>
@@ -890,11 +961,12 @@ export default function ForkTheoryBook() {
                           e.stopPropagation();
                           setZoomedPage(rightStaticPage);
                         }}
-                        className="p-1 rounded bg-black/70 hover:bg-[#DCA54C] text-white/80 hover:text-[#0B0B0A] border border-white/10 transition-colors cursor-pointer"
-                        aria-label={`Zoom page ${rightStaticPage.number}`}
-                        title="Zoom page"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/80 hover:bg-[#DCA54C] text-[#DCA54C] hover:text-[#0B0B0A] border border-[#DCA54C]/50 text-[10px] font-sans font-semibold uppercase tracking-wider transition-colors cursor-pointer shadow-lg"
+                        aria-label={`Read page ${rightStaticPage.number} full screen`}
+                        title="Read page full screen"
                       >
                         <ZoomIn className="w-3 h-3" />
+                        <span>Read Page</span>
                       </button>
                       <span className="px-2 py-0.5 rounded bg-black/70 border border-white/10 text-[10px] font-sans text-[#DCA54C] tracking-widest">
                         {String(rightStaticPage.number).padStart(2, "0")}
@@ -1012,7 +1084,7 @@ export default function ForkTheoryBook() {
       </div>
 
       {/* Bottom Controls Bar */}
-      <div className="w-full max-w-[1500px] flex flex-wrap items-center justify-between gap-4">
+      <div className="w-full max-w-[1680px] flex flex-wrap items-center justify-between gap-4">
         <button
           type="button"
           onClick={handlePrev}
@@ -1050,7 +1122,7 @@ export default function ForkTheoryBook() {
       </div>
 
       {/* Chapter / Spread Quick-Jump Strip */}
-      <div className="w-full max-w-[1500px] flex flex-wrap items-center justify-center gap-2 pt-1">
+      <div className="w-full max-w-[1680px] flex flex-wrap items-center justify-center gap-2 pt-1">
         {SPREADS.map((spread, idx) => {
           const isActive = idx === activeSpreadIdx;
           return (
@@ -1069,50 +1141,128 @@ export default function ForkTheoryBook() {
           );
         })}
       </div>
+      </>
+      )}
       </div>
 
-      {/* Full-HD Single-Page Zoom Lightbox */}
-      <AnimatePresence>
-        {zoomedPage && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setZoomedPage(null)}
-            className="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
-          >
-            <button
-              type="button"
-              onClick={() => setZoomedPage(null)}
-              className="absolute top-5 right-5 p-3 rounded-full bg-white/10 hover:bg-[#DCA54C] text-white hover:text-[#0B0B0A] transition-colors cursor-pointer z-50"
-              aria-label="Close zoom view"
-            >
-              <X className="w-5 h-5" />
-            </button>
+      {/* Full-HD Single-Page Reader Lightbox (Portaled to document.body so it covers full viewport cleanly) */}
+      {mounted &&
+        createPortal(
+          <AnimatePresence>
+            {zoomedPage && (() => {
+              const currentZoomIdx = PAGES.findIndex(
+                (p) => p.number === zoomedPage.number
+              );
+              const hasPrevZoom = currentZoomIdx > 0;
+              const hasNextZoom = currentZoomIdx < PAGES.length - 1;
 
-            <motion.div
-              initial={{ scale: 0.94, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.94, opacity: 0 }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative max-w-6xl w-full rounded-2xl overflow-hidden border border-[#DCA54C]/40 shadow-2xl bg-[#0B1014]"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={zoomedPage.src}
-                alt={`Fork Theory — Page ${zoomedPage.number}`}
-                className="w-full h-auto object-contain"
-              />
-              <div className="px-5 py-3 bg-[#0E1318] border-t border-white/10 flex items-center justify-between text-xs font-sans uppercase tracking-widest text-[#DCA54C]">
-                <span>
-                  Page {String(zoomedPage.number).padStart(2, "0")} — {zoomedPage.label}
-                </span>
-                <span className="text-white/50">Press ESC or click outside to close</span>
-              </div>
-            </motion.div>
-          </motion.div>
+              return (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  onClick={() => setZoomedPage(null)}
+                  className="fixed inset-0 z-[9999] bg-black/95 backdrop-blur-md flex flex-col items-center justify-between p-3 sm:p-6 overflow-auto"
+                >
+                  {/* Top Reader Controls Bar */}
+                  <div
+                    onClick={(e) => e.stopPropagation()}
+                    className="w-full max-w-6xl flex items-center justify-between gap-3 shrink-0 pb-3"
+                  >
+                    <div className="flex items-center gap-2 text-xs sm:text-sm font-sans uppercase tracking-widest text-[#DCA54C]">
+                      <BookOpen className="w-4 h-4 shrink-0" />
+                      <span className="font-semibold">
+                        Page {String(zoomedPage.number).padStart(2, "0")} / {PAGES.length} — {zoomedPage.label}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setZoomLarge((z) => !z)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-[#DCA54C] text-white hover:text-[#0B0B0A] border border-white/15 text-xs font-sans font-semibold transition-colors cursor-pointer"
+                      >
+                        {zoomLarge ? (
+                          <>
+                            <ZoomOut className="w-3.5 h-3.5" />
+                            <span>Fit Screen</span>
+                          </>
+                        ) : (
+                          <>
+                            <ZoomIn className="w-3.5 h-3.5" />
+                            <span>Zoom 145%</span>
+                          </>
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setZoomedPage(null)}
+                        className="p-2 rounded-full bg-white/10 hover:bg-[#DCA54C] text-white hover:text-[#0B0B0A] border border-white/15 transition-colors cursor-pointer"
+                        aria-label="Close zoom view"
+                      >
+                        <X className="w-5 h-5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Prev / Next Floating Arrows */}
+                  {hasPrevZoom && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setZoomedPage(PAGES[currentZoomIdx - 1]);
+                      }}
+                      className="fixed left-3 sm:left-6 top-1/2 -translate-y-1/2 p-2.5 sm:p-3.5 rounded-full bg-black/80 hover:bg-[#DCA54C] text-white hover:text-[#0B0B0A] border border-[#DCA54C]/50 transition-colors z-[10000] cursor-pointer shadow-xl"
+                      aria-label="Previous page"
+                    >
+                      <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
+                    </button>
+                  )}
+
+                  {hasNextZoom && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setZoomedPage(PAGES[currentZoomIdx + 1]);
+                      }}
+                      className="fixed right-3 sm:right-6 top-1/2 -translate-y-1/2 p-2.5 sm:p-3.5 rounded-full bg-black/80 hover:bg-[#DCA54C] text-white hover:text-[#0B0B0A] border border-[#DCA54C]/50 transition-colors z-[10000] cursor-pointer shadow-xl"
+                      aria-label="Next page"
+                    >
+                      <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
+                    </button>
+                  )}
+
+                  {/* Centered HD Readable Page */}
+                  <div
+                    onClick={(e) => e.stopPropagation()}
+                    className={`flex-1 w-full flex items-center justify-center ${
+                      zoomLarge ? "overflow-auto" : "overflow-hidden"
+                    }`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={zoomedPage.src}
+                      alt={`Fork Theory — Page ${zoomedPage.number}`}
+                      className={
+                        zoomLarge
+                          ? "w-[145%] max-w-none h-auto rounded-xl border border-[#DCA54C]/40 shadow-2xl"
+                          : "max-h-[82vh] max-w-[92vw] w-auto h-auto object-contain rounded-xl border border-[#DCA54C]/40 shadow-2xl"
+                      }
+                    />
+                  </div>
+
+                  <p className="pt-3 text-[11px] font-sans uppercase tracking-widest text-white/45 shrink-0">
+                    Use Left / Right arrows to read next page • Press ESC to close
+                  </p>
+                </motion.div>
+              );
+            })()}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </div>
   );
 }
