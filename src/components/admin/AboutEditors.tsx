@@ -150,63 +150,32 @@ export function AboutBiographyEditor({
         </div>
       </div>
 
-      <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-4">
-        <div className="flex items-center justify-between">
+      <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
+        <div>
           <h3 className="text-base font-semibold text-white uppercase tracking-wider">
-            Biography Paragraphs ({data.paragraphs.length})
+            Full Biography
           </h3>
-          <button
-            type="button"
-            onClick={() =>
-              onChange({
-                ...data,
-                paragraphs: [...data.paragraphs, "New biography paragraph..."],
-              })
-            }
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-gold/15 text-gold text-xs font-medium cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5" /> Add Paragraph
-          </button>
+          <p className="text-xs text-white/55 mt-0.5">
+            Edit the complete biography below in a single editor. Leave a blank line where you want a new paragraph on the website.
+          </p>
         </div>
 
-        <div className="space-y-3">
-          {data.paragraphs.map((para, idx) => (
-            <div
-              key={idx}
-              className="p-3.5 rounded-xl bg-black/40 border border-white/10 space-y-2"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-white/75 uppercase">
-                  Paragraph #{idx + 1}
-                </span>
-                {data.paragraphs.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onChange({
-                        ...data,
-                        paragraphs: data.paragraphs.filter((_, i) => i !== idx),
-                      })
-                    }
-                    className="text-xs text-red-400 hover:text-red-300 inline-flex items-center gap-1 cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" /> Remove
-                  </button>
-                )}
-              </div>
-              <textarea
-                rows={3}
-                className={inputCls}
-                value={para}
-                onChange={(e) => {
-                  const paragraphs = [...data.paragraphs];
-                  paragraphs[idx] = e.target.value;
-                  onChange({ ...data, paragraphs });
-                }}
-              />
-            </div>
-          ))}
-        </div>
+        <textarea
+          rows={16}
+          className={`${inputCls} leading-relaxed`}
+          value={data.paragraphs.join("\n\n")}
+          onChange={(e) => {
+            const raw = e.target.value;
+            const paragraphs = raw
+              .split(/\n\s*\n/)
+              .map((s) => s.trim())
+              .filter(Boolean);
+            onChange({
+              ...data,
+              paragraphs: paragraphs.length > 0 ? paragraphs : [""],
+            });
+          }}
+        />
       </div>
     </div>
   );
