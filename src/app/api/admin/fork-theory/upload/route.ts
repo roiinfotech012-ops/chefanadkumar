@@ -7,6 +7,7 @@ import { promisify } from "node:util";
 import { revalidatePath } from "next/cache";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { saveUploadedMedia } from "@/lib/db";
+import { putVercelBlob } from "@/lib/vercel-blob";
 import {
   getForkTheoryData,
   saveForkTheoryData,
@@ -173,13 +174,11 @@ export async function POST(req: NextRequest) {
       // continue if read-only host
     }
 
-    await saveUploadedMedia(
-      docFileName,
-      MIME_BY_EXT[ext] || "application/octet-stream",
-      docBuffer
-    );
+    const docMime = MIME_BY_EXT[ext] || "application/octet-stream";
+    await saveUploadedMedia(docFileName, docMime, docBuffer);
+    const docBlob = await putVercelBlob(`uploads/${docFileName}`, docBuffer, docMime);
 
-    const documentUrl = `/api/uploads/${docFileName}`;
+    const documentUrl = docBlob.url || `/api/uploads/${docFileName}`;
 
     // Convert document pages into book-ready HD JPEGs
     tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "fork-theory-"));
@@ -212,12 +211,17 @@ export async function POST(req: NextRequest) {
         }
 
         await saveUploadedMedia(pageFileName, "image/jpeg", pageBuffer);
+        const pageBlob = await putVercelBlob(
+          `uploads/${pageFileName}`,
+          pageBuffer,
+          "image/jpeg"
+        );
 
         renderedPages.push({
           id: `ft-${stamp}-${pageNum}`,
           number: pageNum,
           label: pageNum === 1 ? "Cover" : `Page ${String(pageNum).padStart(2, "0")}`,
-          src: `/api/uploads/${pageFileName}`,
+          src: pageBlob.url || `/api/uploads/${pageFileName}`,
         });
       }
     }

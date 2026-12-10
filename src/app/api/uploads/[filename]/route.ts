@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { getUploadedMedia } from "@/lib/db";
+import { getVercelBlobBuffer } from "@/lib/vercel-blob";
 
 export const dynamic = "force-dynamic";
 
@@ -60,6 +61,18 @@ export async function GET(
       status: 200,
       headers: {
         "Content-Type": dbMedia.contentType,
+        "Cache-Control": "public, max-age=31536000, immutable",
+      },
+    });
+  }
+
+  // 3. Fallback: serve from Vercel Blob storage
+  const blobMedia = await getVercelBlobBuffer(`uploads/${safeName}`);
+  if (blobMedia) {
+    return new NextResponse(new Uint8Array(blobMedia.data), {
+      status: 200,
+      headers: {
+        "Content-Type": blobMedia.contentType,
         "Cache-Control": "public, max-age=31536000, immutable",
       },
     });

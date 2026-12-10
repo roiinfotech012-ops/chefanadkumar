@@ -11,6 +11,47 @@ interface ImageFieldProps {
   aspectClass?: string;
 }
 
+const MAX_DIRECT_UPLOAD_BYTES = 3.2 * 1024 * 1024; // Keep under 4.5MB serverless limit
+
+async function compressImageIfNeeded(file: File): Promise<File> {
+  if (
+    file.size <= MAX_DIRECT_UPLOAD_BYTES ||
+    file.type === "image/gif" ||
+    typeof document === "undefined"
+  ) {
+    return file;
+  }
+
+  try {
+    const bitmap = await createImageBitmap(file);
+    const maxDim = 2000;
+    const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+    const width = Math.max(1, Math.round(bitmap.width * scale));
+    const height = Math.max(1, Math.round(bitmap.height * scale));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      bitmap.close();
+      return file;
+    }
+    ctx.drawImage(bitmap, 0, 0, width, height);
+    bitmap.close();
+
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob((b) => resolve(b), "image/jpeg", 0.88)
+    );
+    if (!blob || blob.size >= file.size) return file;
+
+    const base = file.name.replace(/\.[^.]+$/, "") || "upload";
+    return new File([blob], `${base}.jpg`, { type: "image/jpeg" });
+  } catch {
+    return file;
+  }
+}
+
 export default function ImageField({
   label,
   value,
@@ -25,8 +66,9 @@ export default function ImageField({
     setError(null);
     setUploading(true);
     try {
+      const preparedFile = await compressImageIfNeeded(file);
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("file", preparedFile);
       const res = await adminFetch("/api/admin/upload", {
         method: "POST",
         body: formData,

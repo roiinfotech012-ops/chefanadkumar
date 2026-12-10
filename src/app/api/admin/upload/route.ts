@@ -3,6 +3,7 @@ import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { saveUploadedMedia } from "@/lib/db";
+import { putVercelBlob } from "@/lib/vercel-blob";
 
 export const dynamic = "force-dynamic";
 
@@ -83,23 +84,39 @@ export async function POST(req: NextRequest) {
     // 2. Save to PostgreSQL uploaded_media table so images survive restarts & redeploys
     const dbResult = await saveUploadedMedia(fileName, contentType, buffer);
 
-    if (!diskSaved && !dbResult.saved) {
+    // 3. Save to Vercel Blob (persistent CDN storage on Vercel / serverless hosts)
+    const blobResult = await putVercelBlob(
+      `uploads/${fileName}`,
+      buffer,
+      contentType,
+      { cacheMaxAgeSeconds: 31536000 }
+    );
+
+    if (!diskSaved && !dbResult.saved && !blobResult.ok) {
       return NextResponse.json(
         {
           success: false,
-          message: `Upload storage failed on both disk and database (${dbResult.error || "check permissions / PostgreSQL"}).`,
+          message: `Upload storage failed (${blobResult.error || dbResult.error || "check permissions / storage"}).`,
         },
         { status: 500 }
       );
     }
 
+    // Prefer permanent Vercel Blob CDN URL when running on serverless without disk/PG, else /api/uploads/<fileName>
+    const publicUrl =
+      !diskSaved && !dbResult.saved && blobResult.url
+        ? blobResult.url
+        : `/api/uploads/${fileName}`;
+
     return NextResponse.json({
       success: true,
-      url: `/api/uploads/${fileName}`,
+      url: publicUrl,
+      blobUrl: blobResult.url,
       fileName,
       size: file.size,
       diskSaved,
       dbSaved: dbResult.saved,
+      blobSaved: blobResult.ok,
     });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Image upload failed.";

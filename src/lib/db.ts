@@ -1,6 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { Pool, type PoolConfig, type QueryResult, type QueryResultRow } from "pg";
+import {
+  getVercelBlobJson,
+  hasVercelBlob,
+  putVercelBlob,
+} from "./vercel-blob";
 
 const LOCAL_INQUIRIES_PATH = path.join(
   process.cwd(),
@@ -330,6 +335,13 @@ export async function getSiteSetting<T>(key: string): Promise<T | null> {
 
   // Fast-path fallback if PostgreSQL recently failed to connect (avoids stalling page loads)
   if (now < getDbUnavailableUntil()) {
+    if (hasVercelBlob()) {
+      const blobVal = await getVercelBlobJson<T>(`cms/${key}.json`);
+      if (blobVal !== null) {
+        siteSettingsCache.set(key, { value: blobVal, expiresAt: now + SETTING_CACHE_TTL_MS });
+        return blobVal;
+      }
+    }
     return null;
   }
 
@@ -340,12 +352,23 @@ export async function getSiteSetting<T>(key: string): Promise<T | null> {
       [key]
     );
     const val = result.rows[0]?.value ?? null;
-    siteSettingsCache.set(key, { value: val, expiresAt: now + SETTING_CACHE_TTL_MS });
-    return val;
+    if (val !== null) {
+      siteSettingsCache.set(key, { value: val, expiresAt: now + SETTING_CACHE_TTL_MS });
+      return val;
+    }
   } catch {
     setDbUnavailableUntil(Date.now() + DB_FAILURE_COOLDOWN_MS);
-    return null;
   }
+
+  if (hasVercelBlob()) {
+    const blobVal = await getVercelBlobJson<T>(`cms/${key}.json`);
+    if (blobVal !== null) {
+      siteSettingsCache.set(key, { value: blobVal, expiresAt: now + SETTING_CACHE_TTL_MS });
+      return blobVal;
+    }
+  }
+
+  return null;
 }
 
 export async function setSiteSetting<T>(
@@ -356,6 +379,9 @@ export async function setSiteSetting<T>(
   siteSettingsCache.set(key, { value, expiresAt: Date.now() + SETTING_CACHE_TTL_MS });
   setDbUnavailableUntil(0);
 
+  let dbSaved = false;
+  let dbError: string | undefined;
+
   try {
     await ensureAppTables();
     await query(
@@ -365,14 +391,32 @@ export async function setSiteSetting<T>(
        DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`,
       [key, JSON.stringify(value)]
     );
-    return { saved: true };
+    dbSaved = true;
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Unknown database error";
+    dbError = err instanceof Error ? err.message : "Unknown database error";
     setDbUnavailableUntil(Date.now() + DB_FAILURE_COOLDOWN_MS);
-    // Clear DB cache entry so fallback reads from updated local JSON
-    siteSettingsCache.delete(key);
-    return { saved: false, error: message };
   }
+
+  // Persist to Vercel Blob when configured (survives serverless restarts/redeploys even without PG)
+  let blobSaved = false;
+  let blobError: string | undefined;
+  if (hasVercelBlob()) {
+    const blobRes = await putVercelBlob(
+      `cms/${key}.json`,
+      JSON.stringify(value),
+      "application/json",
+      { cacheMaxAgeSeconds: 0 }
+    );
+    blobSaved = blobRes.ok;
+    blobError = blobRes.error;
+  }
+
+  if (!dbSaved && !blobSaved) {
+    siteSettingsCache.delete(key);
+    return { saved: false, error: dbError || blobError };
+  }
+
+  return { saved: true };
 }
 
 export async function saveUploadedMedia(
