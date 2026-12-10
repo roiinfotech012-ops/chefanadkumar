@@ -12,11 +12,12 @@
       "name": "New Signature Dish",
       "image": "/images/home-categories/signature-dishes.jpg",
       "category": "Signature Dish",
-      "prepTime": "20 mins",
+      "prepTime": "21 mins",
       "cookTime": "25 mins",
       "servings": "2 Servings",
       "difficulty": "Intermediate",
       "description": "A refined culinary creation crafted by Executive Chef Anand Kumar.",
+      "longDescription": "",
       "ingredients": [
         "Ingredient 1 (with measurement)",
         "Ingredient 2 (with measurement)"

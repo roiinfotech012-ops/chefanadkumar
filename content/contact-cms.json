@@ -1,0 +1,38 @@
+{
+  "eyebrow": "Start A Dialogue",
+  "titleFirst": "Let's Start A",
+  "titleHighlight": "Conversation",
+  "subheading": "Whether launching a concept from inception or elevating an established five-star dining destination, culinary excellence begins here.",
+  "contact": {
+    "badge": "Direct Contact Information",
+    "headingFirst": "Executive",
+    "headingHighlight": "Liaison",
+    "description": "For global hotel consultancy, restaurant pre-openings, signature guest dinners, and culinary media engagements.",
+    "name": "Chef Anand Kumar",
+    "phone": "+91 9703712340",
+    "phoneNote": "Business days only",
+    "email": "forktheorya@gmail.com",
+    "emailNote": "Up to 72 hours respond",
+    "building": "",
+    "street": "",
+    "city": "Hyderabad",
+    "state": "Telangana",
+    "postalCode": "500084",
+    "country": "India",
+    "confidentialityTitle": "Confidentiality & Standards",
+    "confidentialityBody": "All discussions regarding new restaurant launches, proprietary recipes, menu audits, and luxury resort agreements are treated with strict confidentiality."
+  },
+  "form": {
+    "headingFirst": "Send an",
+    "headingHighlight": "Enquiry",
+    "submitLabel": "Send Message",
+    "footerNote": "Responses typically provided within 72 business hours.",
+    "enquiryOptions": [
+      "Restaurant & Hospitality Consulting (ForkTheory)",
+      "Culinary Collaborations & Guest Pop-ups",
+      "Kitchen Architecture & Menu Engineering",
+      "Team Training & Brigade Hiring",
+      "General Enquiries"
+    ]
+  }
+}

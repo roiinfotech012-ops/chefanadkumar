@@ -37,18 +37,7 @@
         }
       ]
     },
-    "extraSlides": [
-      {
-        "id": "slide-1796897705189",
-        "image": "/api/uploads/1796897698041-latest-wotk-3.jpg",
-        "eyebrow": "EXECUTIVE CHEF",
-        "titleFirst": "test",
-        "titleHighlight": "Excellence",
-        "subtitle": "",
-        "ctaLabel": "EXPLORE",
-        "ctaHref": "/about"
-      }
-    ]
+    "extraSlides": []
   },
   "intro": {
     "headingFirst": "About",
