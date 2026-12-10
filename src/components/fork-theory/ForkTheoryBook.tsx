@@ -49,16 +49,36 @@ interface BookSpread {
   title: string;
 }
 
-const SPREADS: BookSpread[] = [
-  { left: null, right: PAGES[0], title: "01 Cover" },
-  { left: PAGES[1], right: PAGES[2], title: "02–03 About & Brand" },
-  { left: PAGES[3], right: PAGES[4], title: "04–05 Services & Concept" },
-  { left: PAGES[5], right: PAGES[6], title: "06–07 Menu & Kitchen" },
-  { left: PAGES[7], right: PAGES[8], title: "08–09 SOP & Training" },
-  { left: PAGES[9], right: PAGES[10], title: "10–11 Launch & Growth" },
-  { left: PAGES[11], right: PAGES[12], title: "12–13 Scale & Clients" },
-  { left: PAGES[13], right: PAGES[14], title: "14–15 Contact & Closing" },
-];
+function buildSpreads(pages: BookPageItem[]): BookSpread[] {
+  if (!pages.length) return [];
+  const spreads: BookSpread[] = [
+    {
+      left: null,
+      right: pages[0],
+      title: `01 ${pages[0].label || "Cover"}`,
+    },
+  ];
+  for (let i = 1; i < pages.length; i += 2) {
+    const left = pages[i];
+    const right = pages[i + 1] ?? null;
+    const numLeft = String(left.number).padStart(2, "0");
+    if (right) {
+      const numRight = String(right.number).padStart(2, "0");
+      spreads.push({
+        left,
+        right,
+        title: `${numLeft}–${numRight} ${left.label}`,
+      });
+    } else {
+      spreads.push({
+        left,
+        right: null,
+        title: `${numLeft} ${left.label}`,
+      });
+    }
+  }
+  return spreads;
+}
 
 type FlipAnim = {
   direction: "next" | "prev";
@@ -278,10 +298,12 @@ function MobileSpiralBinding() {
 }
 
 function MobileSinglePageBook({
+  pages,
   soundEnabled,
   setSoundEnabled,
   onZoom,
 }: {
+  pages: BookPageItem[];
   soundEnabled: boolean;
   setSoundEnabled: React.Dispatch<React.SetStateAction<boolean>>;
   onZoom: (page: BookPageItem) => void;
@@ -291,8 +313,9 @@ function MobileSinglePageBook({
   const [autoPlay, setAutoPlay] = useState(false);
   const touchStartX = useRef<number | null>(null);
 
-  const totalPages = PAGES.length;
-  const currentPage = PAGES[pageIdx];
+  const totalPages = pages.length;
+  const safeIdx = Math.min(pageIdx, Math.max(0, totalPages - 1));
+  const currentPage = pages[safeIdx];
 
   const goToPage = useCallback(
     (nextIdx: number) => {
@@ -477,10 +500,10 @@ function MobileSinglePageBook({
         </button>
       </div>
 
-      {/* Quick Page Jump Strip (01–15) */}
+      {/* Quick Page Jump Strip */}
       <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1">
-        {PAGES.map((p, idx) => {
-          const isActive = idx === pageIdx;
+        {pages.map((p, idx) => {
+          const isActive = idx === safeIdx;
           return (
             <button
               key={p.number}
@@ -501,7 +524,14 @@ function MobileSinglePageBook({
   );
 }
 
-export default function ForkTheoryBook() {
+export default function ForkTheoryBook({
+  pages: incomingPages,
+}: {
+  pages?: BookPageItem[];
+}) {
+  const activePages =
+    incomingPages && incomingPages.length > 0 ? incomingPages : PAGES;
+  const spreads = buildSpreads(activePages);
   const [spreadIndex, setSpreadIndex] = useState(0);
   const [flip, setFlip] = useState<FlipAnim>(null);
   const [hoverCorner, setHoverCorner] = useState<"right" | "left" | null>(null);
@@ -527,10 +557,10 @@ export default function ForkTheoryBook() {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onZoomKey = (e: KeyboardEvent) => {
-      const idx = PAGES.findIndex((p) => p.number === zoomedPage.number);
+      const idx = activePages.findIndex((p) => p.number === zoomedPage.number);
       if (e.key === "Escape") setZoomedPage(null);
-      if (e.key === "ArrowRight" && idx < PAGES.length - 1) setZoomedPage(PAGES[idx + 1]);
-      if (e.key === "ArrowLeft" && idx > 0) setZoomedPage(PAGES[idx - 1]);
+      if (e.key === "ArrowRight" && idx < activePages.length - 1) setZoomedPage(activePages[idx + 1]);
+      if (e.key === "ArrowLeft" && idx > 0) setZoomedPage(activePages[idx - 1]);
     };
     window.addEventListener("keydown", onZoomKey);
     return () => {
@@ -539,11 +569,11 @@ export default function ForkTheoryBook() {
     };
   }, [zoomedPage]);
 
-  const totalSpreads = SPREADS.length;
+  const totalSpreads = spreads.length;
 
   // Preload all 15 HD pages immediately
   useEffect(() => {
-    PAGES.forEach((p) => {
+    activePages.forEach((p) => {
       const img = new window.Image();
       img.src = p.src;
     });
@@ -634,32 +664,32 @@ export default function ForkTheoryBook() {
   }, []);
 
   const activeSpreadIdx = flip ? flip.toSpread : spreadIndex;
-  const activeSpread = SPREADS[activeSpreadIdx];
+  const activeSpread = spreads[activeSpreadIdx];
   const isClosedCover = spreadIndex === 0 && !flip;
 
   // Static left & right pages resting underneath the flipping double-sided sheet
   const leftStaticPage = flip
     ? flip.direction === "next"
-      ? SPREADS[flip.fromSpread].left
-      : SPREADS[flip.toSpread].left
-    : SPREADS[spreadIndex].left;
+      ? spreads[flip.fromSpread].left
+      : spreads[flip.toSpread].left
+    : spreads[spreadIndex].left;
 
   const rightStaticPage = flip
     ? flip.direction === "next"
-      ? SPREADS[flip.toSpread].right
-      : SPREADS[flip.fromSpread].right
-    : SPREADS[spreadIndex].right;
+      ? spreads[flip.toSpread].right
+      : spreads[flip.fromSpread].right
+    : spreads[spreadIndex].right;
 
   const sheetFrontPage = flip
     ? flip.direction === "next"
-      ? SPREADS[flip.fromSpread].right
-      : SPREADS[flip.toSpread].right
+      ? spreads[flip.fromSpread].right
+      : spreads[flip.toSpread].right
     : null;
 
   const sheetBackPage = flip
     ? flip.direction === "next"
-      ? SPREADS[flip.toSpread].left
-      : SPREADS[flip.fromSpread].left
+      ? spreads[flip.toSpread].left
+      : spreads[flip.fromSpread].left
     : null;
 
   const leftEdgeThickness = Math.min(8, activeSpreadIdx);
@@ -677,6 +707,7 @@ export default function ForkTheoryBook() {
       {/* Mobile Single-Page 3D Flip Book (< 768px) */}
       <div className="w-full md:hidden">
         <MobileSinglePageBook
+            pages={activePages}
           soundEnabled={soundEnabled}
           setSoundEnabled={setSoundEnabled}
           onZoom={setZoomedPage}
@@ -788,6 +819,7 @@ export default function ForkTheoryBook() {
       {desktopViewMode === "single" ? (
         <div className="w-full max-w-[1160px] mx-auto">
           <MobileSinglePageBook
+            pages={activePages}
             soundEnabled={soundEnabled}
             setSoundEnabled={setSoundEnabled}
             onZoom={setZoomedPage}
@@ -840,7 +872,7 @@ export default function ForkTheoryBook() {
             <div className="relative w-full aspect-[16/9] rounded-r-[14px] rounded-l-[4px] overflow-hidden bg-[#0B1014] ml-2 sm:ml-3 w-[calc(100%-0.5rem)] sm:w-[calc(100%-0.75rem)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={PAGES[0].src}
+                src={activePages[0].src}
                 alt="Fork Theory Cover"
                 className="w-full h-full object-cover group-hover:scale-[1.015] transition-transform duration-700 ease-out"
               />
@@ -1123,7 +1155,7 @@ export default function ForkTheoryBook() {
 
       {/* Chapter / Spread Quick-Jump Strip */}
       <div className="w-full max-w-[1680px] flex flex-wrap items-center justify-center gap-2 pt-1">
-        {SPREADS.map((spread, idx) => {
+        {spreads.map((spread, idx) => {
           const isActive = idx === activeSpreadIdx;
           return (
             <button
@@ -1150,11 +1182,11 @@ export default function ForkTheoryBook() {
         createPortal(
           <AnimatePresence>
             {zoomedPage && (() => {
-              const currentZoomIdx = PAGES.findIndex(
+              const currentZoomIdx = activePages.findIndex(
                 (p) => p.number === zoomedPage.number
               );
               const hasPrevZoom = currentZoomIdx > 0;
-              const hasNextZoom = currentZoomIdx < PAGES.length - 1;
+              const hasNextZoom = currentZoomIdx < activePages.length - 1;
 
               return (
                 <motion.div
@@ -1172,7 +1204,7 @@ export default function ForkTheoryBook() {
                     <div className="flex items-center gap-2 text-xs sm:text-sm font-sans uppercase tracking-widest text-[#DCA54C]">
                       <BookOpen className="w-4 h-4 shrink-0" />
                       <span className="font-semibold">
-                        Page {String(zoomedPage.number).padStart(2, "0")} / {PAGES.length} — {zoomedPage.label}
+                        Page {String(zoomedPage.number).padStart(2, "0")} / {activePages.length} — {zoomedPage.label}
                       </span>
                     </div>
 
@@ -1212,7 +1244,7 @@ export default function ForkTheoryBook() {
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        setZoomedPage(PAGES[currentZoomIdx - 1]);
+                        setZoomedPage(activePages[currentZoomIdx - 1]);
                       }}
                       className="fixed left-3 sm:left-6 top-1/2 -translate-y-1/2 p-2.5 sm:p-3.5 rounded-full bg-black/80 hover:bg-[#DCA54C] text-white hover:text-[#0B0B0A] border border-[#DCA54C]/50 transition-colors z-[10000] cursor-pointer shadow-xl"
                       aria-label="Previous page"
@@ -1226,7 +1258,7 @@ export default function ForkTheoryBook() {
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        setZoomedPage(PAGES[currentZoomIdx + 1]);
+                        setZoomedPage(activePages[currentZoomIdx + 1]);
                       }}
                       className="fixed right-3 sm:right-6 top-1/2 -translate-y-1/2 p-2.5 sm:p-3.5 rounded-full bg-black/80 hover:bg-[#DCA54C] text-white hover:text-[#0B0B0A] border border-[#DCA54C]/50 transition-colors z-[10000] cursor-pointer shadow-xl"
                       aria-label="Next page"

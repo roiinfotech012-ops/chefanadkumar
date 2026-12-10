@@ -71,6 +71,10 @@ import {
   type SocialMediaData,
 } from "@/lib/social-types";
 import {
+  DEFAULT_FORK_THEORY_DATA,
+  type ForkTheoryBookData,
+} from "@/lib/fork-theory-types";
+import {
   adminFetch,
   clearClientAdminToken,
   saveClientAdminToken,
@@ -119,6 +123,7 @@ import {
   ContactPageHeaderAndDetailsEditor,
 } from "./ContactPageEditors";
 import { SocialMediaEditor } from "./SocialEditors";
+import { ForkTheoryAdminEditor } from "./ForkTheoryAdminEditor";
 import {
   FeaturedVideoAddForm,
   ForkTheoryAddCardForm,
@@ -148,6 +153,7 @@ type PageMode =
   | "recipes"
   | "videos"
   | "blog"
+  | "forkTheory"
   | "contact"
   | "social"
   | "inquiries";
@@ -180,6 +186,7 @@ type PortfolioSectionTab = "portfolioAdd" | "portfolioImages" | "portfolioCatego
 type RecipesSectionTab = "recipesAdd" | "recipesList" | "recipesSettings";
 type VideosSectionTab = "videosAdd" | "videosList" | "videosHeader";
 type BlogSectionTab = "blogAdd" | "blogPosts" | "blogHeader";
+type ForkTheorySectionTab = "forkTheoryUpload" | "forkTheoryView";
 type ContactSectionTab = "contactDetails" | "contactForm";
 type SocialSectionTab = "socialAdd" | "socialList";
 
@@ -327,6 +334,15 @@ const SOCIAL_TABS: {
   { id: "socialList", label: "View Links & Icon Style", icon: Share2 },
 ];
 
+const FORK_THEORY_TABS: {
+  id: ForkTheorySectionTab;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  { id: "forkTheoryUpload", label: "Upload PDF / PPT", icon: Plus },
+  { id: "forkTheoryView", label: "View Existing Pages", icon: BookOpen },
+];
+
 const CONTACT_TABS: {
   id: ContactSectionTab;
   label: string;
@@ -353,6 +369,7 @@ export default function AdminDashboard() {
     recipes: false,
     videos: false,
     blog: true,
+    forkTheory: false,
     contact: false,
     social: false,
   });
@@ -364,6 +381,7 @@ export default function AdminDashboard() {
   const [recipesTab, setRecipesTab] = useState<RecipesSectionTab>("recipesList");
   const [videosTab, setVideosTab] = useState<VideosSectionTab>("videosList");
   const [blogTab, setBlogTab] = useState<BlogSectionTab>("blogPosts");
+  const [forkTheoryTab, setForkTheoryTab] = useState<ForkTheorySectionTab>("forkTheoryUpload");
   const [contactTab, setContactTab] = useState<ContactSectionTab>("contactDetails");
   const [socialTab, setSocialTab] = useState<SocialSectionTab>("socialList");
 
@@ -373,6 +391,7 @@ export default function AdminDashboard() {
   const [recipesData, setRecipesData] = useState<RecipesPageData>(DEFAULT_RECIPES_DATA);
   const [videosData, setVideosData] = useState<VideoArchivePageData>(DEFAULT_VIDEO_ARCHIVE_DATA);
   const [blogData, setBlogData] = useState<BlogPageData>(DEFAULT_BLOG_DATA);
+  const [forkTheoryData, setForkTheoryData] = useState<ForkTheoryBookData>(DEFAULT_FORK_THEORY_DATA);
   const [contactData, setContactData] = useState<ContactPageData>(DEFAULT_CONTACT_PAGE_DATA);
   const [socialData, setSocialData] = useState<SocialMediaData>(DEFAULT_SOCIAL_DATA);
   const [inquiries, setInquiries] = useState<StoredContactInquiry[]>([]);
@@ -407,6 +426,7 @@ export default function AdminDashboard() {
     if (mode === "recipes" && subTab) setRecipesTab(subTab as RecipesSectionTab);
     if (mode === "videos" && subTab) setVideosTab(subTab as VideosSectionTab);
     if (mode === "blog" && subTab) setBlogTab(subTab as BlogSectionTab);
+    if (mode === "forkTheory" && subTab) setForkTheoryTab(subTab as ForkTheorySectionTab);
     if (mode === "contact" && subTab) setContactTab(subTab as ContactSectionTab);
     if (mode === "social" && subTab) setSocialTab(subTab as SocialSectionTab);
     if (mode === "inquiries") {
@@ -427,6 +447,7 @@ export default function AdminDashboard() {
         recipesRes,
         videosRes,
         blogRes,
+        forkTheoryRes,
         contactRes,
         socialRes,
       ] = await Promise.all([
@@ -436,6 +457,7 @@ export default function AdminDashboard() {
         adminFetch("/api/admin/recipes", {}, tokenOverride),
         adminFetch("/api/admin/videos", {}, tokenOverride),
         adminFetch("/api/admin/blog", {}, tokenOverride),
+        adminFetch("/api/admin/fork-theory", {}, tokenOverride),
         adminFetch("/api/admin/contact", {}, tokenOverride),
         adminFetch("/api/admin/social", {}, tokenOverride),
       ]);
@@ -447,6 +469,7 @@ export default function AdminDashboard() {
         recipesRes.status === 401 ||
         videosRes.status === 401 ||
         blogRes.status === 401 ||
+        forkTheoryRes.status === 401 ||
         contactRes.status === 401 ||
         socialRes.status === 401
       ) {
@@ -478,6 +501,10 @@ export default function AdminDashboard() {
         data?: VideoArchivePageData;
       };
       const blogJson = (await blogRes.json()) as { success?: boolean; data?: BlogPageData };
+      const forkTheoryJson = (await forkTheoryRes.json()) as {
+        success?: boolean;
+        data?: ForkTheoryBookData;
+      };
       const contactJson = (await contactRes.json()) as {
         success?: boolean;
         data?: ContactPageData;
@@ -497,6 +524,7 @@ export default function AdminDashboard() {
       if (recipesJson.success && recipesJson.data) setRecipesData(recipesJson.data);
       if (videosJson.success && videosJson.data) setVideosData(videosJson.data);
       if (blogJson.success && blogJson.data) setBlogData(blogJson.data);
+      if (forkTheoryJson.success && forkTheoryJson.data) setForkTheoryData(forkTheoryJson.data);
       if (contactJson.success && contactJson.data) setContactData(contactJson.data);
       if (socialJson.success && socialJson.data) setSocialData(socialJson.data);
     } catch {
@@ -591,6 +619,8 @@ export default function AdminDashboard() {
         ? "/api/admin/videos"
         : pageMode === "blog"
         ? "/api/admin/blog"
+        : pageMode === "forkTheory"
+        ? "/api/admin/fork-theory"
         : pageMode === "social"
         ? "/api/admin/social"
         : "/api/admin/contact";
@@ -608,6 +638,8 @@ export default function AdminDashboard() {
         ? videosData
         : pageMode === "blog"
         ? blogData
+        : pageMode === "forkTheory"
+        ? forkTheoryData
         : pageMode === "social"
         ? socialData
         : contactData;
@@ -627,6 +659,7 @@ export default function AdminDashboard() {
           | RecipesPageData
           | VideoArchivePageData
           | BlogPageData
+          | ForkTheoryBookData
           | ContactPageData
           | SocialMediaData;
         message?: string;
@@ -642,6 +675,7 @@ export default function AdminDashboard() {
         else if (pageMode === "recipes") setRecipesData(json.data as RecipesPageData);
         else if (pageMode === "videos") setVideosData(json.data as VideoArchivePageData);
         else if (pageMode === "blog") setBlogData(json.data as BlogPageData);
+        else if (pageMode === "forkTheory") setForkTheoryData(json.data as ForkTheoryBookData);
         else if (pageMode === "social") setSocialData(json.data as SocialMediaData);
         else setContactData(json.data as ContactPageData);
       }
@@ -681,6 +715,8 @@ export default function AdminDashboard() {
         ? "/api/admin/videos"
         : pageMode === "blog"
         ? "/api/admin/blog"
+        : pageMode === "forkTheory"
+        ? "/api/admin/fork-theory"
         : pageMode === "social"
         ? "/api/admin/social"
         : "/api/admin/contact";
@@ -696,6 +732,7 @@ export default function AdminDashboard() {
           | RecipesPageData
           | VideoArchivePageData
           | BlogPageData
+          | ForkTheoryBookData
           | ContactPageData
           | SocialMediaData;
         message?: string;
@@ -710,6 +747,7 @@ export default function AdminDashboard() {
         else if (pageMode === "recipes") setRecipesData(json.data as RecipesPageData);
         else if (pageMode === "videos") setVideosData(json.data as VideoArchivePageData);
         else if (pageMode === "blog") setBlogData(json.data as BlogPageData);
+        else if (pageMode === "forkTheory") setForkTheoryData(json.data as ForkTheoryBookData);
         else if (pageMode === "social") setSocialData(json.data as SocialMediaData);
         else setContactData(json.data as ContactPageData);
       }
@@ -839,6 +877,8 @@ export default function AdminDashboard() {
       ? "/video-archive"
       : pageMode === "blog"
       ? "/blog"
+      : pageMode === "forkTheory"
+      ? "/fork-theory"
       : pageMode === "contact"
       ? "/contact"
       : "/";
@@ -856,6 +896,8 @@ export default function AdminDashboard() {
       ? "Video Archive"
       : pageMode === "blog"
       ? "Blog"
+      : pageMode === "forkTheory"
+      ? "Fork Theory"
       : pageMode === "contact"
       ? "Contact Page"
       : pageMode === "social"
@@ -888,6 +930,8 @@ export default function AdminDashboard() {
       ? VIDEOS_TABS.find((t) => t.id === videosTab)?.label
       : pageMode === "blog"
       ? BLOG_TABS.find((t) => t.id === blogTab)?.label
+      : pageMode === "forkTheory"
+      ? FORK_THEORY_TABS.find((t) => t.id === forkTheoryTab)?.label
       : pageMode === "contact"
       ? CONTACT_TABS.find((t) => t.id === contactTab)?.label
       : pageMode === "social"
@@ -953,6 +997,13 @@ export default function AdminDashboard() {
       icon: BookOpen,
       subTabs: BLOG_TABS,
       activeSub: blogTab,
+    },
+    {
+      key: "forkTheory",
+      label: "Fork Theory",
+      icon: Briefcase,
+      subTabs: FORK_THEORY_TABS,
+      activeSub: forkTheoryTab,
     },
     {
       key: "contact",
@@ -1879,6 +1930,16 @@ export default function AdminDashboard() {
                       <BlogHeaderEditor data={blogData} onChange={setBlogData} />
                     )}
                   </>
+                ) : pageMode === "forkTheory" ? (
+                  <ForkTheoryAdminEditor
+                    data={forkTheoryData}
+                    setData={setForkTheoryData}
+                    mode={forkTheoryTab === "forkTheoryUpload" ? "upload" : "view"}
+                    onSwitchToUpload={() => setForkTheoryTab("forkTheoryUpload")}
+                    onDocumentUploaded={(_nextData, msg) => {
+                      setStatusBanner({ type: "success", text: msg });
+                    }}
+                  />
                 ) : (
                   <>
                     {contactTab === "contactDetails" && (
