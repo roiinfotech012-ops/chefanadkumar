@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ChevronLeft, ChevronRight, Filter } from "lucide-react";
@@ -22,6 +23,20 @@ export default function PortfolioGallery({
   const [selectedItemIndex, setSelectedItemIndex] = useState<number | null>(
     null
   );
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (selectedItemIndex === null) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [selectedItemIndex]);
 
   const filteredItems = (
     activeCategory === "All"
@@ -131,65 +146,91 @@ export default function PortfolioGallery({
         </AnimatePresence>
       </motion.div>
 
-      {/* Full-Screen Lightbox Modal */}
-      <AnimatePresence>
-        {currentLightboxItem && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-obsidian/95 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
-            onClick={closeLightbox}
-          >
-            <button
-              onClick={closeLightbox}
-              className="absolute top-6 right-6 p-3 rounded-full bg-white/10 text-ivory hover:text-gold transition-colors z-50 focus:outline-none cursor-pointer"
-              aria-label="Close lightbox"
-            >
-              <X className="w-6 h-6" />
-            </button>
+      {/* Full-Screen Lightbox Modal (portaled to document.body so it covers full viewport above header & footer) */}
+      {mounted &&
+        createPortal(
+          <AnimatePresence>
+            {currentLightboxItem && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="fixed inset-0 z-[9999] bg-black/95 backdrop-blur-md flex items-center justify-center p-4 sm:p-10"
+                onClick={closeLightbox}
+              >
+                {/* Top bar: Counter + Close Button */}
+                <div className="fixed top-4 sm:top-6 left-4 sm:left-8 right-4 sm:right-8 flex items-center justify-between pointer-events-none z-[10000]">
+                  <span className="pointer-events-auto px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 font-sans text-xs tracking-widest text-ivory/90">
+                    {(selectedItemIndex ?? 0) + 1} / {filteredItems.length}
+                  </span>
 
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                showPrev();
-              }}
-              className="absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 p-3 rounded-full bg-white/10 text-ivory hover:text-gold transition-colors z-50 cursor-pointer"
-              aria-label="Previous image"
-            >
-              <ChevronLeft className="w-6 h-6" />
-            </button>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      closeLightbox();
+                    }}
+                    className="pointer-events-auto p-2.5 sm:p-3 rounded-full bg-white/10 hover:bg-gold hover:text-obsidian border border-white/15 text-ivory transition-colors focus:outline-none cursor-pointer"
+                    aria-label="Close lightbox"
+                  >
+                    <X className="w-5 h-5 sm:w-6 sm:h-6" />
+                  </button>
+                </div>
 
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                showNext();
-              }}
-              className="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 p-3 rounded-full bg-white/10 text-ivory hover:text-gold transition-colors z-50 cursor-pointer"
-              aria-label="Next image"
-            >
-              <ChevronRight className="w-6 h-6" />
-            </button>
+                {/* Previous Button */}
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    showPrev();
+                  }}
+                  className="fixed left-3 sm:left-6 top-1/2 -translate-y-1/2 p-2.5 sm:p-3.5 rounded-full bg-white/10 hover:bg-gold hover:text-obsidian border border-white/15 text-ivory transition-colors z-[10000] cursor-pointer"
+                  aria-label="Previous image"
+                >
+                  <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
+                </button>
 
-            <div
-              className="relative max-w-6xl w-full max-h-[88vh] flex items-center justify-center"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="relative w-full h-[75vh] sm:h-[82vh] rounded-[22px] overflow-hidden shadow-2xl">
-                <Image
-                  src={currentLightboxItem.src}
-                  alt={currentLightboxItem.title || "Chef Anand Kumar Culinary Creation"}
-                  fill
-                  unoptimized
-                  className="object-contain"
-                  sizes="100vw"
-                  priority
-                />
-              </div>
-            </div>
-          </motion.div>
+                {/* Next Button */}
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    showNext();
+                  }}
+                  className="fixed right-3 sm:right-6 top-1/2 -translate-y-1/2 p-2.5 sm:p-3.5 rounded-full bg-white/10 hover:bg-gold hover:text-obsidian border border-white/15 text-ivory transition-colors z-[10000] cursor-pointer"
+                  aria-label="Next image"
+                >
+                  <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
+                </button>
+
+                {/* Centered Full Image */}
+                <motion.div
+                  key={currentLightboxItem.id}
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{ duration: 0.22 }}
+                  className="relative w-full max-w-5xl flex flex-col items-center justify-center px-10 sm:px-16"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={currentLightboxItem.src}
+                    alt={
+                      currentLightboxItem.title ||
+                      "Chef Anand Kumar Culinary Creation"
+                    }
+                    className="max-h-[82vh] max-w-full w-auto h-auto object-contain rounded-2xl border border-gold/25 shadow-[0_25px_80px_rgba(0,0,0,0.85)]"
+                  />
+                  {currentLightboxItem.title && (
+                    <p className="mt-4 font-serif text-sm sm:text-base tracking-wider text-ivory/90 text-center">
+                      {currentLightboxItem.title}
+                    </p>
+                  )}
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </div>
   );
 }
