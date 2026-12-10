@@ -136,6 +136,18 @@ export default async function RecipeDetailPage({
           />
         </div>
 
+        {/* Long Description / Full Culinary Story */}
+        {recipe.longDescription?.trim() && (
+          <div className="p-6 sm:p-8 rounded-3xl bg-[#141413] border border-white/10 space-y-4">
+            <h2 className="font-serif text-2xl sm:text-3xl text-gold uppercase tracking-wide">
+              About This Dish
+            </h2>
+            <div className="space-y-4 font-sans text-sm sm:text-base text-ivory/85 leading-relaxed whitespace-pre-line">
+              {recipe.longDescription}
+            </div>
+          </div>
+        )}
+
         {/* Ingredients + Instructions */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-4">
           <div className="lg:col-span-5 p-6 sm:p-8 rounded-3xl bg-[#141413] border border-white/10 space-y-5 h-fit">

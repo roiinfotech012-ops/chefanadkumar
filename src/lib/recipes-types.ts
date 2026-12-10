@@ -9,6 +9,7 @@ export interface RecipeItem {
   servings: string;
   difficulty: string;
   description: string;
+  longDescription?: string;
   ingredients: string[];
   instructions: string[];
   chefNotes: string;

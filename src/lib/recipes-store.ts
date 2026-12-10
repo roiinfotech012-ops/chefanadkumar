@@ -40,6 +40,7 @@ function normalizeRecipes(
             servings: (r.servings || "2 Servings").trim(),
             difficulty: (r.difficulty || "Intermediate").trim(),
             description: (r.description || "").trim(),
+            longDescription: (r.longDescription || "").trim(),
             ingredients: Array.isArray(r.ingredients)
               ? r.ingredients.map((s) => String(s).trim()).filter(Boolean)
               : [],

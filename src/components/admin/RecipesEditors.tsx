@@ -127,6 +127,7 @@ export function RecipesAddEditor({
   const [servings, setServings] = useState("2 Servings");
   const [difficulty, setDifficulty] = useState("Intermediate");
   const [description, setDescription] = useState("");
+  const [longDescription, setLongDescription] = useState("");
   const [ingredientsText, setIngredientsText] = useState("");
   const [instructionsText, setInstructionsText] = useState("");
   const [chefNotes, setChefNotes] = useState("");
@@ -146,6 +147,7 @@ export function RecipesAddEditor({
       servings: servings.trim() || "2 Servings",
       difficulty: difficulty.trim() || "Intermediate",
       description: description.trim(),
+      longDescription: longDescription.trim(),
       ingredients: ingredientsText
         .split(/\r?\n/)
         .map((s) => s.trim())
@@ -165,6 +167,7 @@ export function RecipesAddEditor({
     });
     setName("");
     setDescription("");
+    setLongDescription("");
     setIngredientsText("");
     setInstructionsText("");
     setChefNotes("");
@@ -226,8 +229,19 @@ export function RecipesAddEditor({
           rows={2}
           className={inputCls}
           value={description}
-          placeholder="Describe the dish..."
+          placeholder="Brief summary shown on recipe cards..."
           onChange={(e) => setDescription(e.target.value)}
+        />
+      </div>
+
+      <div>
+        <label className={labelCls}>Long Description (Optional)</label>
+        <textarea
+          rows={5}
+          className={inputCls}
+          value={longDescription}
+          placeholder="Write the full culinary story, flavor profile, inspiration, and detailed overview of the dish..."
+          onChange={(e) => setLongDescription(e.target.value)}
         />
       </div>
 
@@ -525,13 +539,26 @@ export function RecipesListEditor({
               </div>
 
               <div>
-                <label className={labelCls}>Dish Story / Description</label>
+                <label className={labelCls}>Short Description</label>
                 <textarea
                   rows={2}
                   className={inputCls}
                   value={recipe.description}
                   onChange={(e) =>
                     updateRecipe(recipe.id, { description: e.target.value })
+                  }
+                />
+              </div>
+
+              <div>
+                <label className={labelCls}>Long Description (Optional)</label>
+                <textarea
+                  rows={5}
+                  className={inputCls}
+                  value={recipe.longDescription || ""}
+                  placeholder="Write the full culinary story, flavor profile, inspiration, and detailed overview of the dish..."
+                  onChange={(e) =>
+                    updateRecipe(recipe.id, { longDescription: e.target.value })
                   }
                 />
               </div>
