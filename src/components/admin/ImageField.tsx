@@ -31,13 +31,23 @@ export default function ImageField({
         method: "POST",
         body: formData,
       });
-      const json = (await res.json()) as {
+      const rawText = await res.text();
+      let json: {
         success?: boolean;
         url?: string;
         message?: string;
-      };
+      } = {};
+      try {
+        json = JSON.parse(rawText);
+      } catch {
+        throw new Error(
+          res.status === 413
+            ? "Image file is too large for the web server limit (HTTP 413)."
+            : `Upload endpoint returned HTTP ${res.status} (non-JSON).`
+        );
+      }
       if (!res.ok || !json.success || !json.url) {
-        throw new Error(json.message || "Upload failed");
+        throw new Error(json.message || `Upload failed (HTTP ${res.status})`);
       }
       onChange(json.url);
     } catch (err: unknown) {

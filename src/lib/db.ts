@@ -289,7 +289,7 @@ export async function listContactInquiries(limit = 50): Promise<StoredContactInq
     .slice(0, limit);
 }
 
-const SETTING_CACHE_TTL_MS = 30_000;
+const SETTING_CACHE_TTL_MS = 2_000;
 const DB_FAILURE_COOLDOWN_MS = 60_000;
 
 declare global {

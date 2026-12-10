@@ -99,13 +99,23 @@ export function ForkTheoryAdminEditor({
         method: "POST",
         body: formData,
       });
-      const json = (await res.json()) as {
+      const rawText = await res.text();
+      let json: {
         success?: boolean;
         data?: ForkTheoryBookData;
         message?: string;
-      };
+      } = {};
+      try {
+        json = JSON.parse(rawText);
+      } catch {
+        throw new Error(
+          res.status === 413
+            ? "Document is too large for the web server upload limit (HTTP 413)."
+            : `Upload endpoint returned HTTP ${res.status} (non-JSON).`
+        );
+      }
       if (!res.ok || !json.success || !json.data) {
-        throw new Error(json.message || "Document upload failed.");
+        throw new Error(json.message || `Document upload failed (HTTP ${res.status}).`);
       }
       setData(json.data);
       const msg =

@@ -650,7 +650,8 @@ export default function AdminDashboard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const json = (await res.json()) as {
+      const rawText = await res.text();
+      let json: {
         success?: boolean;
         data?:
           | HomepageData
@@ -664,9 +665,14 @@ export default function AdminDashboard() {
           | SocialMediaData;
         message?: string;
         dbSaved?: boolean;
-      };
+      } = {};
+      try {
+        json = JSON.parse(rawText);
+      } catch {
+        throw new Error(`Server returned HTTP ${res.status} (non-JSON) while saving.`);
+      }
       if (!res.ok || !json.success) {
-        throw new Error(json.message || "Save failed");
+        throw new Error(json.message || `Save failed (HTTP ${res.status})`);
       }
       if (json.data) {
         if (pageMode === "homepage") setHomeData(json.data as HomepageData);
