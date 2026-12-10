@@ -135,11 +135,18 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Bottom Bar: Copyright & Back to Top */}
+        {/* Bottom Bar: Copyright, Credit & Back to Top */}
         <div className="mt-16 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 font-sans text-xs text-ivory/50">
-          <p>
+          <p className="text-center sm:text-left">
             &copy; {currentYear} Chef Anand Kumar. All rights reserved. Original culinary content & photography.
           </p>
+
+          <a
+            href="tel:9945379333"
+            className="text-ivory/70 hover:text-gold transition-colors tracking-[0.14em] uppercase font-medium"
+          >
+            DEVELOPED BY ROI INFOTECH
+          </a>
 
           <MagneticButton onClick={scrollToTop}>
             <button
