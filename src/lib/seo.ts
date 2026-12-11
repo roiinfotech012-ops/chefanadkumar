@@ -6,11 +6,43 @@ export const SITE_URL = (
   "https://www.chefanandkumar.com"
 ).replace(/\/+$/, "");
 
+export function resolveRequestOrigin(headersList?: {
+  get(name: string): string | null;
+} | null): string {
+  if (!headersList) return SITE_URL;
+  const forwardedHost = headersList
+    .get("x-forwarded-host")
+    ?.split(",")[0]
+    ?.trim();
+  const host = forwardedHost || headersList.get("host")?.split(",")[0]?.trim();
+  if (!host) return SITE_URL;
+  const isLocal = host.startsWith("localhost") || host.startsWith("127.0.0.1");
+  const forwardedProto = headersList
+    .get("x-forwarded-proto")
+    ?.split(",")[0]
+    ?.trim();
+  const proto = forwardedProto || (isLocal ? "http" : "https");
+  return `${proto}://${host}`;
+}
+
+export function resolveAbsoluteUrl(pathOrUrl: string, baseOrigin = SITE_URL): string {
+  const clean = pathOrUrl.trim();
+  if (!clean) return `${baseOrigin.replace(/\/+$/, "")}/images/original/chef/about2.jpg`;
+  if (/^https?:\/\//i.test(clean)) return clean;
+  const normalizedBase = baseOrigin.replace(/\/+$/, "");
+  const normalizedPath = clean.startsWith("/") ? clean : `/${clean}`;
+  return `${normalizedBase}${normalizedPath}`;
+}
+
 interface MetadataProps {
   title?: string;
   description?: string;
   path?: string;
   image?: string;
+  imageAlt?: string;
+  type?: "website" | "article";
+  publishedTime?: string;
+  origin?: string;
 }
 
 export function constructMetadata({
@@ -18,8 +50,15 @@ export function constructMetadata({
   description = "Official website of Executive Chef Anand Kumar — International Culinary Leader, Luxury Hospitality Consultant, and Founder of ForkTheory.",
   path = "",
   image = "/images/original/chef/about2.jpg",
+  imageAlt,
+  type = "website",
+  publishedTime,
+  origin,
 }: MetadataProps = {}): Metadata {
-  const url = `${SITE_URL}${path}`;
+  const baseOrigin = (origin || SITE_URL).replace(/\/+$/, "");
+  const url = `${baseOrigin}${path}`;
+  const absoluteImageUrl = resolveAbsoluteUrl(image, baseOrigin);
+  const resolvedAlt = imageAlt || title;
 
   return {
     title: {
@@ -27,7 +66,7 @@ export function constructMetadata({
       template: "%s | Chef Anand Kumar",
     },
     description,
-    metadataBase: new URL(SITE_URL),
+    metadataBase: new URL(baseOrigin),
     icons: {
       icon: [
         { url: "/favicon.ico?v=2", sizes: "any" },
@@ -46,20 +85,29 @@ export function constructMetadata({
       siteName: "Chef Anand Kumar",
       images: [
         {
-          url: image,
+          url: absoluteImageUrl,
+          ...(absoluteImageUrl.startsWith("https://")
+            ? { secureUrl: absoluteImageUrl }
+            : {}),
           width: 1200,
           height: 630,
-          alt: "Executive Chef Anand Kumar",
+          alt: resolvedAlt,
         },
       ],
       locale: "en_US",
-      type: "website",
+      type,
+      ...(type === "article" && publishedTime
+        ? {
+            publishedTime,
+            authors: ["Executive Chef Anand Kumar"],
+          }
+        : {}),
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [image],
+      images: [absoluteImageUrl],
       creator: "@chefanandkumar",
     },
     robots: {

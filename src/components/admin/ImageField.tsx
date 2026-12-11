@@ -40,11 +40,22 @@ async function compressImageIfNeeded(file: File): Promise<File> {
     ctx.drawImage(bitmap, 0, 0, width, height);
     bitmap.close();
 
-    // Preserve alpha transparency for PNG/WebP uploads using WebP, else compact JPEG
-    const preferWebp = file.type === "image/png" || file.type === "image/webp";
-    const targetMime = preferWebp ? "image/webp" : "image/jpeg";
+    // Detect if transparent pixels exist; use WebP for transparency, JPEG otherwise for universal social/WhatsApp preview support
+    let hasTransparency = false;
+    if (file.type === "image/png" || file.type === "image/webp") {
+      const pixels = ctx.getImageData(0, 0, width, height).data;
+      const step = Math.max(4, Math.floor(pixels.length / 4096) * 4);
+      for (let i = 3; i < pixels.length; i += step) {
+        if (pixels[i] < 250) {
+          hasTransparency = true;
+          break;
+        }
+      }
+    }
+
+    const targetMime = hasTransparency ? "image/webp" : "image/jpeg";
     const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob((b) => resolve(b), targetMime, preferWebp ? 0.85 : 0.84)
+      canvas.toBlob((b) => resolve(b), targetMime, hasTransparency ? 0.85 : 0.84)
     );
     if (!blob || blob.size >= file.size) return file;
 

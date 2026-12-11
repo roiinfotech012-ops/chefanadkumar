@@ -1,9 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Calendar, Tag } from "lucide-react";
 import { getBlogData } from "@/lib/blog-store";
-import { constructMetadata } from "@/lib/seo";
+import { constructMetadata, resolveRequestOrigin } from "@/lib/seo";
 import BlogShareBar from "@/components/blog/BlogShareBar";
 
 export const dynamic = "force-dynamic";
@@ -13,8 +14,12 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params;
-  const blog = await getBlogData();
+  const [{ slug }, blog, hdrs] = await Promise.all([
+    params,
+    getBlogData(),
+    headers(),
+  ]);
+  const origin = resolveRequestOrigin(hdrs);
   const post = blog.posts.find((p) => p.published && p.slug === slug);
 
   if (!post) {
@@ -22,6 +27,8 @@ export async function generateMetadata({
       title: "Blog Post | Executive Chef Anand Kumar",
       description: "Personal blog of Executive Chef Anand Kumar.",
       path: "/blog",
+      image: "/images/blog/post-352-featured.jpg",
+      origin,
     });
   }
 
@@ -29,6 +36,11 @@ export async function generateMetadata({
     title: `${post.title} | Executive Chef Anand Kumar Blog`,
     description: post.excerpt,
     path: `/blog/${post.slug}`,
+    image: post.featuredImage || "/images/blog/post-352-featured.jpg",
+    imageAlt: post.title,
+    type: "article",
+    publishedTime: post.date,
+    origin,
   });
 }
 
@@ -68,7 +80,7 @@ export default async function BlogPostDetailPage({
 
   return (
     <article className="pt-32 pb-24 bg-obsidian text-ivory relative min-h-screen overflow-hidden">
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[650px] h-[650px] bg-gold/5 blur-[180px] rounded-full pointer-events-none" />
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[650px] h-[650px] bg-[radial-gradient(circle,rgba(200,167,107,0.08)_0%,transparent_70%)] rounded-full pointer-events-none" />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
         <div>

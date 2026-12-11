@@ -1,15 +1,25 @@
+import { headers } from "next/headers";
 import BlogGallery from "@/components/blog/BlogGallery";
-import { constructMetadata } from "@/lib/seo";
+import { constructMetadata, resolveRequestOrigin } from "@/lib/seo";
 import { getBlogData } from "@/lib/blog-store";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = constructMetadata({
-  title: "Personal Blog & Culinary Chronicles | Executive Chef Anand Kumar",
-  description:
-    "Read the official personal blog, travel chronicles, and culinary stories of Executive Chef Anand Kumar.",
-  path: "/blog",
-});
+export async function generateMetadata() {
+  const [blog, hdrs] = await Promise.all([getBlogData(), headers()]);
+  const origin = resolveRequestOrigin(hdrs);
+  const firstPost = blog.posts.find((p) => p.published && p.featuredImage);
+
+  return constructMetadata({
+    title: "Personal Blog & Culinary Chronicles | Executive Chef Anand Kumar",
+    description:
+      "Read the official personal blog, travel chronicles, and culinary stories of Executive Chef Anand Kumar.",
+    path: "/blog",
+    image: firstPost?.featuredImage || "/images/blog/post-352-featured.jpg",
+    imageAlt: firstPost?.title || "Executive Chef Anand Kumar Personal Blog",
+    origin,
+  });
+}
 
 export default async function BlogHubPage() {
   const blog = await getBlogData();
@@ -17,7 +27,7 @@ export default async function BlogHubPage() {
 
   return (
     <section className="pt-32 pb-24 bg-obsidian text-ivory relative min-h-screen overflow-hidden">
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[650px] h-[650px] bg-gold/5 blur-[180px] rounded-full pointer-events-none" />
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[650px] h-[650px] bg-[radial-gradient(circle,rgba(200,167,107,0.08)_0%,transparent_70%)] rounded-full pointer-events-none" />
 
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 relative z-10 space-y-14">
         <div className="text-center max-w-3xl mx-auto space-y-4">
