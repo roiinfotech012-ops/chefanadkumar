@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import {
   DEFAULT_HOMEPAGE_DATA,
   type LatestWorkSectionData,
 } from "@/lib/homepage-types";
+import ImageLightboxModal from "../ui/ImageLightboxModal";
 
 interface LatestWorkProps {
   data?: LatestWorkSectionData;
@@ -18,14 +19,26 @@ export default function LatestWork({
   const items =
     data.items.length > 0 ? data.items : DEFAULT_HOMEPAGE_DATA.latestWork.items;
   const [activeIndex, setActiveIndex] = useState(0);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [isHovering, setIsHovering] = useState(false);
   const total = items.length;
 
   useEffect(() => {
+    if (isHovering || lightboxIndex !== null) return;
     const timer = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % total);
     }, 2000);
     return () => clearInterval(timer);
-  }, [total]);
+  }, [total, isHovering, lightboxIndex]);
+
+  const handleCloseLightbox = useCallback(() => {
+    setLightboxIndex(null);
+  }, []);
+
+  const handleChangeLightboxIndex = useCallback((nextIdx: number) => {
+    setLightboxIndex(nextIdx);
+    setActiveIndex(nextIdx);
+  }, []);
 
   const getSignedOffset = (index: number) => {
     let diff = (index - (activeIndex % total)) % total;
@@ -47,7 +60,11 @@ export default function LatestWork({
           <div className="h-[3px] w-24 sm:w-28 bg-[#DCA54C] mt-3 rounded-full" />
         </div>
 
-        <div className="relative h-[400px] sm:h-[470px] lg:h-[500px] flex items-center justify-center">
+        <div
+          className="relative h-[400px] sm:h-[470px] lg:h-[500px] flex items-center justify-center"
+          onMouseEnter={() => setIsHovering(true)}
+          onMouseLeave={() => setIsHovering(false)}
+        >
           {items.map((item, idx) => {
             const offset = getSignedOffset(idx);
             const isCenter = offset === 0;
@@ -78,7 +95,10 @@ export default function LatestWork({
             return (
               <motion.div
                 key={item.id}
-                onClick={() => setActiveIndex(idx)}
+                onClick={() => {
+                  setActiveIndex(idx);
+                  setLightboxIndex(idx);
+                }}
                 animate={{
                   x: xPos,
                   scale,
@@ -112,6 +132,13 @@ export default function LatestWork({
           })}
         </div>
       </div>
+
+      <ImageLightboxModal
+        items={items}
+        activeIndex={lightboxIndex}
+        onClose={handleCloseLightbox}
+        onChangeIndex={handleChangeLightboxIndex}
+      />
     </section>
   );
 }
