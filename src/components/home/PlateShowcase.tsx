@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
+import { useInView } from "@/lib/use-in-view";
 import {
   DEFAULT_HOMEPAGE_DATA,
   type PlateShowcaseSectionData,
@@ -14,6 +15,8 @@ interface PlateShowcaseProps {
 export default function PlateShowcase({
   data = DEFAULT_HOMEPAGE_DATA.plateShowcase,
 }: PlateShowcaseProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const inView = useInView(sectionRef);
   const slides =
     data.slides.length > 0
       ? data.slides
@@ -29,14 +32,16 @@ export default function PlateShowcase({
   }, [slides.length]);
 
   useEffect(() => {
+    if (!inView) return;
     const timer = setInterval(() => {
       handleNext();
     }, 2500);
     return () => clearInterval(timer);
-  }, [handleNext]);
+  }, [handleNext, inView]);
 
   return (
     <section
+      ref={sectionRef}
       className="relative w-full bg-white py-10 sm:py-14 lg:py-16 px-4 sm:px-6 lg:px-10 overflow-hidden select-none"
       aria-label="Chef Anand Kumar Latest Work Plate Showcase"
     >

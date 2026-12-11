@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
+import { useInView } from "@/lib/use-in-view";
 import {
   DEFAULT_HOMEPAGE_DATA,
   type CategoryShowcaseItem,
@@ -17,12 +18,15 @@ interface FeaturedPortfolioProps {
 export default function FeaturedPortfolio({
   categories = DEFAULT_HOMEPAGE_DATA.featuredCategories,
 }: FeaturedPortfolioProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const inView = useInView(sectionRef);
   const items =
     categories.length > 0 ? categories : DEFAULT_HOMEPAGE_DATA.featuredCategories;
   const [activeCat, setActiveCat] = useState(0);
   const [phase, setPhase] = useState<AnimPhase>("categories");
 
   useEffect(() => {
+    if (!inView) return;
     let timeoutId: ReturnType<typeof setTimeout>;
 
     if (phase === "categories") {
@@ -41,7 +45,7 @@ export default function FeaturedPortfolio({
     }
 
     return () => clearTimeout(timeoutId);
-  }, [phase, items.length]);
+  }, [phase, items.length, inView]);
 
   const handleCategoryClick = (idx: number) => {
     setActiveCat(idx);
@@ -51,7 +55,10 @@ export default function FeaturedPortfolio({
   const currentCategory = items[activeCat % items.length];
 
   return (
-    <section className="w-full bg-white pt-12 sm:pt-16 pb-20 sm:pb-28 px-4 sm:px-8 lg:px-12 overflow-hidden">
+    <section
+      ref={sectionRef}
+      className="w-full bg-white pt-12 sm:pt-16 pb-20 sm:pb-28 px-4 sm:px-8 lg:px-12 overflow-hidden"
+    >
       <div className="max-w-[1220px] mx-auto">
         <div className="relative min-h-[340px] sm:min-h-[360px]">
           <AnimatePresence mode="wait">
@@ -74,26 +81,23 @@ export default function FeaturedPortfolio({
                       animate={
                         isPopping
                           ? {
-                              scale: 1.11,
-                              y: -18,
+                              scale: 1.1,
+                              y: -16,
                               zIndex: 30,
                               opacity: 1,
-                              filter: "blur(0px)",
                             }
                           : isDimmed
                           ? {
-                              scale: 0.9,
-                              y: 6,
+                              scale: 0.92,
+                              y: 4,
                               zIndex: 1,
-                              opacity: 0.28,
-                              filter: "blur(2px)",
+                              opacity: 0.3,
                             }
                           : {
                               scale: 1,
                               y: 0,
                               zIndex: 10,
                               opacity: 1,
-                              filter: "blur(0px)",
                             }
                       }
                       transition={{

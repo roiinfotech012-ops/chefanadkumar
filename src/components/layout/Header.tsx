@@ -39,8 +39,8 @@ export default function Header() {
           {/* Top-Left Corner: Floating Logo Only (No Navbar Bar) */}
           <Link
             href="/"
-            className={`pointer-events-auto group relative flex items-center justify-center rounded-full transition-all duration-300 focus:outline-none ${
-              scrolled ? "bg-black/65 backdrop-blur-sm shadow-lg" : ""
+            className={`pointer-events-auto group relative flex items-center justify-center rounded-full transition-colors duration-200 focus:outline-none ${
+              scrolled ? "bg-black/80 shadow-lg" : ""
             }`}
             aria-label="Chef Anand Kumar Home"
           >
@@ -50,20 +50,16 @@ export default function Header() {
               className="absolute inset-0 rounded-full border border-gold/30 border-t-gold/85 pointer-events-none animate-spin will-change-transform"
             />
 
-            {/* Bright Logo Image with Spin on Site Load & Hover */}
+            {/* Bright Logo Image (GPU-only transform on hover/scroll, zero load delay) */}
             <motion.div
-              initial={{ rotate: -360, rotateY: 180, scale: 0.4, opacity: 0 }}
-              animate={{ rotate: 0, rotateY: 0, scale: 1, opacity: 1 }}
+              initial={false}
               whileHover={{ rotate: 360, scale: 1.08 }}
               transition={{
-                duration: 1.4,
-                delay: 1.2,
+                duration: 0.9,
                 ease: [0.16, 1, 0.3, 1],
               }}
-              className={`relative transition-all duration-500 p-1 ${
-                scrolled
-                  ? "w-16 h-16 sm:w-20 sm:h-20"
-                  : "w-20 h-20 sm:w-28 sm:h-28 lg:w-32 lg:h-32"
+              className={`relative transition-transform duration-300 p-1 w-20 h-20 sm:w-28 sm:h-28 lg:w-32 lg:h-32 will-change-transform ${
+                scrolled ? "scale-75 origin-center" : "scale-100 origin-center"
               }`}
             >
               <Image
@@ -82,9 +78,9 @@ export default function Header() {
           <button
             onClick={() => setMenuOpen(true)}
             data-cursor="MENU"
-            className={`pointer-events-auto group flex items-center justify-center p-3 rounded-xl transition-all duration-300 focus:outline-none cursor-pointer ${
+            className={`pointer-events-auto group flex items-center justify-center p-3 rounded-xl transition-colors duration-200 focus:outline-none cursor-pointer ${
               scrolled
-                ? "bg-black/65 backdrop-blur-sm shadow-lg hover:bg-black/80"
+                ? "bg-black/80 shadow-lg hover:bg-black/90"
                 : "hover:bg-white/5"
             }`}
             aria-label="Open navigation menu"

@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight } from "lucide-react";
+import { useInView } from "@/lib/use-in-view";
 import {
   DEFAULT_HOMEPAGE_DATA,
   type HeroSectionData,
@@ -15,6 +16,8 @@ interface HeroProps {
 }
 
 export default function Hero({ data = DEFAULT_HOMEPAGE_DATA.hero }: HeroProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const inView = useInView(sectionRef);
   const [activeSlide, setActiveSlide] = useState(0);
   const [hasTransitioned, setHasTransitioned] = useState(false);
 
@@ -41,16 +44,17 @@ export default function Hero({ data = DEFAULT_HOMEPAGE_DATA.hero }: HeroProps) {
         img.src = src;
       });
     }, 1500);
+    return () => clearTimeout(preloadTimer);
+  }, [totalSlides, data.slide2.image, data.slide3.image]);
 
+  useEffect(() => {
+    if (!inView) return;
     const timer = setInterval(() => {
       setHasTransitioned(true);
       setActiveSlide((prev) => (prev + 1) % totalSlides);
     }, 4500);
-    return () => {
-      clearTimeout(preloadTimer);
-      clearInterval(timer);
-    };
-  }, [totalSlides, data.slide2.image, data.slide3.image]);
+    return () => clearInterval(timer);
+  }, [totalSlides, inView]);
 
   const isFirstStatic = activeSlide === 0 && !hasTransitioned;
 

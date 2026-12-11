@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
+import { useInView } from "@/lib/use-in-view";
 import {
   DEFAULT_HOMEPAGE_DATA,
   type LatestWorkSectionData,
@@ -16,6 +17,8 @@ interface LatestWorkProps {
 export default function LatestWork({
   data = DEFAULT_HOMEPAGE_DATA.latestWork,
 }: LatestWorkProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const inView = useInView(sectionRef);
   const items =
     data.items.length > 0 ? data.items : DEFAULT_HOMEPAGE_DATA.latestWork.items;
   const [activeIndex, setActiveIndex] = useState(0);
@@ -24,12 +27,12 @@ export default function LatestWork({
   const total = items.length;
 
   useEffect(() => {
-    if (isHovering || lightboxIndex !== null) return;
+    if (!inView || isHovering || lightboxIndex !== null) return;
     const timer = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % total);
     }, 2000);
     return () => clearInterval(timer);
-  }, [total, isHovering, lightboxIndex]);
+  }, [total, isHovering, lightboxIndex, inView]);
 
   const handleCloseLightbox = useCallback(() => {
     setLightboxIndex(null);

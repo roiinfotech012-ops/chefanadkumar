@@ -20,7 +20,7 @@ export default function HomeEnquirySection({
       className="relative w-full py-20 sm:py-28 bg-obsidian text-ivory overflow-hidden border-t border-white/10"
       aria-label="Enquiry Form"
     >
-      <div className="absolute top-1/3 right-1/4 w-[560px] h-[560px] bg-gold/5 blur-[180px] rounded-full pointer-events-none" />
+      <div className="absolute top-1/3 right-1/4 w-[560px] h-[560px] bg-[radial-gradient(circle,rgba(200,167,107,0.08)_0%,transparent_70%)] rounded-full pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="mb-14 sm:mb-18 flex flex-col items-center justify-center text-center">

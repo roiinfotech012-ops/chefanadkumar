@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import SectionReveal from "../motion/SectionReveal";
+import { useInView } from "@/lib/use-in-view";
 import {
   DEFAULT_HOMEPAGE_DATA,
   type IntroSectionData,
@@ -16,25 +17,29 @@ interface IntroProps {
 }
 
 export default function Intro({ data = DEFAULT_HOMEPAGE_DATA.intro }: IntroProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const inView = useInView(sectionRef);
   const slides = data.slides.length > 0 ? data.slides : DEFAULT_HOMEPAGE_DATA.intro.slides;
   const [activeSlide, setActiveSlide] = useState(0);
 
   useEffect(() => {
+    if (!inView) return;
     const timer = setInterval(() => {
       setActiveSlide((prev) => (prev + 1) % slides.length);
     }, 3800);
     return () => clearInterval(timer);
-  }, [slides.length]);
+  }, [slides.length, inView]);
 
   const currentSlide = slides[activeSlide % slides.length];
 
   return (
     <section
+      ref={sectionRef}
       id="philosophy"
       className="relative w-full bg-white pt-10 sm:pt-14 pb-4 px-4 sm:px-8 lg:px-12"
     >
       <div className="relative max-w-[1220px] mx-auto rounded-[28px] sm:rounded-[38px] bg-[#0B0B0A] text-white overflow-hidden shadow-[0_22px_60px_rgba(0,0,0,0.28)] ring-1 ring-black/10">
-        <div className="absolute right-[8%] top-1/2 -translate-y-1/2 w-[420px] h-[420px] bg-[#DCA54C]/12 blur-[130px] rounded-full pointer-events-none" />
+        <div className="absolute right-[4%] top-1/2 -translate-y-1/2 w-[520px] h-[520px] bg-[radial-gradient(circle,rgba(220,165,76,0.14)_0%,transparent_70%)] rounded-full pointer-events-none" />
 
         <div className="px-6 sm:px-12 lg:px-16 pt-8 sm:pt-10 lg:pt-12 pb-0 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">

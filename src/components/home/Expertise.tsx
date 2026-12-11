@@ -28,8 +28,8 @@ export default function Expertise() {
 
   return (
     <section className="py-24 sm:py-32 bg-obsidian text-ivory relative overflow-hidden">
-      {/* Background Ambience */}
-      <div className="absolute top-1/3 right-0 w-[600px] h-[600px] bg-gold/5 blur-[180px] rounded-full pointer-events-none" />
+      {/* Background Ambience (zero-blur GPU gradient) */}
+      <div className="absolute top-1/3 right-0 w-[600px] h-[600px] bg-[radial-gradient(circle,rgba(200,167,107,0.08)_0%,transparent_70%)] rounded-full pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
@@ -111,7 +111,7 @@ export default function Expertise() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -15, scale: 0.98 }}
                 transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                className="bg-obsidian-100/90 backdrop-blur-xl border border-gold/25 rounded-2xl p-6 sm:p-10 shadow-[0_25px_70px_rgba(0,0,0,0.85)] space-y-8 relative overflow-hidden"
+                className="bg-[#161513]/95 border border-gold/25 rounded-2xl p-6 sm:p-10 shadow-[0_25px_70px_rgba(0,0,0,0.85)] space-y-8 relative overflow-hidden"
               >
                 {/* Supporting Authentic Image */}
                 <div className="relative aspect-[16/9] rounded-xl overflow-hidden border border-white/15 group">

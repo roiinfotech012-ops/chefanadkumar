@@ -19,7 +19,7 @@ export default function CareerTimeline({
       id="timeline"
       className="py-20 sm:py-28 bg-obsidian text-ivory relative overflow-hidden"
     >
-      <div className="absolute top-1/2 right-10 w-[500px] h-[500px] bg-gold/5 blur-[160px] rounded-full pointer-events-none" />
+      <div className="absolute top-1/2 right-10 w-[500px] h-[500px] bg-[radial-gradient(circle,rgba(200,167,107,0.08)_0%,transparent_70%)] rounded-full pointer-events-none" />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="text-center max-w-3xl mx-auto mb-20 space-y-4">

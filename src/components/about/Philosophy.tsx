@@ -37,7 +37,7 @@ export default function Philosophy({
 
         <SectionReveal direction="up" delay={0.2}>
           <div className="p-8 sm:p-12 rounded-3xl bg-obsidian text-ivory-light border border-white/10 shadow-2xl relative overflow-hidden">
-            <div className="absolute right-0 bottom-0 translate-x-10 translate-y-10 w-64 h-64 bg-gold/10 blur-[100px] rounded-full pointer-events-none" />
+            <div className="absolute right-0 bottom-0 translate-x-10 translate-y-10 w-64 h-64 bg-[radial-gradient(circle,rgba(200,167,107,0.12)_0%,transparent_70%)] rounded-full pointer-events-none" />
 
             <div className="relative z-10 max-w-3xl space-y-4">
               <span className="font-sans text-xs uppercase tracking-mega text-gold font-semibold block">

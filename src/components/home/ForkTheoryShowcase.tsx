@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useInView } from "@/lib/use-in-view";
 import {
   DEFAULT_HOMEPAGE_DATA,
   type ForkTheorySectionData,
@@ -17,6 +18,8 @@ interface ForkTheoryShowcaseProps {
 export default function ForkTheoryShowcase({
   data = DEFAULT_HOMEPAGE_DATA.forkTheory,
 }: ForkTheoryShowcaseProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const inView = useInView(sectionRef);
   const cards =
     data.cards.length > 0 ? data.cards : DEFAULT_HOMEPAGE_DATA.forkTheory.cards;
   const [activeIndex, setActiveIndex] = useState(0);
@@ -41,12 +44,12 @@ export default function ForkTheoryShowcase({
   };
 
   useEffect(() => {
-    if (isPaused) return;
+    if (!inView || isPaused) return;
     const timer = setInterval(() => {
       handleNext();
     }, 4000);
     return () => clearInterval(timer);
-  }, [isPaused, handleNext]);
+  }, [isPaused, handleNext, inView]);
 
   const safeIdx = activeIndex % total;
   const prevCard = cards[(safeIdx - 1 + total) % total];
@@ -55,6 +58,7 @@ export default function ForkTheoryShowcase({
 
   return (
     <section
+      ref={sectionRef}
       className="relative w-full bg-[#FAF6F2] py-16 sm:py-24 px-3 sm:px-6 lg:px-10 overflow-hidden select-none"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
