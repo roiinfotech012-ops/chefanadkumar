@@ -164,7 +164,9 @@ export default function Footer({
             href="https://wa.me/919945379333"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-ivory/70 hover:text-gold transition-colors tracking-[0.14em] uppercase font-medium"
+            data-cursor="WHATSAPP"
+            aria-label="Chat with ROI Infotech on WhatsApp (+91 9945379333)"
+            className="text-ivory/80 hover:text-gold hover:underline underline-offset-4 transition-colors tracking-[0.14em] uppercase font-medium cursor-pointer"
           >
             DEVELOPED BY ROI INFOTECH
           </a>
