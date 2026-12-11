@@ -120,42 +120,49 @@ export async function testDatabaseConnection(): Promise<{
   }
 }
 
-let tablesReady = false;
-
 export async function ensureAppTables(): Promise<void> {
-  if (tablesReady) return;
+  if (globalThis.__appTablesReady) return;
+  if (globalThis.__appTablesReadyPromise) {
+    return globalThis.__appTablesReadyPromise;
+  }
 
-  await query(`
-    CREATE TABLE IF NOT EXISTS contact_inquiries (
-      id SERIAL PRIMARY KEY,
-      name VARCHAR(255) NOT NULL,
-      email VARCHAR(255) NOT NULL,
-      phone VARCHAR(64) NOT NULL,
-      enquiry_type VARCHAR(128) NOT NULL,
-      message TEXT NOT NULL,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
-  `);
+  const initPromise = (async () => {
+    await Promise.all([
+      query(`
+        CREATE TABLE IF NOT EXISTS contact_inquiries (
+          id SERIAL PRIMARY KEY,
+          name VARCHAR(255) NOT NULL,
+          email VARCHAR(255) NOT NULL,
+          phone VARCHAR(64) NOT NULL,
+          enquiry_type VARCHAR(128) NOT NULL,
+          message TEXT NOT NULL,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+      `),
+      query(`
+        CREATE TABLE IF NOT EXISTS site_settings (
+          key VARCHAR(128) PRIMARY KEY,
+          value JSONB NOT NULL,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+      `),
+      query(`
+        CREATE TABLE IF NOT EXISTS uploaded_media (
+          filename VARCHAR(255) PRIMARY KEY,
+          content_type VARCHAR(128) NOT NULL,
+          data BYTEA NOT NULL,
+          size INTEGER NOT NULL,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+      `),
+    ]);
+    globalThis.__appTablesReady = true;
+  })().finally(() => {
+    globalThis.__appTablesReadyPromise = undefined;
+  });
 
-  await query(`
-    CREATE TABLE IF NOT EXISTS site_settings (
-      key VARCHAR(128) PRIMARY KEY,
-      value JSONB NOT NULL,
-      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
-  `);
-
-  await query(`
-    CREATE TABLE IF NOT EXISTS uploaded_media (
-      filename VARCHAR(255) PRIMARY KEY,
-      content_type VARCHAR(128) NOT NULL,
-      data BYTEA NOT NULL,
-      size INTEGER NOT NULL,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
-  `);
-
-  tablesReady = true;
+  globalThis.__appTablesReadyPromise = initPromise;
+  return initPromise;
 }
 
 export interface ContactInquiryRecord {
@@ -328,10 +335,29 @@ function isDatabaseConfigured(): boolean {
 }
 
 const DB_FAILURE_COOLDOWN_MS = 60_000;
+const SITE_SETTING_CACHE_TTL_MS = 60_000;
+
+interface CachedSiteSetting {
+  value: unknown;
+  expiresAt: number;
+}
 
 declare global {
   // eslint-disable-next-line no-var
   var __dbUnavailableUntil: number | undefined;
+  // eslint-disable-next-line no-var
+  var __appTablesReady: boolean | undefined;
+  // eslint-disable-next-line no-var
+  var __appTablesReadyPromise: Promise<void> | undefined;
+  // eslint-disable-next-line no-var
+  var __siteSettingsCache: Map<string, CachedSiteSetting> | undefined;
+}
+
+function getSiteSettingsCache(): Map<string, CachedSiteSetting> {
+  if (!globalThis.__siteSettingsCache) {
+    globalThis.__siteSettingsCache = new Map<string, CachedSiteSetting>();
+  }
+  return globalThis.__siteSettingsCache;
 }
 
 function getDbUnavailableUntil(): number {
@@ -353,6 +379,12 @@ export async function getSiteSetting<T>(key: string): Promise<T | null> {
     return null;
   }
 
+  const cache = getSiteSettingsCache();
+  const cached = cache.get(key);
+  if (cached && cached.expiresAt > Date.now()) {
+    return (cached.value as T | null) ?? null;
+  }
+
   // Try PostgreSQL first if configured and reachable
   if (canAttemptDatabase()) {
     try {
@@ -363,6 +395,7 @@ export async function getSiteSetting<T>(key: string): Promise<T | null> {
       );
       const val = result.rows[0]?.value ?? null;
       if (val !== null) {
+        cache.set(key, { value: val, expiresAt: Date.now() + SITE_SETTING_CACHE_TTL_MS });
         return val;
       }
     } catch {
@@ -374,10 +407,12 @@ export async function getSiteSetting<T>(key: string): Promise<T | null> {
   if (hasVercelBlob()) {
     const blobVal = await getVersionedCmsBlob<T>(key);
     if (blobVal !== null) {
+      cache.set(key, { value: blobVal, expiresAt: Date.now() + SITE_SETTING_CACHE_TTL_MS });
       return blobVal;
     }
   }
 
+  cache.set(key, { value: null, expiresAt: Date.now() + 15_000 });
   return null;
 }
 
@@ -386,6 +421,8 @@ export async function setSiteSetting<T>(
   value: T
 ): Promise<{ saved: boolean; error?: string }> {
   setDbUnavailableUntil(0);
+  const cache = getSiteSettingsCache();
+  cache.set(key, { value, expiresAt: Date.now() + SITE_SETTING_CACHE_TTL_MS });
 
   let dbSaved = false;
   let dbError: string | undefined;
@@ -420,6 +457,7 @@ export async function setSiteSetting<T>(
     return { saved: false, error: dbError || blobError };
   }
 
+  cache.set(key, { value, expiresAt: Date.now() + SITE_SETTING_CACHE_TTL_MS });
   return { saved: true };
 }
 

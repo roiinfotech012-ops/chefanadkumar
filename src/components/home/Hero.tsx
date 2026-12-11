@@ -40,7 +40,7 @@ export default function Hero({ data = DEFAULT_HOMEPAGE_DATA.hero }: HeroProps) {
         const img = new window.Image();
         img.src = src;
       });
-    }, 300);
+    }, 1500);
 
     const timer = setInterval(() => {
       setHasTransitioned(true);

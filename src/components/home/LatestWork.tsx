@@ -121,8 +121,7 @@ export default function LatestWork({
                   src={item.src}
                   alt={item.title}
                   fill
-                  priority
-                  quality={100}
+                  loading={idx === 0 ? "eager" : "lazy"}
                   unoptimized
                   sizes="(max-width: 640px) 90vw, 530px"
                   className="object-cover brightness-100"

@@ -47,10 +47,10 @@ export default function EditorialMenu({ isOpen, onClose }: EditorialMenuProps) {
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          initial={{ opacity: 0, clipPath: "circle(0% at 95% 5%)" }}
-          animate={{ opacity: 1, clipPath: "circle(150% at 95% 5%)" }}
-          exit={{ opacity: 0, clipPath: "circle(0% at 95% 5%)" }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
           className="fixed inset-0 z-50 bg-[#0B0B0A] text-ivory-light flex flex-col justify-between overflow-x-hidden overflow-y-auto"
         >
           {/* Subtle Ambient Grain */}
@@ -98,7 +98,7 @@ export default function EditorialMenu({ isOpen, onClose }: EditorialMenuProps) {
                 src="/images/menu-plating-clean.png"
                 alt="Chef Anand Kumar Culinary Plating"
                 fill
-                priority
+                loading="eager"
                 unoptimized
                 className="object-cover object-left-bottom lg:object-contain lg:object-left-bottom opacity-35 sm:opacity-60 lg:opacity-100"
               />
@@ -132,7 +132,7 @@ export default function EditorialMenu({ isOpen, onClose }: EditorialMenuProps) {
                   alt="Chef Anand Executive Chef Logo"
                   fill
                   sizes="160px"
-                  priority
+                  loading="eager"
                   unoptimized
                   className="object-contain brightness-125 contrast-125 filter drop-shadow-[0_0_16px_rgba(255,255,255,0.55)]"
                 />

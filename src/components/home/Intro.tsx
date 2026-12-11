@@ -105,7 +105,7 @@ export default function Intro({ data = DEFAULT_HOMEPAGE_DATA.intro }: IntroProps
                       src={currentSlide.baseSrc}
                       alt={currentSlide.alt}
                       fill
-                      priority
+                      loading="eager"
                       unoptimized
                       sizes="(max-width: 1024px) 85vw, 420px"
                       className="object-contain object-bottom z-10"

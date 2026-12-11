@@ -33,9 +33,8 @@ export default function FeaturedVideos({
           src={data.backgroundImage || DEFAULT_HOMEPAGE_DATA.featuredVideos.backgroundImage}
           alt=""
           fill
-          priority
+          loading="lazy"
           unoptimized
-          quality={96}
           sizes="100vw"
           className="object-cover"
         />

@@ -11,7 +11,7 @@ interface ImageFieldProps {
   aspectClass?: string;
 }
 
-const MAX_DIRECT_UPLOAD_BYTES = 3.2 * 1024 * 1024; // Keep under 4.5MB serverless limit
+const MAX_DIRECT_UPLOAD_BYTES = 220 * 1024; // Compress heavy uploads client-side for fast uploads & crisp fast page loads
 
 async function compressImageIfNeeded(file: File): Promise<File> {
   if (
@@ -24,7 +24,7 @@ async function compressImageIfNeeded(file: File): Promise<File> {
 
   try {
     const bitmap = await createImageBitmap(file);
-    const maxDim = 2000;
+    const maxDim = 1600;
     const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
     const width = Math.max(1, Math.round(bitmap.width * scale));
     const height = Math.max(1, Math.round(bitmap.height * scale));
@@ -40,13 +40,17 @@ async function compressImageIfNeeded(file: File): Promise<File> {
     ctx.drawImage(bitmap, 0, 0, width, height);
     bitmap.close();
 
+    // Preserve alpha transparency for PNG/WebP uploads using WebP, else compact JPEG
+    const preferWebp = file.type === "image/png" || file.type === "image/webp";
+    const targetMime = preferWebp ? "image/webp" : "image/jpeg";
     const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob((b) => resolve(b), "image/jpeg", 0.88)
+      canvas.toBlob((b) => resolve(b), targetMime, preferWebp ? 0.85 : 0.84)
     );
     if (!blob || blob.size >= file.size) return file;
 
+    const ext = blob.type === "image/webp" ? "webp" : blob.type === "image/png" ? "png" : "jpg";
     const base = file.name.replace(/\.[^.]+$/, "") || "upload";
-    return new File([blob], `${base}.jpg`, { type: "image/jpeg" });
+    return new File([blob], `${base}.${ext}`, { type: blob.type || targetMime });
   } catch {
     return file;
   }
