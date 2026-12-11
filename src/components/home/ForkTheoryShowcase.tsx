@@ -83,6 +83,7 @@ export default function ForkTheoryShowcase({
               src={prevCard.image}
               alt={prevCard.title}
               fill
+              loading="lazy"
               unoptimized
               sizes="160px"
               className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -198,6 +199,7 @@ export default function ForkTheoryShowcase({
               src={nextCard.image}
               alt={nextCard.title}
               fill
+              loading="lazy"
               unoptimized
               sizes="160px"
               className="object-cover transition-transform duration-500 group-hover:scale-105"

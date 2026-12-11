@@ -119,6 +119,7 @@ export default function FeaturedPortfolio({
                           src={cat.coverSrc}
                           alt={`Chef Anand Kumar — ${cat.title}`}
                           fill
+                          loading="lazy"
                           unoptimized
                           sizes="(max-width: 1024px) 46vw, 290px"
                           className={`object-cover transition-transform duration-500 ease-out ${

@@ -1,15 +1,17 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import EditorialMenu from "./EditorialMenu";
-import SiteIntroLoader from "./SiteIntroLoader";
+
+const EditorialMenu = dynamic(() => import("./EditorialMenu"), { ssr: false });
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuMounted, setMenuMounted] = useState(false);
 
   useEffect(() => {
     let lastScrolled = window.scrollY > 40;
@@ -22,14 +24,15 @@ export default function Header() {
       }
     };
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    const idleTimer = setTimeout(() => setMenuMounted(true), 700);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      clearTimeout(idleTimer);
+    };
   }, []);
 
   return (
     <>
-      {/* Site-Opening Spinning Logo Intro */}
-      <SiteIntroLoader />
-
       <header
         className={`fixed top-0 left-0 right-0 z-40 bg-transparent py-2 sm:py-3 pointer-events-none transition-opacity duration-300 ${
           menuOpen ? "opacity-0" : "opacity-100"
@@ -76,7 +79,11 @@ export default function Header() {
 
           {/* Top-Right Corner: Floating 3-Line Menu Button Only (No Navbar Bar) */}
           <button
-            onClick={() => setMenuOpen(true)}
+            onMouseEnter={() => setMenuMounted(true)}
+            onClick={() => {
+              setMenuMounted(true);
+              setMenuOpen(true);
+            }}
             data-cursor="MENU"
             className={`pointer-events-auto group flex items-center justify-center p-3 rounded-xl transition-colors duration-200 focus:outline-none cursor-pointer ${
               scrolled
@@ -94,8 +101,10 @@ export default function Header() {
         </div>
       </header>
 
-      {/* Full-Screen Animated Editorial Menu Overlay */}
-      <EditorialMenu isOpen={menuOpen} onClose={() => setMenuOpen(false)} />
+      {/* Full-Screen Animated Editorial Menu Overlay (loaded post-first-paint) */}
+      {menuMounted && (
+        <EditorialMenu isOpen={menuOpen} onClose={() => setMenuOpen(false)} />
+      )}
     </>
   );
 }

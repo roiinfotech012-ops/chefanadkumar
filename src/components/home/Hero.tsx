@@ -125,6 +125,9 @@ export default function Hero({ data = DEFAULT_HOMEPAGE_DATA.hero }: HeroProps) {
                 alt={`Executive Chef Anand Kumar Banner ${activeSlide + 1}`}
                 fill
                 priority
+                fetchPriority="high"
+                loading="eager"
+                decoding="sync"
                 quality={100}
                 unoptimized
                 sizes="100vw"

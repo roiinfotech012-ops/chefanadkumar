@@ -1,14 +1,16 @@
+import dynamicModule from "next/dynamic";
 import Hero from "@/components/home/Hero";
 import Intro from "@/components/home/Intro";
-import FeaturedPortfolio from "@/components/home/FeaturedPortfolio";
-import LatestWork from "@/components/home/LatestWork";
-import PlateShowcase from "@/components/home/PlateShowcase";
-import FeaturedVideos from "@/components/home/FeaturedVideos";
-import WorksMarquee from "@/components/home/WorksMarquee";
-import ForkTheoryShowcase from "@/components/home/ForkTheoryShowcase";
-import HomeEnquirySection from "@/components/home/HomeEnquirySection";
 import { constructMetadata } from "@/lib/seo";
 import { getHomepageData } from "@/lib/homepage-store";
+
+const FeaturedPortfolio = dynamicModule(() => import("@/components/home/FeaturedPortfolio"));
+const LatestWork = dynamicModule(() => import("@/components/home/LatestWork"));
+const PlateShowcase = dynamicModule(() => import("@/components/home/PlateShowcase"));
+const FeaturedVideos = dynamicModule(() => import("@/components/home/FeaturedVideos"));
+const WorksMarquee = dynamicModule(() => import("@/components/home/WorksMarquee"));
+const ForkTheoryShowcase = dynamicModule(() => import("@/components/home/ForkTheoryShowcase"));
+const HomeEnquirySection = dynamicModule(() => import("@/components/home/HomeEnquirySection"));
 
 export const dynamic = "force-dynamic";
 
