@@ -161,7 +161,9 @@ export default function Footer({
           </p>
 
           <a
-            href="tel:9945379333"
+            href="https://wa.me/919945379333"
+            target="_blank"
+            rel="noopener noreferrer"
             className="text-ivory/70 hover:text-gold transition-colors tracking-[0.14em] uppercase font-medium"
           >
             DEVELOPED BY ROI INFOTECH
