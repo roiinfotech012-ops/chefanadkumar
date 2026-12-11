@@ -91,11 +91,11 @@ export default function Hero({ data = DEFAULT_HOMEPAGE_DATA.hero }: HeroProps) {
   const imageVariants = getImageVariants(activeSlide);
   const textVariants = getTextVariants(activeSlide);
 
-  // Per-slide mobile focal positioning mathematically centered so Chef Anand Kumar lands in the exact middle of mobile screens
+  // Per-slide mobile focal positioning mathematically centered so Chef Anand Kumar lands in the exact middle of actual phone screens
   const getMobileObjectPosition = (slideIdx: number) => {
-    if (slideIdx === 0) return "object-[92%_18%] sm:object-[88%_18%] lg:object-center";
-    if (slideIdx === 1) return "object-[10%_12%] sm:object-[14%_12%] lg:object-center";
-    if (slideIdx === 2) return "object-[96%_12%] sm:object-[90%_12%] lg:object-center";
+    if (slideIdx === 0) return "object-[88%_14%] sm:object-[86%_14%] lg:object-center";
+    if (slideIdx === 1) return "object-[3%_10%] sm:object-[6%_10%] lg:object-center";
+    if (slideIdx === 2) return "object-[93%_10%] sm:object-[90%_10%] lg:object-center";
     return "object-top lg:object-center";
   };
 
@@ -140,7 +140,7 @@ export default function Hero({ data = DEFAULT_HOMEPAGE_DATA.hero }: HeroProps) {
           <div className="lg:hidden absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-[#050505] via-[#050505]/80 to-transparent z-10 pointer-events-none" />
         </div>
 
-        <div className="relative z-20 w-full max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-20 pb-14 sm:pb-16 lg:py-0">
+        <div className="relative z-20 w-full max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-20 pb-16 sm:pb-16 lg:py-0">
           <AnimatePresence mode="wait" initial={false}>
             {activeSlide === 0 && (
               <motion.div
