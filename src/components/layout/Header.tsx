@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import SiteIntroLoader from "./SiteIntroLoader";
 
 const EditorialMenu = dynamic(() => import("./EditorialMenu"), { ssr: false });
 
@@ -33,6 +34,8 @@ export default function Header() {
 
   return (
     <>
+      <SiteIntroLoader />
+
       <header
         className={`fixed top-0 left-0 right-0 z-40 bg-transparent py-2 sm:py-3 pointer-events-none transition-opacity duration-300 ${
           menuOpen ? "opacity-0" : "opacity-100"
